@@ -40,7 +40,10 @@ Nothing is stored. Files are not uploaded and the server never sees their conten
 
 ## Brand Commitments
 
-- Name and home: lives at p2p.namanbisht.com, on the owner's personal domain. The repository is `p2p-share`.
+- Name and home: **Naman’s p2p** (the apostrophe in coral), at p2p.namanbisht.com on the owner's personal domain. The repository is `p2p-share`.
+- Mark: Naman's instant-print mark, a print whose coral window holds a lowercase n. It is shared with his other sites (the Mac share, "Naman’s share") and is also the favicon. It sits with the wordmark in a brand bar at the top of every page.
+- Avatar: Naman's photo appears only in the footer credit, "Made by Naman Singh Bisht". It never appears near files or the receive flow, because anyone can send with this site and a receiver must not think Naman sent the file.
+- No company branding of any kind.
 - Voice: plain, short, sentence-case copy that says what is happening and what the person must do. For example, "Straight from your browser to theirs. Nothing is uploaded." and "Keep this tab open until they have it." No hype, no exclamation marks.
 
 ## Evidence on Hand

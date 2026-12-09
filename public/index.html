@@ -7,6 +7,8 @@
 <title>Send a file</title>
 <meta name="description" content="Send files straight from your browser to someone else's. Nothing is uploaded or stored.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="author" content="Naman Singh Bisht">
 <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9">
@@ -41,11 +43,15 @@
   .wrap{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
   @media (min-width:641px){ .wrap{padding:40px 32px 48px} }
 
+  /* brand: Naman's instant-print mark (a lowercase n in the window), shared with his other sites */
+  .bar0{display:flex;align-items:center;margin:0 0 28px}
+  .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;border-radius:8px}
+  .brand .bm{width:22px;height:auto;flex:none;transform:rotate(-4deg);filter:drop-shadow(0 1px 2px rgba(16,17,20,.2));transition:transform .25s var(--ease)}
+  @media (hover:hover){ .brand:hover .bm{transform:rotate(0) translateY(-1px)} }
+  .brand .wm{font-weight:700;font-size:17px;letter-spacing:-.015em;white-space:nowrap}
+  .brand .wm i{font-style:normal;color:var(--acc)}
+  @media (min-width:641px){ .bar0{margin-bottom:36px} .brand .bm{width:26px} .brand .wm{font-size:19px} }
   .top{display:flex;align-items:center;gap:14px}
-  .mark{width:40px;padding:3px 3px 9px;background:var(--paper);border-radius:2px;box-shadow:0 2px 8px rgba(16,17,20,.16);transform:rotate(-5deg);flex:none}
-  .mark i{display:grid;place-items:center;aspect-ratio:1;background:var(--acc-ink);color:#fff}
-  .mark svg{width:18px;height:18px;stroke-width:2.25}
-  @media (min-width:641px){ .top{gap:18px} .mark{width:48px} }
   h1{font:700 24px/1.15 var(--sans);margin:0;letter-spacing:-.01em;text-wrap:balance}
   .s0{margin:2px 0 0;color:var(--mut);font-size:13px;text-wrap:pretty}
   @media (min-width:641px){ h1{font-size:32px} .s0{font-size:15px} }
@@ -142,6 +148,9 @@
   .via{margin-top:-8px;font-variant-numeric:tabular-nums}
 
   footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+  .by{display:inline-flex;align-items:center;gap:10px}
+  .avp{width:30px;padding:2px 2px 6px;background:var(--paper);border-radius:2px;box-shadow:0 1px 4px rgba(16,17,20,.18);transform:rotate(-4deg);flex:none}
+  .avp img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
   footer a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
   @media (hover:hover){ footer a:hover{color:var(--ink)} }
 
@@ -153,14 +162,14 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="bar0" aria-label="Site"><a class="brand" href="/"><svg class="bm" viewBox="0 0 40 48" aria-hidden="true"><rect x="1" y="1" width="38" height="46" rx="2.5" fill="#fbfaf7" stroke="#18191c" stroke-opacity=".22"/><rect x="5" y="5" width="30" height="30" rx="1" fill="#e8553e"/><path d="M14 28V12.5M14 19a6 6 0 0 1 12 0v9" fill="none" stroke="#fbfaf7" stroke-width="4.4"/></svg><span class="wm">Naman<i>’</i>s p2p</span></a></nav>
   <header class="top">
-    <span class="mark" aria-hidden="true"><i><svg class="i" viewBox="0 0 24 24"><path d="M12 17V6M7 11l5-5 5 5"/></svg></i></span>
     <div><h1 id="title">Send a file</h1><p class="s0" id="sub">Straight from your browser to theirs. Nothing is uploaded.</p></div>
   </header>
 
   <main id="main"></main>
 
-  <footer><span id="foot">Files go browser to browser. This site never sees them.</span><span>p2p.namanbisht.com</span></footer>
+  <footer><span id="foot">Files go browser to browser. This site never sees them.</span><span class="by"><span class="avp"><img src="/avatar.webp" alt="" width="26" height="26"></span>Made by Naman Singh Bisht</span></footer>
 </div>
 <input type="file" id="pick" multiple hidden>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -432,7 +441,6 @@ function sender(){
 /* ---------------- receiver ---------------- */
 async function receiver(id){
   const main=$('#main'), BASE='Files for you'; let files=null;
-  $('.mark path').setAttribute('d','M12 6v11M7 12l5 5 5-5');
   document.title=BASE; $('#title').textContent=BASE; $('#sub').textContent='Sent straight from their browser. Nothing is stored here.';
   function closed(msg){ document.title='Link closed'; $('#title').textContent='This link has closed'; $('#sub').textContent='The sender stopped sharing or closed their tab.';
     main.innerHTML=`<div class="print" style="--r:2deg"><span class="pic"></span>${cap('Link closed')}</div><p class="lede"><b>${msg}</b><br>Ask them to keep their tab open and send you a new link.</p><p class="lede"><a class="pill" href="/">Send your own files</a></p>` }
