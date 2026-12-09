@@ -75,8 +75,8 @@ async function api(req, env, url) {
   }
   if (!okId(id)) return json({ error: "not found" }, 404);
   if (what === "room" && req.method === "GET") {
-    const files = await room(id).info();
-    return files ? json({ files }) : json({ error: "gone" }, 404);
+    const info = await room(id).info();
+    return info ? json(info) : json({ error: "gone" }, 404);
   }
   if (what === "ws") {
     if (req.headers.get("Upgrade") !== "websocket") return json({ error: "websocket only" }, 426);
@@ -103,7 +103,7 @@ export class Room extends DurableObject {
     await this.ctx.storage.setAlarm(now + SENDER_GRACE); // ends unless the sender connects
     return true;
   }
-  async info() { const m = await this.ctx.storage.get("meta"); return m ? m.files : null; }
+  async info() { const m = await this.ctx.storage.get("meta"); return m ? { files: m.files, online: this.ctx.getWebSockets("s").length > 0 } : null; }
 
   async fetch(req) {
     const meta = await this.ctx.storage.get("meta");

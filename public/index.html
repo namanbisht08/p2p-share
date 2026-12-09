@@ -24,9 +24,12 @@
   }
   @media (prefers-color-scheme:dark){
     :root{ --bg:#111214; --card:#1a1b1f; --ink:#ececf0; --mut:#a1a5ad; --line:#2a2c31; --tile:#24262b; --press:#222428;
+      --paper:#dcd8cf; --paper-ink:#4a4c52; --wash:#cbc6bb;
       --acc-ink:#f06a52; --on-acc:#18191c; --acc-tint:#3a221d; --ok:#4cc27e;
       --shadow:0 2px 10px rgba(0,0,0,.45); --lift:0 12px 28px rgba(0,0,0,.6); }
   }
+  /* transfer progress, 0 to 1, set on the print and inherited by its darkroom wash */
+  @property --p{syntax:"<number>";inherits:true;initial-value:0}
   *{box-sizing:border-box} html{height:100%} body{margin:0;min-height:100%}
   body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;caret-color:var(--acc-ink);accent-color:var(--acc-ink);scrollbar-color:var(--line) var(--bg)}
   ::selection{background:var(--acc-tint);color:var(--ink)}
@@ -50,7 +53,7 @@
   main{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:32px}
 
   /* the print: blank until a file is dropped on it, then it develops */
-  .print{position:relative;display:block;width:min(64vw,248px);padding:10px 10px 0;margin:0;border:0;border-radius:2px;background:var(--paper);box-shadow:var(--shadow);transform:rotate(var(--r,-2deg));transition:transform .25s var(--ease),box-shadow .25s var(--ease);text-align:left}
+  .print{position:relative;display:block;width:min(64vw,248px);padding:10px 10px 0;margin:0;border:0;border-radius:2px;background:var(--paper);box-shadow:var(--shadow);transform:rotate(var(--r,-2deg));transition:transform .25s var(--ease),box-shadow .25s var(--ease),--p .35s linear;text-align:left}
   button.print{cursor:pointer}
   @media (hover:hover){ button.print:hover{transform:rotate(0) translateY(-3px);box-shadow:var(--lift)} }
   button.print:active{transform:rotate(0) scale(.98)}
@@ -60,12 +63,18 @@
   .pic{position:relative;display:grid;place-items:center;aspect-ratio:1;background:var(--wash);overflow:hidden;color:var(--paper-ink)}
   .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.35) saturate(.3) brightness(1.18) contrast(.82);transition:filter 1.1s cubic-bezier(.16,1,.3,1)}
   .pic img.dev{filter:none}
-  .pic .code{font-weight:700;font-size:20px;letter-spacing:.04em}
-  .pic .add{display:grid;place-items:center;gap:8px;text-align:center;padding:16px}
+  .pic .doc{display:grid;justify-items:center;gap:8px}
+  .pic .doc svg{width:48px;height:48px;stroke-width:1.25}
+  .pic .doc span{font-weight:600;font-size:13px;letter-spacing:.04em}
+  .pic .add{display:grid;place-items:center;gap:12px;text-align:center;padding:16px}
   .pic .add svg{width:32px;height:32px;stroke-width:1.5}
-  .pic .add b{font-weight:600;font-size:15px;color:var(--paper-ink)}
-  .pic .bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(91,94,102,.18)}
-  .pic .bar i{display:block;height:100%;width:0;background:var(--acc-ink);transition:width .3s linear}
+  .pic .add b{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:18px;background:var(--acc-ink);color:var(--on-acc);font-weight:600;font-size:15px}
+  /* while bytes move, a darkroom safelight wash rises up the print */
+  .pic::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--acc) 38%,transparent);mix-blend-mode:multiply;transform-origin:50% 100%;transform:scaleY(var(--p));opacity:0;transition:opacity .5s var(--ease);pointer-events:none}
+  .print.run .pic::after{opacity:1}
+  /* a link that ends fades off its print: nothing is left behind */
+  .print.fade .pic>*,.print.fade .cap{opacity:0;filter:blur(6px);transition:opacity .7s var(--ease),filter .7s var(--ease)}
+  .panel.fading{opacity:0;transition:opacity .3s var(--ease)}
   .cap{display:flex;padding:10px 2px 16px;font-size:13px;line-height:18px;color:var(--paper-ink);white-space:nowrap;min-height:44px}
   .cap .stem{min-width:0;overflow:hidden;text-overflow:ellipsis} .cap .ext{flex:none}
   .cap .sz{margin-left:auto;padding-left:12px;flex:none;font-variant-numeric:tabular-nums}
@@ -85,11 +94,28 @@
   .panel{width:100%;margin-top:32px;display:flex;flex-direction:column;gap:12px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px}
   .link{display:flex;gap:8px;align-items:center;padding:8px 8px 8px 16px}
-  .link input{flex:1;min-width:0;height:40px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:600;outline:none;text-overflow:ellipsis}
+  .lnk{flex:1;min-width:0;display:flex;font-size:16px;line-height:40px;white-space:nowrap;user-select:all;-webkit-user-select:all;cursor:text}
+  .lnk .h{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+  .lnk b{flex:none;font-weight:600}
   .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-  .status{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--mut);font-size:14px;text-align:center;text-wrap:pretty;min-height:20px}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
-  .dot.ok{background:var(--ok)} .dot.wait{background:var(--mut)} .dot.bad{background:var(--acc)}
+  .status{margin:0;color:var(--mut);font-size:14px;text-align:center;text-wrap:pretty;min-height:20px}
+  .dot{display:inline-block;width:8px;height:8px;margin-right:8px;vertical-align:1px;border-radius:50%;background:var(--line)}
+  .dot.ok{background:var(--ok)} .dot.bad{background:var(--acc)}
+  .dot.wait{background:var(--mut);animation:breathe 2.4s ease-in-out infinite}
+  @keyframes breathe{50%{opacity:.35}}
+  /* once someone joins, the transfer leads and the link steps back */
+  .panel.live #stRow{order:-2} .panel.live #who{order:-1}
+  .quiet{align-self:center;min-height:44px;padding:0 12px;border:0;background:none;color:var(--mut);font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);cursor:pointer;text-wrap:balance}
+  @media (hover:hover){ .quiet:hover{color:var(--ink)} }
+  .quiet.arm{color:var(--acc-ink);text-decoration-color:currentColor}
+  .pill.busy:disabled{opacity:1;cursor:progress}
+  .how{align-self:center;max-width:44ch;text-align:center;color:var(--mut);font-size:13px}
+  .how summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
+  .how summary::-webkit-details-marker{display:none}
+  .how p{margin:0 0 8px;text-wrap:pretty}
+  #dz{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .15s var(--ease)}
+  body.dragging #dz{opacity:1}
+  #dz .print{--r:0deg;transform:scale(1.04);box-shadow:var(--lift)}
 
   .sh{display:flex;align-items:baseline;gap:8px;margin:8px 0 0}
   .sh h2{margin:0;font:600 13px/1.2 var(--sans);color:var(--mut)}
@@ -102,7 +128,7 @@
   .ic.ok{background:var(--acc-tint);color:var(--acc-ink)}
   .nm{display:block;font-weight:600;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sub{display:block;font-size:12px;line-height:16px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums}
-  .meta{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .meta{min-width:64px;text-align:right;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
   .prog{display:block;height:4px;border-radius:2px;background:var(--tile);margin-top:8px;overflow:hidden}
   .prog i{display:block;height:100%;width:0;background:var(--acc-ink);border-radius:2px;transition:width .3s linear}
   /* the link as a QR code, printed on its own small print */
@@ -134,7 +160,7 @@
 
   <main id="main"></main>
 
-  <footer><span>Files go browser to browser. This site never sees them.</span><span>p2p.namanbisht.com</span></footer>
+  <footer><span id="foot">Files go browser to browser. This site never sees them.</span><span>p2p.namanbisht.com</span></footer>
 </div>
 <input type="file" id="pick" multiple hidden>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -171,8 +197,14 @@ async function linkInfo(pc){ try{ const st=await pc.getStats(); let pair=null;
     :l.candidateType==='host'&&(!lip||PRIV.test(lip))&&(r.candidateType==='host'?!rip||PRIV.test(rip):r.candidateType==='prflx'&&PRIV.test(rip))?'lan':'net';
   return {kind,rtt:pair.currentRoundTripTime!=null?Math.round(pair.currentRoundTripTime*1000):null} }catch{ return null } }
 const ms=n=>n<1?'under 1 ms':n+' ms';
-const VIA={lan:'same network',net:'over the internet',relay:'through the relay'};
-const viaShort=i=>VIA[i.kind]+(i.rtt!=null?', '+ms(i.rtt):'');
+const VIA={lan:'on the same network',net:'over the internet',relay:'through the relay'};
+const pathText=i=>VIA[i.kind]+(i.rtt!=null?` · ${ms(i.rtt)} away`:'');   // the same words on both sides
+const DOC='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+const tile=n=>`<span class="doc">${DOC}<span>${esc(code(n))}</span></span>`;
+const both=n=>n===2?'both files':`all ${n} files`;
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+// fade a print off the page, then run what comes next
+function fadeOut(then){ const pr=$('#print'), pa=$('.panel'); if(!pr||still())return then(); pr.classList.add('fade'); if(pa)pa.classList.add('fading'); setTimeout(then,700) }
 
 // QR code, byte mode, error correction M, versions 1–10 (enough for this site's links)
 const QR=(()=>{
@@ -241,47 +273,59 @@ linkId ? receiver(linkId) : sender();
 
 /* ---------------- sender ---------------- */
 function sender(){
-  let files=[], room=null, ws=null, outbox=[], retry=null;
+  let files=[], room=null, ws=null, outbox=[], retry=null, seq=0, qrTouched=false, armT=null;
   const peers=new Map(), main=$('#main');
   const SUB='Straight from your browser to theirs. Nothing is uploaded.';
+  $('#foot').textContent='Up to 100 files and 8 people per link. A link ends when you close this tab, or after 24 hours.';
+  document.body.insertAdjacentHTML('beforeend',`<div id="dz" aria-hidden="true"><div class="print"><span class="pic"><span class="add">${UP}<b>Drop to send</b></span></span>${cap('Any kind of file')}</div></div>`);
 
   function blank(){
+    const touch=matchMedia('(pointer:coarse)').matches;
     main.innerHTML=`<button class="print" id="drop" type="button" style="--r:-2deg" aria-describedby="lede">
-        <span class="pic"><span class="add">${UP}<b>Choose files</b></span></span>${cap('or drop them here')}</button>
+        <span class="pic"><span class="add">${UP}<b>Choose files</b></span></span>${cap(touch?'Any kind of file':'or drop them anywhere')}</button>
       <p class="lede" id="lede">Pick files, then send the link or show the QR code. They download straight from this tab, so <b>keep it open</b> until they're done.</p>`;
     $('#drop').onclick=()=>$('#pick').click();
   }
-  let depth=0;
-  addEventListener('dragenter',e=>{ if(room||!e.dataTransfer.types.includes('Files'))return; e.preventDefault(); depth++; $('#drop')?.classList.add('over') });
-  addEventListener('dragleave',()=>{ if(--depth<=0){depth=0;$('#drop')?.classList.remove('over')} });
+  let depth=0; const drag=on=>document.body.classList.toggle('dragging',on);
+  addEventListener('dragenter',e=>{ if(room||!e.dataTransfer.types.includes('Files'))return; e.preventDefault(); depth++; drag(true) });
+  addEventListener('dragleave',()=>{ if(--depth<=0){depth=0;drag(false)} });
   addEventListener('dragover',e=>{ if(!room)e.preventDefault() });
-  addEventListener('drop',e=>{ e.preventDefault(); depth=0; if(room)return; const fs=[...e.dataTransfer.files].filter(f=>f.size||f.type); if(fs.length)start(fs) });
+  addEventListener('drop',e=>{ e.preventDefault(); depth=0; drag(false); if(room)return; const fs=[...e.dataTransfer.files].filter(f=>f.size||f.type); if(fs.length)start(fs) });
   $('#pick').onchange=e=>{ const fs=[...e.target.files]; e.target.value=''; if(fs.length)start(fs) };
+
+  function setQr(open){ const q=$('#qr'), b=$('#qrbtn'); q.hidden=!open; b.setAttribute('aria-expanded',open); b.textContent=open?'Hide QR code':'QR code' }
 
   async function start(fs){
     files=fs.slice(0,100);
     let r; try{ r=await post('room',{files:files.map(f=>({name:f.name,size:f.size,type:f.type}))}) }catch{ r=null }
     if(!r||!r.ok){ toast(r&&r.status===429?"Too many links from your network this hour. Try again later.":"Couldn't create a link. Check your connection and try again."); files=[]; return }
-    room=await r.json();
+    room=await r.json(); seq=0; qrTouched=false;
     const url=O+'/t/'+room.id, f=files[0], many=files.length>1, coarse=matchMedia('(pointer:coarse)').matches;
-    const pic=IMG.test(f.type)?`<img alt="" src="${URL.createObjectURL(f)}">`:`<span class="code">${esc(code(f.name))}</span>`;
+    const photo=files.find(x=>IMG.test(x.type));   // the print shows a photo when there is one
+    const pic=photo?`<img alt="" src="${URL.createObjectURL(photo)}">`:tile(f.name);
     $('#title').textContent=many?`Sending ${files.length} files`:'Sending a file';
     $('#sub').textContent='Keep this tab open until they have it.';
-    main.innerHTML=`<div class="print${many?' stack':''}" style="--r:-2deg"><span class="pic">${pic}</span>${cap(many?`${files.length} files`:f.name,fmt(total(files)))}</div>
-      <div class="panel">
-        <div class="card link"><label class="sr" for="url">Link to send</label><input id="url" readonly value="${esc(url)}"><button class="pill primary" id="copy" type="button">Copy link</button></div>
-        <div class="acts">${navigator.share?'<button class="pill" id="share" type="button">Share…</button>':''}${coarse?'<button class="pill" id="qrbtn" type="button" aria-expanded="false" aria-controls="qr">QR code</button>':''}<button class="pill" id="stop" type="button">Stop sharing</button></div>
-        <div class="card qrrow" id="qr"${coarse?' hidden':''}><div class="qrp">${qrSvg(url)}</div><div class="qrt"><b>Scan to open on a phone</b><span>Anyone with this code or the link can download while this tab stays open.</span></div></div>
-        <p class="status" role="status"><i class="dot wait" id="dot"></i><span id="st">Waiting for someone to open the link</span></p>
+    document.title=$('#title').textContent;
+    main.innerHTML=`<div class="print${many?' stack':''}" id="print" style="--r:-2deg"><span class="pic">${pic}</span>${cap(many?`${files.length} files`:f.name,fmt(total(files)))}</div>
+      <div class="panel" id="panel">
+        <div class="card link"><span class="lnk" id="url" title="${esc(url)}"><span class="h">${esc(location.host)}/t/</span><b>${esc(room.id)}</b></span><button class="pill primary" id="copy" type="button">Copy link</button></div>
+        <div class="acts">${navigator.share?'<button class="pill" id="share" type="button">Share…</button>':''}<button class="pill" id="qrbtn" type="button" aria-controls="qr"></button></div>
+        <div class="card qrrow" id="qr"><div class="qrp">${qrSvg(url)}</div><div class="qrt"><b>Scan to open on a phone</b><span>Anyone with this code or the link can download while this tab stays open.</span></div></div>
+        <p class="status" id="stRow" role="status"><i class="dot wait" id="dot"></i><span id="st">Waiting for someone to open the link</span></p>
         <div id="who" hidden><div class="sh"><h2>Receiving</h2><span class="n" id="whon"></span></div><ul class="rows card" id="wholist"></ul></div>
         ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map(f=>`<li class="row"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
+        <button class="quiet" id="stop" type="button">Stop sharing</button>
       </div>`;
+    setQr(!coarse);
     const im=main.querySelector('.pic img'); if(im)develop(im);
-    $('#url').onclick=e=>e.target.select();
-    $('#copy').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copied. Send it to them, then keep this tab open.'),()=>{$('#url').select();toast('Select the link and copy it.')});
+    $('#copy').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copied. Send it to them, then keep this tab open.'),()=>{getSelection().selectAllChildren($('#url'));toast('Select the link and copy it.')});
     if($('#share')) $('#share').onclick=()=>navigator.share({url}).catch(()=>{});
-    if($('#qrbtn')) $('#qrbtn').onclick=e=>{ const q=$('#qr'), open=q.hidden; q.hidden=!open; e.currentTarget.setAttribute('aria-expanded',open); e.currentTarget.textContent=open?'Hide QR code':'QR code' };
-    $('#stop').onclick=stop;
+    $('#qrbtn').onclick=()=>{ qrTouched=true; setQr($('#qr').hidden) };
+    $('#stop').onclick=e=>{ const b=e.currentTarget, busy=[...peers.values()].filter(p=>p.state==='sending');
+      if(busy.length&&!b.classList.contains('arm')){   // a second press is needed while someone is mid-download
+        b.classList.add('arm'); b.textContent=busy.length===1?`Stop? They're at ${busy[0].pct||0}%. Press again to stop`:`Stop? ${busy.length} people are downloading. Press again to stop`;
+        clearTimeout(armT); armT=setTimeout(()=>{ b.classList.remove('arm'); b.textContent='Stop sharing' },4000); return }
+      stop() };
     connect(); keepAwake(true);
   }
 
@@ -292,70 +336,94 @@ function sender(){
     my.onmessage=ev=>{ const m=JSON.parse(ev.data);
       if(m.t==='join') join(m.peer); else if(m.t==='leave') left(m.peer); else if(m.t==='signal') signal(m.from,m.data) };
     my.onclose=async ev=>{ if(ws!==my||!room)return; ws=null;
-      if(ev.code===4004||ev.code===4001){ if(ev.code===4004){ status('bad','This link has closed. Choose the files again to make a new one.'); end(false) } return }
+      if(ev.code===4004||ev.code===4001){ if(ev.code===4004)closed(); return }
       status('wait','Reconnecting…');
       const r=await fetch(API+'room/'+room.id,{cache:'no-store'}).catch(()=>null);
-      if(r&&r.status===404){ status('bad','This link has closed. Choose the files again to make a new one.'); end(false); return }
+      if(r&&r.status===404)return closed();
       clearTimeout(retry); retry=setTimeout(connect,2000) };
   }
+  function closed(){ status('bad','This link has closed. Choose the files again to make a new one.'); end(false); document.title='Send a file'; const pr=$('#print'); if(pr)pr.classList.remove('run') }
   const sig=(to,data)=>{ const m=JSON.stringify({to,data}); if(ws&&ws.readyState===1)ws.send(m); else outbox.push(m) };
   function status(k,t){ const d=$('#dot'); if(!d)return; d.className='dot '+k; $('#st').textContent=t }
   function refresh(){
     if(!room)return; const ps=[...peers.values()], n=ps.length, busy=ps.some(p=>p.state==='sending'), done=ps.filter(p=>p.state==='done').length;
-    status(busy?'ok':'wait', busy?'Sending. Keep this tab open.'
-      :done?`${done===1?'They have':done+' people have'} everything. The link keeps working while this tab is open.`
+    status(busy||done?'ok':'wait', busy?'Sending. Keep this tab open.'
+      :done?`${done===1?'They have':done+' people have'} everything. You can close this tab, or keep it open for anyone else with the link.`
       :n?'Connected. Waiting for them to start':'Waiting for someone to open the link');
-    $('#who').hidden=!n; $('#whon').textContent=n;
+    $('#who').hidden=!n; $('#whon').textContent=n; $('#panel').classList.toggle('live',n>0);
+    const sent=done&&!busy, many=files.length>1;
+    $('#title').textContent=sent?(many?`Sent ${files.length} files`:'File sent'):(many?`Sending ${files.length} files`:'Sending a file');
+    $('#sub').textContent=sent?'Nothing was kept anywhere along the way.':'Keep this tab open until they have it.';
+    if(n&&!qrTouched&&!$('#qr').hidden) setQr(false);
+    paint();
   }
-  function row(p){ const li=document.createElement('li'); li.className='row'; li.innerHTML=`<span class="ic">${UP}</span><span><span class="nm">Someone</span><span class="sub">Connecting…</span><span class="prog"><i></i></span></span><span class="meta"></span>`; $('#wholist').appendChild(li); p.li=li }
+  // the print and the tab title follow the furthest download in progress
+  function paint(){
+    const pr=$('#print'); if(!pr||!room)return; const ps=[...peers.values()], run=ps.filter(p=>p.state==='sending');
+    if(run.length){ const pct=Math.max(...run.map(p=>p.pct||0)); if(!pr.classList.contains('run')){ pr.style.setProperty('--p',0); pr.classList.add('run') } pr.style.setProperty('--p',pct/100); document.title=`${pct}% · Sending` }
+    else { if(pr.classList.contains('run')){ pr.style.setProperty('--p',1); setTimeout(()=>{ if(!peers.size||![...peers.values()].some(p=>p.state==='sending'))pr.classList.remove('run') },400) }
+      document.title=$('#title').textContent }
+  }
+  function row(p){ const li=document.createElement('li'); li.className='row'; li.innerHTML=`<span class="ic">${UP}</span><span><span class="nm">Person ${++seq}</span><span class="sub">Connecting…</span><span class="prog"><i></i></span></span><span class="meta"></span>`; $('#wholist').appendChild(li); p.li=li }
   function show(p,sub,pct,meta){ if(!p.li)return; p.li.querySelector('.sub').textContent=sub; if(pct!=null)p.li.querySelector('.prog i').style.width=pct+'%'; if(meta!=null)p.li.querySelector('.meta').textContent=meta }
+  function finished(p,sub){ p.state='done'; p.pct=100; halt(p); show(p,sub,100,fmt(total(files))); const ic=p.li.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK; refresh() }
 
   async function join(pid){
     drop(pid);
-    const p={state:'new',done:0,via:'',timer:0,t0:0}; peers.set(pid,p); row(p); refresh();
+    const p={state:'new',done:0,sent:0,pct:0,via:'',timer:0,t0:0}; peers.set(pid,p); row(p); refresh();
     const ice=await getIce('ice/'+room.id+'?key='+encodeURIComponent(room.key)); if(!room||peers.get(pid)!==p)return;
     const pc=new RTCPeerConnection({iceServers:ice,iceTransportPolicy:POLICY}), dc=pc.createDataChannel('f',{ordered:true});
     p.pc=pc; p.dc=dc; dc.binaryType='arraybuffer'; dc.bufferedAmountLowThreshold=LOW;
     pc.onicecandidate=e=>{ if(e.candidate)sig(pid,{c:e.candidate.toJSON()}) };
-    pc.onconnectionstatechange=()=>{ if(pc.connectionState==='failed'){ show(p,"Couldn't connect. Their network may block it.",null,''); p.state='failed'; refresh() } };
+    pc.onconnectionstatechange=()=>{ if(pc.connectionState==='failed'&&p.state!=='done'){ show(p,"Couldn't connect. Their network may block it.",null,''); p.state='failed'; refresh() } };
     dc.onopen=()=>{ show(p,'Connected',0,'');
-      const tick=()=>linkInfo(pc).then(i=>{ if(!i)return; p.via=viaShort(i); if(p.state==='new')show(p,'Connected · '+p.via,null,null) }); tick(); p.timer=setInterval(tick,2000);
+      const tick=()=>linkInfo(pc).then(i=>{ if(!i)return; p.via=pathText(i); if(p.state==='new')show(p,'Connected '+p.via,null,null) }); tick(); p.timer=setInterval(tick,2000);
       dc.send(JSON.stringify({t:'meta',files:files.map(f=>({name:f.name,size:f.size,type:f.type}))})) };
     dc.onmessage=e=>{ let m; try{m=JSON.parse(e.data)}catch{return}
       if(m.t==='get'&&files[m.i]) send(p,m.i);
-      else if(m.t==='got'){ p.done++; if(p.done>=files.length){ p.state='done'; clearInterval(p.timer); show(p,files.length>1?`Got all ${files.length} files`:'Got it',100,fmt(total(files))); const ic=p.li.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK; refresh() } } };
-    dc.onclose=()=>{ clearInterval(p.timer); if(p.state==='sending'){ p.state='stopped'; show(p,'Stopped before the end',null,null); refresh() } };
+      else if(m.t==='got'){ p.done++; if(p.done>=files.length&&p.state!=='done') finished(p,files.length>1?`Got ${both(files.length)}`:'Got it') } };
+    dc.onclose=()=>{ halt(p); if(p.state==='sending'){ p.state='stopped'; show(p,'Stopped before the end',null,null); refresh() } };
     await pc.setLocalDescription(await pc.createOffer());
     sig(pid,{sdp:pc.localDescription.toJSON()});
   }
   async function signal(pid,d){ const p=peers.get(pid); if(!p||!p.pc||!d)return;
     try{ if(d.sdp) await p.pc.setRemoteDescription(d.sdp); else if(d.c) await p.pc.addIceCandidate(d.c) }catch{} }
-  function left(pid){ const p=peers.get(pid); if(!p)return; clearInterval(p.timer); if(p.state!=='done'){ if(p.li)p.li.remove(); peers.delete(pid); try{p.pc&&p.pc.close()}catch{} } refresh() }
-  function drop(pid){ const p=peers.get(pid); if(!p)return; clearInterval(p.timer); try{p.pc&&p.pc.close()}catch{} if(p.li)p.li.remove(); peers.delete(pid) }
+  function left(pid){ const p=peers.get(pid); if(!p)return; halt(p);
+    if(p.state==='done')return refresh();
+    // everything went out before they left: keep the row instead of losing a finished transfer
+    if(p.sent>=files.length&&p.dc&&p.dc.bufferedAmount===0)return finished(p,'Sent everything, then they left');
+    if(p.li)p.li.remove(); peers.delete(pid); try{p.pc&&p.pc.close()}catch{} refresh() }
+  function drop(pid){ const p=peers.get(pid); if(!p)return; halt(p); try{p.pc&&p.pc.close()}catch{} if(p.li)p.li.remove(); peers.delete(pid) }
 
   async function send(p,i){
     const f=files[i], dc=p.dc, sent0=files.slice(0,i).reduce((a,f)=>a+f.size,0), all=total(files);
-    p.state='sending'; if(!p.t0)p.t0=performance.now(); refresh();
+    p.state='sending'; p.i=i; if(!p.t0)p.t0=performance.now(); refresh();
+    // progress keeps moving while queued bytes drain, long after the loop has handed them over
+    if(!p.tick)p.tick=setInterval(()=>report(p),250);
     dc.send(JSON.stringify({t:'file',i,size:f.size}));
-    let o=0, last=0;
+    let o=0;
     while(o<f.size){
       if(dc.readyState!=='open')return;
       if(dc.bufferedAmount>HIGH) await new Promise(r=>{dc.onbufferedamountlow=()=>{dc.onbufferedamountlow=null;r()}});
       const buf=await f.slice(o,o+CH).arrayBuffer(); if(dc.readyState!=='open')return;
-      dc.send(buf); o+=buf.byteLength;
-      const now=performance.now(); if(now-last>250){ last=now; const s=sent0+o-dc.bufferedAmount; show(p,[files.length>1?`Sending ${i+1} of ${files.length}`:'Sending',s>0&&fmt(s/Math.max(.5,(now-p.t0)/1000))+'/s',p.via].filter(Boolean).join(' · '),Math.floor(s/all*100),`${fmt(Math.max(0,s))} of ${fmt(all)}`) }
+      dc.send(buf); o+=buf.byteLength; p.q=sent0+o;
     }
-    dc.send(JSON.stringify({t:'end',i}));
+    dc.send(JSON.stringify({t:'end',i})); p.sent=Math.max(p.sent,i+1);
   }
 
+  function report(p){ if(p.state!=='sending'||!p.dc)return; const all=total(files), s=Math.max(0,(p.q||0)-p.dc.bufferedAmount); p.pct=Math.floor(s/all*100);
+    show(p,[files.length>1?`Sending ${p.i+1} of ${files.length}`:'Sending',s>0&&fmt(s/Math.max(.5,(performance.now()-p.t0)/1000))+'/s',p.via].filter(Boolean).join(' · '),p.pct,s>0?`${fmt(s)} of ${fmt(all)}`:''); paint() }
+  const halt=p=>{ clearInterval(p.timer); clearInterval(p.tick); p.tick=0 };
   function end(closeRoom){
     if(closeRoom&&room) navigator.sendBeacon(API+'close/'+room.id,new Blob([JSON.stringify({key:room.key})],{type:'text/plain'}));
-    clearTimeout(retry); const w=ws; ws=null; if(w){try{w.close()}catch{}}
-    for(const p of peers.values()){ clearInterval(p.timer); try{p.pc&&p.pc.close()}catch{} }
+    clearTimeout(retry); clearTimeout(armT); const w=ws; ws=null; if(w){try{w.close()}catch{}}
+    for(const p of peers.values()){ halt(p); try{p.pc&&p.pc.close()}catch{} }
     peers.clear(); outbox=[]; room=null; keepAwake(false);
   }
-  function stop(){ end(true); files=[]; $('#title').textContent='Send a file'; $('#sub').textContent=SUB; blank(); toast('Stopped sharing. That link no longer works.') }
-  addEventListener('beforeunload',e=>{ if(room&&[...peers.values()].some(p=>p.state==='sending')){ e.preventDefault(); e.returnValue='' } });
+  function stop(){ end(true); files=[]; document.title='Send a file'; toast('Stopped sharing. That link no longer works.');
+    fadeOut(()=>{ if(room)return; $('#title').textContent='Send a file'; $('#sub').textContent=SUB; blank() }) }
+  // closing the tab ends the link: warn unless someone already has everything
+  addEventListener('beforeunload',e=>{ if(!room)return; const ps=[...peers.values()]; if(ps.some(p=>p.state==='sending')||!ps.some(p=>p.state==='done')){ e.preventDefault(); e.returnValue='' } });
   addEventListener('pagehide',e=>{ if(room&&!e.persisted) end(true) });
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&room){ keepAwake(true); if(!ws)connect() } });
   blank();
@@ -363,38 +431,49 @@ function sender(){
 
 /* ---------------- receiver ---------------- */
 async function receiver(id){
-  const main=$('#main'); let files=null;
-  document.title='Files for you';
-  $('#title').textContent='Files for you'; $('#sub').textContent='Sent straight from their browser. Nothing is stored here.';
-  function gone(msg){ main.innerHTML=`<div class="print" style="--r:2deg"><span class="pic"></span>${cap('Link closed')}</div><p class="lede"><b>${msg}</b><br>Ask them to keep their tab open and send you a new link.</p><p class="lede"><a class="pill" href="/">Send your own files</a></p>` }
-  try{ const r=await fetch(API+'room/'+id,{cache:'no-store'}); if(!r.ok)throw r.status; files=(await r.json()).files }
-  catch(s){ $('#title').textContent='This link has closed'; $('#sub').textContent='The sender stopped sharing or closed their tab.'; return gone(s===404?"These files aren't available any more.":"Couldn't reach the site. Check your connection and reload.") }
-  const f=files[0], many=files.length>1, all=total(files);
+  const main=$('#main'), BASE='Files for you'; let files=null;
+  $('.mark path').setAttribute('d','M12 6v11M7 12l5 5 5-5');
+  document.title=BASE; $('#title').textContent=BASE; $('#sub').textContent='Sent straight from their browser. Nothing is stored here.';
+  function closed(msg){ document.title='Link closed'; $('#title').textContent='This link has closed'; $('#sub').textContent='The sender stopped sharing or closed their tab.';
+    main.innerHTML=`<div class="print" style="--r:2deg"><span class="pic"></span>${cap('Link closed')}</div><p class="lede"><b>${msg}</b><br>Ask them to keep their tab open and send you a new link.</p><p class="lede"><a class="pill" href="/">Send your own files</a></p>` }
+  function unreachable(){ document.title="Couldn't load"; $('#title').textContent="Couldn't reach the site"; $('#sub').textContent='Check your connection, then try again.';
+    main.innerHTML=`<p class="lede"><button class="pill" type="button" id="reload">Try again</button></p>`; $('#reload').onclick=()=>location.reload() }
+  async function check(){ try{ const r=await fetch(API+'room/'+id,{cache:'no-store'}); return r.status===404?'gone':r.ok?await r.json():'error' }catch{ return 'error' } }
+  const info=await check();
+  if(info==='gone')return closed("These files aren't available any more.");
+  if(info==='error')return unreachable();
+  files=info.files; const online=info.online!==false;
+  const f=files[0], many=files.length>1, all=total(files), photo=files.find(x=>IMG.test(x.type));
   $('#title').textContent=many?`${files.length} files for you`:'A file for you';
-  main.innerHTML=`<div class="print${many?' stack':''}" style="--r:2deg"><span class="pic" id="pic"><span class="code">${esc(code(f.name))}</span><span class="bar"><i id="bar"></i></span></span>${cap(many?`${files.length} files`:f.name,fmt(all))}</div>
+  main.innerHTML=`<div class="print${many?' stack':''}" id="print" style="--r:2deg"><span class="pic" id="pic">${tile((photo||f).name)}</span>${cap(many?`${files.length} files`:f.name,fmt(all))}</div>
     <div class="panel">
-      <div class="acts"><button class="pill primary big" id="get" type="button">Download ${fmt(all)}</button></div>
-      <p class="status" role="status"><i class="dot" id="dot"></i><span id="st">The sender is online. Their tab must stay open.</span></p>
+      <div class="acts" id="acts"><button class="pill primary big" id="get" type="button" aria-label="Download ${fmt(all)}: ${esc(many?both(files.length):f.name)}">Download ${fmt(all)}</button></div>
+      <p class="status"><i class="dot${online?' ok':' wait'}" id="dot"></i><span id="st">${online?'The sender is online. Their tab must stay open while you download.':'The sender seems to be away. Their tab must be open for the download to start.'}</span></p>
       <p class="note via" id="via" hidden></p>
+      ${many?'<p class="note" id="multi">Your browser may ask whether to allow several downloads. Choose Allow to get them all.</p>':''}
       ${all>MEM_WARN&&!window.showSaveFilePicker?`<p class="note">This is big. Phones may run out of memory; a computer with Chrome or Edge works best for files over ${fmt(MEM_WARN)}.</p>`:''}
+      <details class="how"><summary>How this works</summary><p>The files come straight from the sender's browser to yours over an encrypted connection. This site only introduces the two browsers and never sees the files. The link stops working when the sender closes their tab.</p></details>
       ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map((f,i)=>`<li class="row" id="r${i}"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span><span class="prog"><i></i></span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
+      <p class="sr" id="live" aria-live="polite"></p>
     </div>`;
-  const status=(k,t)=>{ $('#dot').className='dot '+k; $('#st').textContent=t };
+  const say=t=>{ $('#live').textContent=t };
+  const status=(k,t,announce)=>{ $('#dot').className='dot '+k; $('#st').textContent=t; if(announce)say(t) };
   $('#get').onclick=go;
 
-  let ws, pc, dc, me, pkey, pending=[], early=[], cur=null, got=0, t0=0, writer=null, wq=Promise.resolve(), started=false, attempt=0, viaTimer=0;
+  let ws, pc, dc, me, pkey, pending=[], early=[], cur=null, got=0, t0=0, writer=null, wq=Promise.resolve(), started=false, attempt=0, viaTimer=0, said=0, saved=[];
   const sig=data=>{ if(ws&&ws.readyState===1)ws.send(JSON.stringify({to:'s',data})) };
   const NOCONN="Couldn't connect. One of your networks may block it; try Wi-Fi or another network.";
+  const busy=on=>{ const b=$('#get'); b.disabled=on; b.classList.toggle('busy',on) };
 
   async function go(){
     if(started)return; started=true;
     if(!many&&f.size>=SAVE_PICKER_MIN&&window.showSaveFilePicker){
       try{ const h=await showSaveFilePicker({suggestedName:f.name}); writer=await h.createWritable() }catch{ started=false; return }
     }
-    $('#get').disabled=true; $('#get').textContent='Connecting…'; status('wait','Connecting to the sender…');
+    busy(true); $('#get').textContent='Connecting…'; status('wait','Connecting to the sender…',true);
     const my=++attempt; ws=new WebSocket(WS+id); const sock=ws;
     sock.onmessage=ev=>{ const m=JSON.parse(ev.data);
-      if(m.t==='hello'){ me=m.peer; pkey=m.pkey; setup().catch(()=>fail("Couldn't start the connection. Reload and try again.")) }
+      if(m.t==='hello'){ me=m.peer; pkey=m.pkey; setup().catch(()=>fail("Couldn't start the connection. Try again.")) }
       else if(m.t==='signal') onSignal(m.data);
       else if(m.t==='closed'){ if(got<all) fail('The sender stopped sharing.') } };
     sock.onclose=()=>{ if(sock===ws&&got<all&&(!dc||dc.readyState!=='open')) fail("Couldn't reach the sender. They may have closed their tab.") };
@@ -406,7 +485,7 @@ async function receiver(id){
     pc.onicecandidate=e=>{ if(e.candidate)sig({c:e.candidate.toJSON()}) };
     pc.onconnectionstatechange=()=>{ if(pc&&pc.connectionState==='failed'&&got<all) fail(NOCONN) };
     pc.ondatachannel=e=>{ dc=e.channel; dc.binaryType='arraybuffer';
-      dc.onopen=()=>{ status('ok','Connected. Receiving…'); t0=performance.now(); ask(0); track() };
+      dc.onopen=()=>{ status('ok','Connected. Receiving…',true); $('#get').textContent='0%'; t0=performance.now(); const pr=$('#print'); pr.style.setProperty('--p',0); pr.classList.add('run'); ask(0); track() };
       dc.onmessage=onData; dc.onclose=()=>{ if(got<all) fail('The connection dropped before the end.') } };
     for(const d of early.splice(0)) await onSignal(d);
   }
@@ -417,8 +496,7 @@ async function receiver(id){
   }
   const ask=i=>dc.send(JSON.stringify({t:'get',i}));
   function track(){ clearInterval(viaTimer); const conn=pc;
-    const tick=()=>linkInfo(conn).then(i=>{ if(!i||conn!==pc)return; const v=$('#via');
-      v.textContent=({lan:'Direct on the same network',net:'Direct over the internet',relay:'Through the relay'})[i.kind]+(i.rtt!=null?` · ${ms(i.rtt)} round trip`:''); v.hidden=false });
+    const tick=()=>linkInfo(conn).then(i=>{ if(!i||conn!==pc)return; const v=$('#via'); v.textContent='Connected '+pathText(i); v.hidden=false });
     tick(); viaTimer=setInterval(tick,2000) }
   let last=0;
   function onData(e){
@@ -432,26 +510,45 @@ async function receiver(id){
   }
   function progress(){
     const pct=Math.floor(got/all*100), rate=got/Math.max(.5,(performance.now()-t0)/1000);
-    $('#bar').style.width=pct+'%'; $('#get').textContent=`${pct}%`;
+    $('#print').style.setProperty('--p',got/all); $('#get').textContent=`${pct}%`; document.title=`${pct}% · Receiving`;
     status('ok',`Receiving · ${fmt(got)} of ${fmt(all)} · ${fmt(rate)}/s`);
+    const q=Math.floor(pct/25); if(q>said&&q<4){ said=q; say(`${q*25}% received`) }   // screen readers hear milestones, not every update
     if(many&&cur){ const r=$('#r'+cur.i); if(r)r.querySelector('.prog i').style.width=Math.floor(cur.n/Math.max(1,cur.size)*100)+'%' }
   }
+  const save=(u,name)=>{ const a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove() };
+  function develop2(u){ const pic=$('#pic'), im=new Image(); im.alt=''; develop(im); im.src=u; pic.replaceChildren(im) }
   async function finish(c){
     const meta=files[c.i]; progress();
     if(writer){ await wq; await writer.close(); writer=null }
     else{
       const blob=new Blob(c.chunks,{type:meta.type||'application/octet-stream'}); c.chunks=null;
-      const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=meta.name; document.body.appendChild(a); a.click(); a.remove();
-      if(c.i===0&&IMG.test(meta.type)){ const im=new Image(); im.alt=''; develop(im); im.src=u; $('#pic').prepend(im) }
-      else setTimeout(()=>URL.revokeObjectURL(u),60000);
+      const u=URL.createObjectURL(blob); save(u,meta.name);
+      const img=IMG.test(meta.type); if(img)develop2(u);   // each photo develops on the print as it lands
+      if(all<SAVE_PICKER_MIN) saved.push({u,name:meta.name}); else if(!img) setTimeout(()=>URL.revokeObjectURL(u),60000);
     }
     if(many){ const r=$('#r'+c.i); if(r){ r.querySelector('.prog i').style.width='100%'; const ic=r.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK } }
     dc.send(JSON.stringify({t:'got',i:c.i})); cur=null;
-    if(c.i+1<files.length) ask(c.i+1);
-    else { clearInterval(viaTimer); $('#bar').parentNode.hidden=true; $('#get').textContent='Downloaded'; status('ok',many?`Done. All ${files.length} files are in your downloads.`:'Done. It\'s in your downloads.'); const w=ws; ws=null; try{w&&w.close()}catch{} setTimeout(()=>{ try{pc.close()}catch{} },2000) }
+    if(c.i+1<files.length) ask(c.i+1); else done();
   }
-  function fail(msg){ if(got>=all&&all>0)return; status('bad',msg); $('#get').disabled=false; $('#get').textContent='Try again'; started=false; got=0; cur=null;
-    early=[]; pending=[]; clearInterval(viaTimer); $('#via').hidden=true; const w=ws; ws=null; try{w&&w.close()}catch{} try{pc&&pc.close()}catch{} if(writer){try{writer.abort()}catch{} writer=null} pc=dc=null; $('#bar').style.width='0' }
+  function done(){
+    clearInterval(viaTimer); $('#via').hidden=true; if($('#multi'))$('#multi').hidden=true;
+    const pr=$('#print'); pr.style.setProperty('--p',1); setTimeout(()=>pr.classList.remove('run'),400);
+    $('#title').textContent=many?`You have ${both(files.length)}`:'You have it'; document.title='Done · '+BASE;
+    $('#sub').textContent=many?'They are in your downloads.':"It's in your downloads.";
+    status('ok','Done. You can close this page.'); say('Download complete');
+    $('#acts').innerHTML=`${saved.length?`<button class="pill" id="again" type="button">${many?'Save them again':'Save again'}</button>`:''}<a class="pill" href="/">Send your own files</a>`;
+    if($('#again')) $('#again').onclick=()=>saved.forEach(s=>save(s.u,s.name));
+    // give the last "got" time to reach the sender before saying goodbye
+    setTimeout(()=>{ const w=ws; ws=null; try{w&&w.close()}catch{} },1500);
+    setTimeout(()=>{ try{pc.close()}catch{} },3000);
+  }
+  function fail(msg){ if(got>=all&&all>0)return;
+    status('bad',msg,true); busy(false); $('#get').textContent='Try again'; started=false; got=0; said=0; cur=null; document.title=BASE;
+    early=[]; pending=[]; clearInterval(viaTimer); $('#via').hidden=true; const pr=$('#print'); pr.classList.remove('run'); pr.style.setProperty('--p',0);
+    const w=ws; ws=null; try{w&&w.close()}catch{} try{pc&&pc.close()}catch{} if(writer){try{writer.abort()}catch{} writer=null} pc=dc=null;
+    // if the link itself is gone, retrying can't help: show that instead
+    check().then(r=>{ if(r==='gone'&&!started) fadeOut(()=>closed("The sender stopped sharing, so these files aren't available any more.")) });
+  }
 }
 </script>
 </body>

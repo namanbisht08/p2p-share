@@ -1,0 +1,57 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Anyone on the internet who wants to get a file from one device to another person or device, now, without signing up for anything. Two roles meet on every transfer:
+
+- **Sender:** picks one or more files at `/`, gets a link and a QR code, and passes them on by chat, the share sheet or a scan. Their tab has to stay open until the other side has everything.
+- **Receiver:** opens `/t/<code>`, often on a phone after scanning the QR code. They may not know the site and did not choose it. They need to trust it quickly, press Download and get the file.
+
+Common situations: phone to laptop, laptop to a friend, or a file too big for chat apps or email.
+
+## Product Purpose
+
+Send files straight from one browser to another. The file never goes to a server. It travels over an encrypted WebRTC data channel between the two browsers. The site only introduces the two browsers to each other. Success is the receiver holding the complete file quickly, with no account, install or upload wait, and the sender sure that nobody else kept a copy.
+
+## Positioning
+
+Nothing is stored. Files are not uploaded and the server never sees their contents. The signaling server knows only file names, sizes and types, and a link stops working as soon as the sender stops sharing or closes the tab. A hosted transfer service cannot truthfully claim this.
+
+## Operating Context
+
+- The sender keeps the tab open, so the page keeps the screen awake (wake lock), warns before leaving, and closes the link when the tab goes away.
+- The two devices may share a Wi-Fi network or be on different networks, including mobile data behind carrier NAT. Speed depends on that path, usually the sender's upload. The receive page shows the path (same network, over the internet, or through the relay) and the round-trip time.
+- Several receivers can open the same link. The sender sees each one's progress.
+- Large files: in Chrome and Edge, files of 500 MB and up stream to disk through the save-file picker. Elsewhere they are held in memory, and the page warns above 2 GB.
+
+## Capabilities and Constraints
+
+- Up to 100 files per link and 8 people per link. A link ends 90 s after the sender's tab goes away, after 24 h, or on Stop sharing.
+- Runs on Cloudflare Workers with Durable Objects for signaling, at p2p.namanbisht.com. It is currently set up to stay within free tiers. The relay (Cloudflare TURN) is optional, has a daily cap and a usage budget, fails closed, and is not yet switched on.
+- No accounts. Rate limits store only hashed IPs. The zone's auto-injected Cloudflare Web Analytics beacon is blocked by the page's CSP.
+- One self-contained HTML page with an inline QR encoder, a self-hosted font and strict security headers. No framework and no build step.
+- Open decision: whether p2p-share stays a small utility or grows into a promoted product (for example a landing page, more sharing features or open-sourcing). Do not assume either.
+
+## Brand Commitments
+
+- Name and home: lives at p2p.namanbisht.com, on the owner's personal domain. The repository is `p2p-share`.
+- Voice: plain, short, sentence-case copy that says what is happening and what the person must do. For example, "Straight from your browser to theirs. Nothing is uploaded." and "Keep this tab open until they have it." No hype, no exclamation marks.
+
+## Evidence on Hand
+
+- The working product and its source: `public/index.html` and `src/worker.js`.
+- Measured: a 100 MB transfer between two browsers on one machine finished in about 8 s with matching checksums (December 2026).
+- There are no users, testimonials, usage numbers, press or benchmarks across real networks. Do not invent any.
+
+## Product Principles
+
+1. **Nothing stored, ever.** Every feature works without file contents reaching a server. A feature that needs uploads or server-side storage does not belong here.
+2. **The receiver is a stranger.** The receive page must earn trust and get to Download in seconds, without explaining WebRTC.
+3. **Say what is happening.** Connection state, speed, path and the keep-this-tab-open rule are stated plainly, so a slow or failed transfer is never a mystery.
+4. **One job.** The product is sending files, not collecting people. Nothing gets in the way of pick, link, download.

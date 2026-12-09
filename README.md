@@ -16,7 +16,7 @@ Send files straight from one browser to another at **https://p2p.namanbisht.com*
 | Route | |
 |---|---|
 | `POST /api/room` `{files:[{name,size,type}]}` | Returns `{id, key}`. |
-| `GET /api/room/:id` | Returns `{files}`, or 404 once closed. |
+| `GET /api/room/:id` | Returns `{files, online}` (`online`: the sender's tab is connected), or 404 once closed. |
 | `GET /api/ws/:id?key=K` | Sender WebSocket. |
 | `GET /api/ws/:id` | Receiver WebSocket. The first message is `{t:"hello", peer, pkey}`. |
 | `GET /api/ice/:id?key=K` or `?peer=P&pkey=PK` | Returns `{iceServers}`. |
