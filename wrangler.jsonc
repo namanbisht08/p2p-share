@@ -13,7 +13,17 @@
     ]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Guard"] }],
-  "vars": { "TURN_DAILY_CAP": "300", "ROOMS_PER_IP_HOUR": "20" },
+  "vars": {
+    "ROOMS_PER_IP_HOUR": "20",
+    "TURN_DAILY_CAP": "300",
+    // the relay stops (and live relay credentials are revoked) when the account's TURN egress over 31 days reaches this;
+    // Cloudflare's free tier is 1,000 GB a month
+    "TURN_BUDGET_GB": "500",
+    "ACCOUNT_ID": "f58a147e552216491038e59d65ccb87f"
+  },
   "observability": { "enabled": true }
-  // Optional relay: `npx wrangler secret put TURN_KEY_ID` and `npx wrangler secret put TURN_KEY_API_TOKEN`
+  // Optional relay, all three secrets needed (without CF_ANALYTICS_TOKEN the relay stays off, so it can never bill):
+  //   npx wrangler secret put TURN_KEY_ID
+  //   npx wrangler secret put TURN_KEY_API_TOKEN
+  //   npx wrangler secret put CF_ANALYTICS_TOKEN   (API token with Account > Account Analytics > Read)
 }

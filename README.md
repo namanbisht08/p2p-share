@@ -22,19 +22,30 @@ Send files straight from one browser to another at **https://p2p.namanbisht.com*
 | `GET /api/ice/:id?key=K` or `?peer=P&pkey=PK` | Returns `{iceServers}`. |
 | `POST /api/close/:id` `{key}` | Ends the link. |
 
-## Relay for mobile data (optional)
+## Relay for mobile data (optional, kept inside the free tier)
 
-Direct connections fail on some networks, for example mobile carriers behind CGNAT. With a Cloudflare TURN key, the Worker hands out short-lived relay credentials, but only when someone actually connects. The credentials last 12 h, are capped at `TURN_DAILY_CAP` sets a day, and are revoked when the link closes. Traffic stays end-to-end encrypted through the relay.
+Direct connections fail on some networks, for example mobile carriers behind CGNAT. With a Cloudflare TURN key, the Worker hands out short-lived relay credentials, but only when someone actually connects. They last 3 h, are capped at `TURN_DAILY_CAP` sets a day, and are revoked when the link closes. Traffic stays end-to-end encrypted through the relay.
+
+TURN is metered: the first 1,000 GB a month is free, then $0.05/GB. To keep it free, the `Guard` Durable Object enforces a budget:
+
+- **Budget check:** before any credentials go out, it reads the account's TURN egress for the last 31 days from Cloudflare's GraphQL analytics, and refuses when that reaches `TURN_BUDGET_GB` (500 GB, half the free tier).
+- **Watchdog:** while relay credentials are live, it re-reads usage every 5 minutes. At the budget it revokes every live credential, which stops billing immediately, and stops issuing.
+- **Fail closed:** without the analytics token, or with usage unreadable for 30 minutes, the relay is off. Connections are then direct only.
+- **Status:** `GET /api/relay` shows `{relay, usedGB, budgetGB}`.
+
+To set it up (all three secrets are needed):
 
 1. In the Cloudflare dashboard, go to Realtime > TURN Server and click Create. Copy the key ID and secret.
-2. Store them as secrets:
+2. Create an API token under My Profile > API Tokens > Create Custom Token, with the permission Account > Account Analytics > Read, for this account only.
+3. Store the secrets:
    ```
    npx wrangler secret put TURN_KEY_ID
    npx wrangler secret put TURN_KEY_API_TOKEN
+   npx wrangler secret put CF_ANALYTICS_TOKEN
    ```
-3. Test with `https://p2p.namanbisht.com/?relay=1`, which forces the relay.
+4. Check `https://p2p.namanbisht.com/api/relay`, then test with `https://p2p.namanbisht.com/?relay=1`, which forces the relay.
 
-TURN pricing: the first 1,000 GB a month is free, then $0.05/GB. Only traffic that actually goes through the relay counts.
+For local testing, `DEV_TURN_API`, `DEV_GRAPHQL_URL` and `DEV_WATCH_MS` in `.dev.vars` point the Worker at mocks and speed up the watchdog. They are never set in production.
 
 ## Develop and deploy
 

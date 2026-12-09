@@ -6,7 +6,8 @@ import { DurableObject } from "cloudflare:workers";
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
 const MAX_FILES = 100, MAX_MSG = 64 * 1024, PEERS_PER_ROOM = 8;
 const SENDER_GRACE = 90e3, ROOM_TTL = 24 * 3600e3;
-const TURN_TTL = 12 * 3600, TURN_FRESH = 6 * 3600e3;
+const TURN_TTL = 3 * 3600, TURN_FRESH = 3600e3;             // relay credentials live 3 h; a new receiver gets fresh ones after 1 h
+const WATCH = 5 * 60e3, USAGE_MAX_AGE = 5 * 60e3, USAGE_STALE = 30 * 60e3; // budget watchdog cadence and how old a usage reading may be
 const TURN_API = "https://rtc.live.cloudflare.com/v1/turn/keys/";
 const STUN = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
 const SECURITY = {
@@ -67,6 +68,10 @@ async function api(req, env, url) {
     const rid = roomId(), key = token(24);
     await room(rid).init(files, key);
     return json({ id: rid, key });
+  }
+  if (what === "relay" && !id && req.method === "GET") {
+    const on = !!(env.TURN_KEY_ID && env.TURN_KEY_API_TOKEN);
+    return json(on ? await guard().status() : { relay: false, reason: "no TURN key" });
   }
   if (!okId(id)) return json({ error: "not found" }, 404);
   if (what === "room" && req.method === "GET") {
@@ -160,17 +165,20 @@ export class Room extends DurableObject {
   }
   async close(key) { const m = await this.ctx.storage.get("meta"); if (!m || !same(key, m.key)) return false; await this.end(m); return true; }
 
-  // ICE servers for a sender (key) or a connected receiver (peer + pkey). TURN only when configured and under the daily cap.
+  // ICE servers for a sender (key) or a connected receiver (peer + pkey).
+// TURN only when configured, under the daily cap, and the account's relay usage is known to be under budget.
   async ice(key, peer, pkey) {
     const meta = await this.ctx.storage.get("meta"); if (!meta) return null;
     const ok = key ? same(key, meta.key) : this.ctx.getWebSockets("p:" + peer).some((w) => same(pkey, w.deserializeAttachment()?.pkey));
     if (!ok) return null;
     if (!(this.env.TURN_KEY_ID && this.env.TURN_KEY_API_TOKEN)) return STUN;
-    if (meta.ice && meta.ice.exp - Date.now() > TURN_FRESH) return meta.ice.servers;
     const guard = this.env.GUARD.get(this.env.GUARD.idFromName("guard"));
-    if (!(await guard.allowTurn(Number(this.env.TURN_DAILY_CAP) || 300))) return meta.ice ? meta.ice.servers : STUN;
+    const gen = await guard.allowTurn(false);          // false, or the guard's revoke generation
+    if (gen === false) return STUN;
+    if (meta.ice && meta.ice.gen === gen && meta.ice.exp - Date.now() > TURN_FRESH) return meta.ice.servers;
+    if ((await guard.allowTurn(true)) === false) return STUN;
     try {
-      const r = await fetch(TURN_API + this.env.TURN_KEY_ID + "/credentials/generate-ice-servers", {
+      const r = await fetch((this.env.DEV_TURN_API || TURN_API) + this.env.TURN_KEY_ID + "/credentials/generate-ice-servers", {
         method: "POST", headers: { Authorization: "Bearer " + this.env.TURN_KEY_API_TOKEN, "Content-Type": "application/json" },
         body: JSON.stringify({ ttl: TURN_TTL }),
       });
@@ -185,37 +193,103 @@ export class Room extends DurableObject {
         out.push(e);
       }
       if (!users.length) throw new Error("TURN: no credentials in reply");
-      meta.ice = { servers: out, exp: Date.now() + TURN_TTL * 1000 }; meta.turnUsers = [...(meta.turnUsers || []), ...users];
+      meta.ice = { servers: out, exp: Date.now() + TURN_TTL * 1000, gen }; meta.turnUsers = [...(meta.turnUsers || []), ...users];
       await this.ctx.storage.put("meta", meta);
+      await guard.register(users, meta.ice.exp);
       return out;
-    } catch (e) { console.log("turn credentials failed", String(e)); return meta.ice ? meta.ice.servers : STUN; }
+    } catch (e) { console.log("turn credentials failed", String(e)); return STUN; }
   }
   async revoke(users) {
     if (!users.length || !this.env.TURN_KEY_ID || !this.env.TURN_KEY_API_TOKEN) return;
-    await Promise.allSettled(users.map((u) => fetch(TURN_API + this.env.TURN_KEY_ID + "/credentials/" + encodeURIComponent(u) + "/revoke",
+    await Promise.allSettled(users.map((u) => fetch((this.env.DEV_TURN_API || TURN_API) + this.env.TURN_KEY_ID + "/credentials/" + encodeURIComponent(u) + "/revoke",
       { method: "POST", headers: { Authorization: "Bearer " + this.env.TURN_KEY_API_TOKEN } })));
   }
 }
 
-// Singleton: links per network per hour (hashed IPs only) and the daily TURN credential cap.
+// Singleton: links per network per hour (hashed IPs only), the daily relay credential cap,
+// and the relay budget that keeps TURN inside Cloudflare's free tier.
 export class Guard extends DurableObject {
   async allowRoom(ipHash, perHour) {
     const now = Date.now(), k = "ip:" + ipHash;
     const a = ((await this.ctx.storage.get(k)) || []).filter((t) => now - t < 3600e3);
     if (a.length >= perHour) return false;
     a.push(now); await this.ctx.storage.put(k, a);
-    if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(now + 3600e3);
+    await this.arm(now + 3600e3);
     return true;
   }
-  async allowTurn(cap) {
-    const now = Date.now(), a = ((await this.ctx.storage.get("turn")) || []).filter((t) => now - t < 86400e3);
+
+  // newCredentials=false: may existing credentials be handed out? true: may a new set be made (and counted)?
+  // Returns false, or the revoke generation: credentials made in an older generation were revoked and must not be reused.
+  async allowTurn(newCredentials) {
+    if (!(await this.underBudget())) return false;
+    const gen = (await this.ctx.storage.get("gen")) || 0;
+    if (!newCredentials) return gen;
+    const now = Date.now(), cap = Number(this.env.TURN_DAILY_CAP) || 300;
+    const a = ((await this.ctx.storage.get("turn")) || []).filter((t) => now - t < 86400e3);
     if (a.length >= cap) return false;
-    a.push(now); await this.ctx.storage.put("turn", a); return true;
+    a.push(now); await this.ctx.storage.put("turn", a); return gen;
   }
-  async alarm() { // forget networks idle for an hour
-    const now = Date.now(), stale = [];
+  async register(users, exp) {
+    const live = ((await this.ctx.storage.get("live")) || []).filter((c) => c.exp > Date.now());
+    for (const u of users) live.push({ u, exp });
+    await this.ctx.storage.put("live", live);
+    await this.arm(Date.now() + (Number(this.env.DEV_WATCH_MS) || WATCH));
+  }
+  async status() {
+    const relay = await this.underBudget(), u = await this.ctx.storage.get("usage");
+    return { relay, usedGB: u ? Math.round(u.bytes / 1e8) / 10 : null, budgetGB: this.budget() / 1e9 };
+  }
+
+  budget() { return (Number(this.env.TURN_BUDGET_GB) || 500) * 1e9; }
+  // true only when the account's relay egress over the last 31 days is known and under budget
+  async underBudget() {
+    const u = await this.usage();
+    return !!u && u.bytes < this.budget();
+  }
+  async usage() {
+    let u = await this.ctx.storage.get("usage");
+    if (!u || Date.now() - u.at > (Number(this.env.DEV_WATCH_MS) || USAGE_MAX_AGE)) {
+      const bytes = await this.readUsage();
+      if (bytes !== null) { u = { bytes, at: Date.now() }; await this.ctx.storage.put("usage", u); }
+    }
+    return u && Date.now() - u.at <= USAGE_STALE ? u : null;
+  }
+  async readUsage() {
+    const { CF_ANALYTICS_TOKEN: token, ACCOUNT_ID: account } = this.env;
+    if (!token || !/^[0-9a-f]{32}$/.test(account || "")) return null;
+    const day = (d) => new Date(d).toISOString().slice(0, 10);
+    const query = `{ viewer { accounts(filter: { accountTag: "${account}" }) { callsTurnUsageAdaptiveGroups(limit: 1, filter: { date_geq: "${day(Date.now() - 30 * 86400e3)}", date_leq: "${day(Date.now())}" }) { sum { egressBytes } } } } }`;
+    try {
+      const r = await fetch(this.env.DEV_GRAPHQL_URL || "https://api.cloudflare.com/client/v4/graphql", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ query }) });
+      const d = await r.json();
+      if (!r.ok || d.errors?.length) throw new Error(JSON.stringify(d.errors || r.status).slice(0, 300));
+      const g = d.data?.viewer?.accounts?.[0]?.callsTurnUsageAdaptiveGroups;
+      if (!Array.isArray(g)) throw new Error("unexpected reply");
+      return g.length ? Number(g[0].sum?.egressBytes) || 0 : 0;
+    } catch (e) { console.log("turn usage read failed", String(e)); return null; }
+  }
+
+  async arm(at) { const cur = await this.ctx.storage.getAlarm(); if (!cur || at < cur) await this.ctx.storage.setAlarm(at); }
+  async alarm() {
+    const now = Date.now();
+    // relay watchdog: over budget, or usage unknown for too long, revokes every live credential
+    let live = ((await this.ctx.storage.get("live")) || []).filter((c) => c.exp > now);
+    if (live.length) {
+      await this.ctx.storage.delete("usage");            // force a fresh reading
+      if (!(await this.underBudget())) {
+        console.log(`relay budget guard: revoking ${live.length} credential(s)`);
+        await Promise.allSettled(live.map((c) => fetch((this.env.DEV_TURN_API || TURN_API) + this.env.TURN_KEY_ID + "/credentials/" + encodeURIComponent(c.u) + "/revoke",
+          { method: "POST", headers: { Authorization: "Bearer " + this.env.TURN_KEY_API_TOKEN } })));
+        live = []; await this.ctx.storage.put("gen", ((await this.ctx.storage.get("gen")) || 0) + 1);
+      }
+    }
+    await this.ctx.storage.put("live", live);
+    // forget networks idle for an hour
+    const stale = [];
     for (const [k, a] of await this.ctx.storage.list({ prefix: "ip:" })) if (!a.some((t) => now - t < 3600e3)) stale.push(k);
     for (let i = 0; i < stale.length; i += 128) await this.ctx.storage.delete(stale.slice(i, i + 128));
-    if ((await this.ctx.storage.list({ prefix: "ip:", limit: 1 })).size) await this.ctx.storage.setAlarm(now + 3600e3);
+    const ips = (await this.ctx.storage.list({ prefix: "ip:", limit: 1 })).size;
+    if (live.length) await this.ctx.storage.setAlarm(now + (Number(this.env.DEV_WATCH_MS) || WATCH));
+    else if (ips) await this.ctx.storage.setAlarm(now + 3600e3);
   }
 }
