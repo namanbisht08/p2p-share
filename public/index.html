@@ -113,6 +113,7 @@
   .qrt span{display:block;color:var(--mut);font-size:13px;margin-top:4px;text-wrap:pretty}
   @media (max-width:420px){ .qrrow{flex-direction:column;text-align:center;padding:20px 16px} .qrp{width:184px} }
   .note{font-size:13px;color:var(--mut);text-align:center;text-wrap:pretty;margin:0}
+  .via{margin-top:-8px;font-variant-numeric:tabular-nums}
 
   footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
   footer a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
@@ -158,10 +159,20 @@ let tt; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('o
 function develop(img){ img.addEventListener('load',()=>requestAnimationFrame(()=>img.classList.add('dev')),{once:true}) }
 let wake=null; async function keepAwake(on){ try{ if(on&&!wake&&navigator.wakeLock){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)} else if(!on&&wake){await wake.release();wake=null} }catch{} }
 async function getIce(q){ try{ const r=await fetch(API+q,{cache:'no-store'}); if(r.ok){ const d=await r.json(); if(Array.isArray(d.iceServers)&&d.iceServers.length)return d.iceServers } }catch{} return ICE }
-async function relayed(pc){ try{ const st=await pc.getStats(); let pair=null; const cands={};
-  st.forEach(r=>{ if(r.type==='transport'&&r.selectedCandidatePairId)pair=st.get(r.selectedCandidatePairId); if(r.type==='local-candidate'||r.type==='remote-candidate')cands[r.id]=r });
+// Which path the data takes and its round trip, from the browser's own stats.
+// Browsers hide local addresses behind mDNS names, so a working host-to-host pair is what marks the same network.
+const PRIV=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|f[cd]|fe80:)/i;
+async function linkInfo(pc){ try{ const st=await pc.getStats(); let pair=null;
+  st.forEach(r=>{ if(r.type==='transport'&&r.selectedCandidatePairId)pair=st.get(r.selectedCandidatePairId) });
   if(!pair) st.forEach(r=>{ if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded')pair=r });
-  return !!pair&&[pair.localCandidateId,pair.remoteCandidateId].some(id=>cands[id]&&cands[id].candidateType==='relay') }catch{ return false } }
+  if(!pair)return null;
+  const l=st.get(pair.localCandidateId)||{}, r=st.get(pair.remoteCandidateId)||{}, lip=l.address||l.ip||'', rip=r.address||r.ip||'';
+  const kind=l.candidateType==='relay'||r.candidateType==='relay'?'relay'
+    :l.candidateType==='host'&&(!lip||PRIV.test(lip))&&(r.candidateType==='host'?!rip||PRIV.test(rip):r.candidateType==='prflx'&&PRIV.test(rip))?'lan':'net';
+  return {kind,rtt:pair.currentRoundTripTime!=null?Math.round(pair.currentRoundTripTime*1000):null} }catch{ return null } }
+const ms=n=>n<1?'under 1 ms':n+' ms';
+const VIA={lan:'same network',net:'over the internet',relay:'through the relay'};
+const viaShort=i=>VIA[i.kind]+(i.rtt!=null?', '+ms(i.rtt):'');
 
 // QR code, byte mode, error correction M, versions 1–10 (enough for this site's links)
 const QR=(()=>{
@@ -301,29 +312,30 @@ function sender(){
 
   async function join(pid){
     drop(pid);
-    const p={state:'new',done:0,relay:false}; peers.set(pid,p); row(p); refresh();
+    const p={state:'new',done:0,via:'',timer:0,t0:0}; peers.set(pid,p); row(p); refresh();
     const ice=await getIce('ice/'+room.id+'?key='+encodeURIComponent(room.key)); if(!room||peers.get(pid)!==p)return;
     const pc=new RTCPeerConnection({iceServers:ice,iceTransportPolicy:POLICY}), dc=pc.createDataChannel('f',{ordered:true});
     p.pc=pc; p.dc=dc; dc.binaryType='arraybuffer'; dc.bufferedAmountLowThreshold=LOW;
     pc.onicecandidate=e=>{ if(e.candidate)sig(pid,{c:e.candidate.toJSON()}) };
     pc.onconnectionstatechange=()=>{ if(pc.connectionState==='failed'){ show(p,"Couldn't connect. Their network may block it.",null,''); p.state='failed'; refresh() } };
-    dc.onopen=()=>{ show(p,'Connected',0,''); relayed(pc).then(r=>{ if(r){ p.relay=true; if(p.state==='new')show(p,'Connected through the relay',null,null) } });
+    dc.onopen=()=>{ show(p,'Connected',0,'');
+      const tick=()=>linkInfo(pc).then(i=>{ if(!i)return; p.via=viaShort(i); if(p.state==='new')show(p,'Connected · '+p.via,null,null) }); tick(); p.timer=setInterval(tick,2000);
       dc.send(JSON.stringify({t:'meta',files:files.map(f=>({name:f.name,size:f.size,type:f.type}))})) };
     dc.onmessage=e=>{ let m; try{m=JSON.parse(e.data)}catch{return}
       if(m.t==='get'&&files[m.i]) send(p,m.i);
-      else if(m.t==='got'){ p.done++; if(p.done>=files.length){ p.state='done'; show(p,files.length>1?`Got all ${files.length} files`:'Got it',100,fmt(total(files))); const ic=p.li.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK; refresh() } } };
-    dc.onclose=()=>{ if(p.state==='sending'){ p.state='stopped'; show(p,'Stopped before the end',null,null); refresh() } };
+      else if(m.t==='got'){ p.done++; if(p.done>=files.length){ p.state='done'; clearInterval(p.timer); show(p,files.length>1?`Got all ${files.length} files`:'Got it',100,fmt(total(files))); const ic=p.li.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK; refresh() } } };
+    dc.onclose=()=>{ clearInterval(p.timer); if(p.state==='sending'){ p.state='stopped'; show(p,'Stopped before the end',null,null); refresh() } };
     await pc.setLocalDescription(await pc.createOffer());
     sig(pid,{sdp:pc.localDescription.toJSON()});
   }
   async function signal(pid,d){ const p=peers.get(pid); if(!p||!p.pc||!d)return;
     try{ if(d.sdp) await p.pc.setRemoteDescription(d.sdp); else if(d.c) await p.pc.addIceCandidate(d.c) }catch{} }
-  function left(pid){ const p=peers.get(pid); if(!p)return; if(p.state!=='done'){ if(p.li)p.li.remove(); peers.delete(pid); try{p.pc&&p.pc.close()}catch{} } refresh() }
-  function drop(pid){ const p=peers.get(pid); if(!p)return; try{p.pc&&p.pc.close()}catch{} if(p.li)p.li.remove(); peers.delete(pid) }
+  function left(pid){ const p=peers.get(pid); if(!p)return; clearInterval(p.timer); if(p.state!=='done'){ if(p.li)p.li.remove(); peers.delete(pid); try{p.pc&&p.pc.close()}catch{} } refresh() }
+  function drop(pid){ const p=peers.get(pid); if(!p)return; clearInterval(p.timer); try{p.pc&&p.pc.close()}catch{} if(p.li)p.li.remove(); peers.delete(pid) }
 
   async function send(p,i){
     const f=files[i], dc=p.dc, sent0=files.slice(0,i).reduce((a,f)=>a+f.size,0), all=total(files);
-    p.state='sending'; refresh();
+    p.state='sending'; if(!p.t0)p.t0=performance.now(); refresh();
     dc.send(JSON.stringify({t:'file',i,size:f.size}));
     let o=0, last=0;
     while(o<f.size){
@@ -331,7 +343,7 @@ function sender(){
       if(dc.bufferedAmount>HIGH) await new Promise(r=>{dc.onbufferedamountlow=()=>{dc.onbufferedamountlow=null;r()}});
       const buf=await f.slice(o,o+CH).arrayBuffer(); if(dc.readyState!=='open')return;
       dc.send(buf); o+=buf.byteLength;
-      const now=performance.now(); if(now-last>250){ last=now; const s=sent0+o-dc.bufferedAmount; show(p,(files.length>1?`Sending ${i+1} of ${files.length}`:'Sending')+(p.relay?' through the relay':''),Math.floor(s/all*100),`${fmt(Math.max(0,s))} of ${fmt(all)}`) }
+      const now=performance.now(); if(now-last>250){ last=now; const s=sent0+o-dc.bufferedAmount; show(p,[files.length>1?`Sending ${i+1} of ${files.length}`:'Sending',s>0&&fmt(s/Math.max(.5,(now-p.t0)/1000))+'/s',p.via].filter(Boolean).join(' · '),Math.floor(s/all*100),`${fmt(Math.max(0,s))} of ${fmt(all)}`) }
     }
     dc.send(JSON.stringify({t:'end',i}));
   }
@@ -339,7 +351,7 @@ function sender(){
   function end(closeRoom){
     if(closeRoom&&room) navigator.sendBeacon(API+'close/'+room.id,new Blob([JSON.stringify({key:room.key})],{type:'text/plain'}));
     clearTimeout(retry); const w=ws; ws=null; if(w){try{w.close()}catch{}}
-    for(const p of peers.values()){ try{p.pc&&p.pc.close()}catch{} }
+    for(const p of peers.values()){ clearInterval(p.timer); try{p.pc&&p.pc.close()}catch{} }
     peers.clear(); outbox=[]; room=null; keepAwake(false);
   }
   function stop(){ end(true); files=[]; $('#title').textContent='Send a file'; $('#sub').textContent=SUB; blank(); toast('Stopped sharing. That link no longer works.') }
@@ -363,13 +375,14 @@ async function receiver(id){
     <div class="panel">
       <div class="acts"><button class="pill primary big" id="get" type="button">Download ${fmt(all)}</button></div>
       <p class="status" role="status"><i class="dot" id="dot"></i><span id="st">The sender is online. Their tab must stay open.</span></p>
+      <p class="note via" id="via" hidden></p>
       ${all>MEM_WARN&&!window.showSaveFilePicker?`<p class="note">This is big. Phones may run out of memory; a computer with Chrome or Edge works best for files over ${fmt(MEM_WARN)}.</p>`:''}
       ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map((f,i)=>`<li class="row" id="r${i}"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span><span class="prog"><i></i></span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
     </div>`;
   const status=(k,t)=>{ $('#dot').className='dot '+k; $('#st').textContent=t };
   $('#get').onclick=go;
 
-  let ws, pc, dc, me, pkey, pending=[], early=[], cur=null, got=0, t0=0, writer=null, wq=Promise.resolve(), started=false, attempt=0, relay=false;
+  let ws, pc, dc, me, pkey, pending=[], early=[], cur=null, got=0, t0=0, writer=null, wq=Promise.resolve(), started=false, attempt=0, viaTimer=0;
   const sig=data=>{ if(ws&&ws.readyState===1)ws.send(JSON.stringify({to:'s',data})) };
   const NOCONN="Couldn't connect. One of your networks may block it; try Wi-Fi or another network.";
 
@@ -393,7 +406,7 @@ async function receiver(id){
     pc.onicecandidate=e=>{ if(e.candidate)sig({c:e.candidate.toJSON()}) };
     pc.onconnectionstatechange=()=>{ if(pc&&pc.connectionState==='failed'&&got<all) fail(NOCONN) };
     pc.ondatachannel=e=>{ dc=e.channel; dc.binaryType='arraybuffer';
-      dc.onopen=()=>{ status('ok','Connected. Receiving…'); t0=performance.now(); ask(0); relayed(pc).then(r=>relay=r) };
+      dc.onopen=()=>{ status('ok','Connected. Receiving…'); t0=performance.now(); ask(0); track() };
       dc.onmessage=onData; dc.onclose=()=>{ if(got<all) fail('The connection dropped before the end.') } };
     for(const d of early.splice(0)) await onSignal(d);
   }
@@ -403,6 +416,10 @@ async function receiver(id){
       else if(d.c){ if(pc.remoteDescription)await pc.addIceCandidate(d.c); else pending.push(d.c) } }catch{}
   }
   const ask=i=>dc.send(JSON.stringify({t:'get',i}));
+  function track(){ clearInterval(viaTimer); const conn=pc;
+    const tick=()=>linkInfo(conn).then(i=>{ if(!i||conn!==pc)return; const v=$('#via');
+      v.textContent=({lan:'Direct on the same network',net:'Direct over the internet',relay:'Through the relay'})[i.kind]+(i.rtt!=null?` · ${ms(i.rtt)} round trip`:''); v.hidden=false });
+    tick(); viaTimer=setInterval(tick,2000) }
   let last=0;
   function onData(e){
     if(typeof e.data==='string'){ const m=JSON.parse(e.data);
@@ -416,7 +433,7 @@ async function receiver(id){
   function progress(){
     const pct=Math.floor(got/all*100), rate=got/Math.max(.5,(performance.now()-t0)/1000);
     $('#bar').style.width=pct+'%'; $('#get').textContent=`${pct}%`;
-    status('ok',`Receiving${relay?' through the relay':''} · ${fmt(got)} of ${fmt(all)} · ${fmt(rate)}/s`);
+    status('ok',`Receiving · ${fmt(got)} of ${fmt(all)} · ${fmt(rate)}/s`);
     if(many&&cur){ const r=$('#r'+cur.i); if(r)r.querySelector('.prog i').style.width=Math.floor(cur.n/Math.max(1,cur.size)*100)+'%' }
   }
   async function finish(c){
@@ -431,10 +448,10 @@ async function receiver(id){
     if(many){ const r=$('#r'+c.i); if(r){ r.querySelector('.prog i').style.width='100%'; const ic=r.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK } }
     dc.send(JSON.stringify({t:'got',i:c.i})); cur=null;
     if(c.i+1<files.length) ask(c.i+1);
-    else { $('#bar').parentNode.hidden=true; $('#get').textContent='Downloaded'; status('ok',many?`Done. All ${files.length} files are in your downloads.`:'Done. It\'s in your downloads.'); const w=ws; ws=null; try{w&&w.close()}catch{} setTimeout(()=>{ try{pc.close()}catch{} },2000) }
+    else { clearInterval(viaTimer); $('#bar').parentNode.hidden=true; $('#get').textContent='Downloaded'; status('ok',many?`Done. All ${files.length} files are in your downloads.`:'Done. It\'s in your downloads.'); const w=ws; ws=null; try{w&&w.close()}catch{} setTimeout(()=>{ try{pc.close()}catch{} },2000) }
   }
   function fail(msg){ if(got>=all&&all>0)return; status('bad',msg); $('#get').disabled=false; $('#get').textContent='Try again'; started=false; got=0; cur=null;
-    early=[]; pending=[]; relay=false; const w=ws; ws=null; try{w&&w.close()}catch{} try{pc&&pc.close()}catch{} if(writer){try{writer.abort()}catch{} writer=null} pc=dc=null; $('#bar').style.width='0' }
+    early=[]; pending=[]; clearInterval(viaTimer); $('#via').hidden=true; const w=ws; ws=null; try{w&&w.close()}catch{} try{pc&&pc.close()}catch{} if(writer){try{writer.abort()}catch{} writer=null} pc=dc=null; $('#bar').style.width='0' }
 }
 </script>
 </body>
