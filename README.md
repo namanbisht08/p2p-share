@@ -12,16 +12,15 @@
 - `public/`: the tool (`index.html`, with an inline QR encoder), the guide (`how-it-works.html`), `privacy.html`, `404.html`, the shared stylesheet `site.css` (the Express Line system, see DESIGN.md), the Overpass fonts, and security headers in `_headers`.
 - `wrangler.jsonc` runs the worker first for `/t/*` and `/api/*`. This is required: with `not_found_handling: "404-page"`, Cloudflare would otherwise answer browser navigations to receive links with the 404 page.
 
-## Ads on guide pages (off until set up)
+## Ads on guide pages
 
-The guide has two hidden ad slots. Nothing loads until all of this is done:
+AdSense publisher `ca-pub-7301948915179677` (applied 2026-12-10). Ads load only on `/how-it-works`, never on the send or receive screens.
 
-1. Get an approved Google AdSense account for p2p.namanbisht.com.
-2. Put the publisher ID in `public/how-it-works.html`: `<meta name="ads-client" content="ca-pub-XXXXXXXXXXXXXXXX">`.
-3. Add `public/ads.txt` with the line AdSense gives you (`google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`).
-4. Allow Google's ad domains in the guide's CSP only (keep the tool page strict). In `_headers`, add a `/how-it-works` block that first removes the global policy with `! Content-Security-Policy` (otherwise both policies apply and the stricter one blocks ads), then sets a new `Content-Security-Policy` that keeps the global directives and adds `script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com; img-src 'self' data: https:; frame-src https://*.doubleclick.net https://*.google.com https://*.googlesyndication.com; connect-src 'self' https://*.google.com https://*.doubleclick.net https://*.googlesyndication.com`. Check the result in the browser console; Google changes these hosts.
-5. Turn on a Google-certified consent message (AdSense > Privacy & messaging) for the EEA, UK and Switzerland.
-6. Update the Ads section of `privacy.html` to say ads are on.
+- `index.html` carries only the `google-adsense-account` meta tag (ownership; loads nothing).
+- `how-it-works.html`: `<meta name="ads-client">` holds the ID, so the AdSense script loads there. Each of the two `<aside data-ad>` slots stays hidden until its `<ins>` gets a `data-ad-slot="…"` ad-unit ID (create display units in AdSense after approval), and hides itself again when Google leaves it unfilled.
+- `public/ads.txt` lists the publisher.
+- `_headers` gives `/how-it-works` its own CSP (removes the global one with `! Content-Security-Policy` first, or both apply and the stricter one blocks ads) and a `strict-origin-when-cross-origin` referrer policy. Check the browser console after changes; Google changes these hosts.
+- Keep a Google-certified consent message on (AdSense > Privacy & messaging) for the EEA, UK and Switzerland, and keep the Ads section of `privacy.html` true.
 
 ### API
 
