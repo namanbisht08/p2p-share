@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Privacy | Tab to Tab</title>
+<meta name="description" content="What Tab to Tab stores and for how long: file names and sizes until the link ends, a one-hour IP hash for rate limits, and never the contents of your files.">
+<link rel="canonical" href="https://p2p.namanbisht.com/privacy">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tab to Tab">
+<meta property="og:title" content="Privacy | Tab to Tab">
+<meta property="og:description" content="Your files go browser to browser. Here is the little the server does see, and when it is deleted.">
+<meta property="og:url" content="https://p2p.namanbisht.com/privacy">
+<meta property="og:image" content="https://p2p.namanbisht.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="author" content="Naman Singh Bisht">
+<meta name="theme-color" content="#121314">
+<link rel="preload" href="/fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=20261210">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://p2p.namanbisht.com/privacy#page","url":"https://p2p.namanbisht.com/privacy","name":"Privacy | Tab to Tab","inLanguage":"en","isPartOf":{"@id":"https://p2p.namanbisht.com/#website"},"dateModified":"2026-12-10","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tab to Tab","item":"https://p2p.namanbisht.com/"},{"@type":"ListItem","position":2,"name":"Privacy","item":"https://p2p.namanbisht.com/privacy"}]}},{"@type":"WebSite","@id":"https://p2p.namanbisht.com/#website","url":"https://p2p.namanbisht.com/","name":"Tab to Tab"}]}</script>
+<style>
+  .doc{padding-top:40px;padding-bottom:88px;max-width:calc(760px + 2*var(--pad))}
+  @media (min-width:720px){ .doc{padding-top:72px} }
+  .crumb{display:flex;gap:8px;margin-bottom:20px;font-size:14px;color:var(--mut)}
+  .crumb a{color:var(--ink2)}
+  .doc .lead{margin-top:20px}
+  .doc .upd{margin-top:12px;font-size:14px;color:var(--mut)}
+  .doc h2{font-size:clamp(22px,2.6vw,28px);margin-top:56px}
+  .doc h2+p,.doc h2+ul,.doc h2+.tbl{margin-top:16px}
+  .doc p{color:var(--ink2);max-width:66ch}
+  .doc p+p{margin-top:16px}
+  .doc b{color:var(--ink);font-weight:600}
+  .doc ul{margin:16px 0 0;padding-left:20px;color:var(--ink2);display:grid;gap:8px;max-width:66ch}
+  .tbl{width:100%;border-collapse:collapse;background:var(--raise);border:1px solid var(--rule);border-radius:12px;overflow:hidden;font-size:15px}
+  .tbl th,.tbl td{padding:14px 16px;text-align:left;vertical-align:top;border-top:1px solid var(--rule)}
+  .tbl thead th{border-top:0;background:var(--bg);font-weight:600;color:var(--ink2);font-size:14px}
+  .tbl tbody th{font-weight:600;color:var(--ink)}
+  .tbl td{color:var(--ink2)}
+  .scroll{overflow-x:auto;margin:16px calc(var(--pad)*-1) 0;padding:0 var(--pad)}
+  .scroll .tbl{min-width:560px}
+  .never{margin-top:32px;padding:24px;border-radius:12px;background:var(--line-ink);color:var(--on-line)}
+  .never p{color:var(--on-line);max-width:none}
+  .never b{color:var(--on-line)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the notice</a>
+<header class="band"><div class="in">
+  <a class="brand" href="/"><svg viewBox="0 0 44 20" aria-hidden="true"><path d="M8 10h28" stroke="#1fbf6a" stroke-width="5"/><circle cx="8" cy="10" r="6" fill="#f6f5f1" stroke="#1fbf6a" stroke-width="4"/><circle cx="36" cy="10" r="6" fill="#f6f5f1" stroke="#1fbf6a" stroke-width="4"/></svg><span>Tab to Tab</span></a>
+  <nav class="nav" aria-label="Site"><a class="hide-s" href="/how-it-works">How it works</a><a class="hide-s" href="/privacy" aria-current="page">Privacy</a><a class="btn go" href="/">Send a file</a></nav>
+</div></header>
+
+<main id="main" class="in doc">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/">Tab to Tab</a><span aria-hidden="true">/</span><span aria-current="page">Privacy</span></nav>
+  <h1>Privacy</h1>
+  <p class="lead">Tab to Tab moves files from one browser to another without keeping them. This notice lists the little the service does handle, why, and when it is deleted.</p>
+  <p class="upd">Last updated 10 December 2026</p>
+
+  <div class="never"><p><b>The contents of your files never reach our server.</b> They travel only between the sender's and the receiver's browsers, over a connection the browsers encrypt. Nothing is uploaded, so there is no copy to keep, sell or hand over.</p></div>
+
+  <h2>What the service handles</h2>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Kept until</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">File names, sizes and types</th><td>So the link can show the receiver what is coming</td><td>The link ends</td></tr>
+      <tr><th scope="row">A random link code and sender key</th><td>To find the link and prove which tab is the sender</td><td>The link ends</td></tr>
+      <tr><th scope="row">Connection messages between the two browsers, which include network addresses</th><td>To introduce the browsers so they can connect directly</td><td>Passed through, not stored</td></tr>
+      <tr><th scope="row">A SHA-256 hash of your IP address</th><td>To allow 20 new links an hour from one network and stop abuse</td><td>About an hour</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="margin-top:16px">A link ends when the sender stops sharing, about 90 seconds after the sender's tab closes, or 24 hours after it was made. All of its data is then deleted.</p>
+
+  <h2>What it does not do</h2>
+  <ul>
+    <li>No accounts, emails or phone numbers</li>
+    <li>No cookies, and nothing saved in your browser's storage</li>
+    <li>No analytics or tracking scripts on the send and receive screens</li>
+    <li>No selling or sharing of data</li>
+  </ul>
+
+  <h2>Other services involved</h2>
+  <p><b>Cloudflare</b> hosts the site and runs the server that introduces the browsers. Like any host, it processes your IP address and request details to deliver the pages, and keeps short-lived request logs for running the service.</p>
+  <p><b>STUN servers</b> run by Cloudflare and Google tell each browser its own public network address, so the two can find a direct path. They see your IP address, never your files.</p>
+
+  <h2>Ads</h2>
+  <p>Ads are not switched on today. If they are, they will appear only on guide pages such as <a href="/how-it-works">How it works</a>, never on the send or receive screens, and will be served by Google AdSense, which may use cookies. Visitors in the EEA, the UK and Switzerland will be asked for consent first, and this notice will be updated before any ad appears.</p>
+
+  <h2>Anyone with the link</h2>
+  <p>Anyone who has a link can download its files while the sender's tab is open. Share a link only with the person it is for, and press Stop sharing when they have it.</p>
+
+  <h2>Contact</h2>
+  <p>Tab to Tab is made by Naman Singh Bisht. For questions about this notice, use the contact details at <a href="https://namanbisht.com" rel="noopener">namanbisht.com</a>.</p>
+</main>
+
+<footer class="foot"><div class="in">
+  <span>Files go browser to browser. This site never sees them.</span>
+  <nav aria-label="More"><a href="/how-it-works">How it works</a><a href="/privacy" aria-current="page">Privacy</a></nav>
+  <span class="by"><img src="/avatar.webp" alt="" width="28" height="28" loading="lazy">Made by Naman Singh Bisht</span>
+</div></footer>
+</body>
+</html>

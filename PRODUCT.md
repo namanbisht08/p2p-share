@@ -35,16 +35,18 @@ Nothing is stored. Files are not uploaded and the server never sees their conten
 - Up to 100 files per link and 8 people per link. A link ends 90 s after the sender's tab goes away, after 24 h, or on Stop sharing.
 - Runs on Cloudflare Workers with Durable Objects for signaling, at p2p.namanbisht.com. It is currently set up to stay within free tiers. The relay (Cloudflare TURN) is optional, has a daily cap and a usage budget, fails closed, and is not yet switched on.
 - No accounts. Rate limits store only hashed IPs. The zone's auto-injected Cloudflare Web Analytics beacon is blocked by the page's CSP.
-- One self-contained HTML page with an inline QR encoder, a self-hosted font and strict security headers. No framework and no build step.
-- Open decision: whether p2p-share stays a small utility or grows into a promoted product (for example a landing page, more sharing features or open-sourcing). Do not assume either.
+- Static HTML pages sharing one stylesheet (`site.css`): the tool (`index.html`, with an inline QR encoder), the guide (`how-it-works.html`), `privacy.html` and `404.html`. Self-hosted fonts, strict security headers, no framework and no build step.
+- Direction (decided 2026-12-10): grow organic search traffic with guide pages, monetised by ads on those guide pages only. The tool itself stays free of ads and tracking.
 
 ## Brand Commitments
 
-- Name and home: **Naman’s p2p** (the apostrophe in coral), at p2p.namanbisht.com on the owner's personal domain. The repository is `p2p-share`.
-- Mark: Naman's instant-print mark, a print whose coral window holds a lowercase n. It is shared with his other sites (the Mac share, "Naman’s share") and is also the favicon. It sits with the wordmark in a brand bar at the top of every page.
+- Name and home: **Tab to Tab**, at p2p.namanbisht.com on the owner's personal domain (renamed from "Naman’s p2p" on 2026-12-10). The name says the whole product: a file goes from your tab to theirs. The repository is `p2p-share`.
+- Visual world: **Express Line**. One green line joins two stations, your tab and theirs; the server is a booth off to the side, wired to both stations by a grey dashed line and never touching the track. A black signage band carries the brand. Type is Overpass and Overpass Mono. The system lives in `public/site.css` and is recorded in DESIGN.md.
+- Mark: two green stations joined by a line (the favicon is the same in white on a green disc). It sits with the wordmark in the signage band on every page.
 - Avatar: Naman's photo appears only in the footer credit, "Made by Naman Singh Bisht". It never appears near files or the receive flow, because anyone can send with this site and a receiver must not think Naman sent the file.
 - No company branding of any kind.
-- Voice: plain, short, sentence-case copy that says what is happening and what the person must do. For example, "Straight from your browser to theirs. Nothing is uploaded." and "Keep this tab open until they have it." No hype, no exclamation marks.
+- Ads: Google AdSense only on guide pages (`/how-it-works` and future guides), never on the send screen or receive links. Off until a publisher ID is put in `<meta name="ads-client">`; turning it on also needs the CSP change, `ads.txt` and an EEA/UK consent banner (see README).
+- Voice: plain, short, sentence-case copy that says what is happening and what the person must do. For example, "Send a file straight to their browser" and "Keep this tab open until they have it." No hype, no exclamation marks.
 
 ## Evidence on Hand
 

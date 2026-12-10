@@ -13,3 +13,5 @@
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 /og.png
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+/site.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
