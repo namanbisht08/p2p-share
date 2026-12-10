@@ -14,9 +14,10 @@ const SECURITY = {
   "Content-Security-Policy": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' wss://p2p.namanbisht.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
+  "Strict-Transport-Security": "max-age=31536000",
 };
 
-const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex" } });
 const roomId = () => { const out = []; while (out.length < 10) { const b = crypto.getRandomValues(new Uint8Array(16)); for (const x of b) if (x < 248 && out.length < 10) out.push(ALPHA[x % 31]); } return out.join(""); };
 const token = (n) => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/[+/=]/g, (c) => ({ "+": "-", "/": "_", "=": "" })[c]);
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -45,6 +46,7 @@ export default {
       const res = new Response(page.body, page);
       for (const [k, v] of Object.entries(SECURITY)) res.headers.set(k, v);
       res.headers.set("cache-control", "no-store");
+      res.headers.set("x-robots-tag", "noindex, nofollow, noarchive"); // receive links are private and short-lived
       return res;
     }
     if (path.startsWith("/api/")) return api(req, env, url);
