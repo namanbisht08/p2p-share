@@ -290,8 +290,8 @@ Signage plates: solid, flat, firm.
 - **Quiet:** an underlined muted text button for Stop sharing and similar; it turns fault red when armed.
 
 ### Signage Band and Navigation
-- Black band, 60px tall, white rule along the top. The mark sits left with the 700 18px wordmark "Peer 2 Peer", whose 2 is set in night-line green.
-- **The mark:** the letters P2P standing on one track. The two P's are the peers (on-band in the band, white in the icon); the 2 and the track it runs into are one green stroke, so the "2" literally is the line between them. Round caps and joins, 6-unit strokes on a 96x48 grid. The favicon and app icon set it white on a line-ink square, with the 2 and track in a pale line tint (#a8ecc4).
+- Black band, 60px tall, white rule along the top. The band carries the wordmark alone: 700 18px "Peer 2 Peer", whose 2 is set in night-line green. The P2P mark is not used in the band.
+- **The mark:** the letters P2P standing on one track. The two P's are the peers (on-band in the band, white in the icon); the 2 and the track it runs into are one green stroke, so the "2" literally is the line between them. Round caps and joins, 6-unit strokes on a 96x48 grid. It appears only as the favicon and app icon, white on a line-ink square, with the 2 and track in a pale line tint (#a8ecc4).
 - Nav links sit right: band-muted at rest, on-band on hover and for the current page, 44px hit targets. The last item is a primary go button. Under 560px only the button remains.
 
 ### Route Bullets
