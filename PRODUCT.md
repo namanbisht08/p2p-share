@@ -40,10 +40,10 @@ Nothing is stored. Files are not uploaded and the server never sees their conten
 
 ## Brand Commitments
 
-- Name and home: **Tab to Tab**, at p2p.namanbisht.com on the owner's personal domain (renamed from "Naman’s p2p" on 2026-12-10). The name says the whole product: a file goes from your tab to theirs. The repository is `p2p-share`.
+- Name and home: **Peer 2 Peer**, at p2p.namanbisht.com on the owner's personal domain (renamed from "Naman’s p2p", then briefly "Tab to Tab", on 2026-12-10; the owner chose Peer 2 Peer). It matches the domain's "p2p". The repository is `p2p-share`.
 - Visual world: **Express Line**. One green line joins two stations, your tab and theirs; the server is a booth off to the side, wired to both stations by a grey dashed line and never touching the track. A black signage band carries the brand. Type is Overpass and Overpass Mono. The system lives in `public/site.css` and is recorded in DESIGN.md.
-- Mark: two green stations joined by a line (the favicon is the same in white on a green disc). It sits with the wordmark in the signage band on every page.
-- Avatar: Naman's photo appears only in the footer credit, "Made by Naman Singh Bisht". It never appears near files or the receive flow, because anyone can send with this site and a receiver must not think Naman sent the file.
+- Mark: the letters P2P standing on one green track, with the 2 drawn as the line itself (the 2's tail runs into the track joining the two P's). The favicon and app icon are the same mark in white on a green square. It sits with the wordmark "Peer 2 Peer" (the 2 in green) in the signage band on every page.
+- Avatar: Naman's photo appears only in the footer credit, "Made by Naman Singh Bisht", which links to his LinkedIn profile. It never appears near files or the receive flow, because anyone can send with this site and a receiver must not think Naman sent the file.
 - No company branding of any kind.
 - Ads: Google AdSense only on guide pages (`/how-it-works` and future guides), never on the send screen or receive links. Off until a publisher ID is put in `<meta name="ads-client">`; turning it on also needs the CSP change, `ads.txt` and an EEA/UK consent banner (see README).
 - Voice: plain, short, sentence-case copy that says what is happening and what the person must do. For example, "Send a file straight to their browser" and "Keep this tab open until they have it." No hype, no exclamation marks.

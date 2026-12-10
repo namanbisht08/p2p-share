@@ -1,6 +1,6 @@
 # p2p-share
 
-**Tab to Tab**: send files straight from one browser to another at **https://p2p.namanbisht.com**. Nothing is uploaded: the file goes over a WebRTC data channel between the two browsers, end-to-end encrypted. A Cloudflare Worker serves the page and introduces the two browsers; it never sees file contents.
+**Peer 2 Peer**: send files straight from one browser to another at **https://p2p.namanbisht.com**. Nothing is uploaded: the file goes over a WebRTC data channel between the two browsers, end-to-end encrypted. A Cloudflare Worker serves the page and introduces the two browsers; it never sees file contents.
 
 ## How it works
 

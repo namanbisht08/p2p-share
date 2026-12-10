@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-12-10T15:33:19.385Z",
         "reason": "Claude verified 2026-12-10: detector cannot resolve /site.css from the audit folder, so it misses the #121314 band behind #b9bdc2 (9.85:1). Raster source rendered against the dev server, not a served page"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "onest",
+        "files": [
+          "p2p.namanbisht.com-audit/raw/homepage.html"
+        ],
+        "createdAt": "2026-12-10T15:39:03.099Z",
+        "reason": "Claude 2026-12-10: SEO-audit snapshot of the pre-rebrand homepage, kept as a historical record; not served and not part of the design system"
       }
     ]
   }

@@ -1,6 +1,6 @@
 ---
-name: Tab to Tab
-description: Send a file straight from your browser tab to theirs; one green line, two stations, the server off to the side.
+name: Peer 2 Peer
+description: Send a file straight from your browser tab to theirs; one green line, two stations, the server off to the side. The mark is P2P with the 2 drawn as the line.
 colors:
   line-ink: "#00753a"
   line: "#00964b"
@@ -69,6 +69,20 @@ typography:
     fontSize: "18px"
     fontWeight: 700
     letterSpacing: "-0.01em"
+  subhead:
+    fontFamily: "Overpass, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(22px, 2.6vw, 28px)"
+    fontWeight: 700
+    lineHeight: 1.08
+  caption:
+    fontFamily: "Overpass, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.4
+  micro:
+    fontFamily: "Overpass, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
   mono:
     fontFamily: "Overpass Mono, ui-monospace, SF Mono, Menlo, monospace"
     fontSize: "16px"
@@ -86,7 +100,10 @@ rounded:
   plate: "8px"
   card: "12px"
   panel: "16px"
+  bar: "2px"
+  toast: "10px"
   car: "14px"
+  car-large: "19px"
   round: "50%"
 spacing:
   "4": "4px"
@@ -170,13 +187,13 @@ components:
     padding: "56px 48px"
 ---
 
-# Design System: Tab to Tab
+# Design System: Peer 2 Peer
 
 ## Overview
 
 **Creative North Star: "Express Line"**
 
-Tab to Tab is drawn as a modernist transit diagram. One green line runs nonstop between two station circles, your tab on the left and theirs on the right. The server is a booth below the line, joined to both stations by a grey dashed signal wire that never touches the track. That one diagram carries the product's whole claim: the file goes straight across, and nothing in the middle holds it. Every page reuses it, from the tool's live route to the guide's large hero route and the broken route on the 404 page.
+Peer 2 Peer is drawn as a modernist transit diagram. One green line runs nonstop between two station circles, your tab on the left and theirs on the right. The server is a booth below the line, joined to both stations by a grey dashed signal wire that never touches the track. That one diagram carries the product's whole claim: the file goes straight across, and nothing in the middle holds it. Every page reuses it, from the tool's live route to the guide's large hero route and the broken route on the 404 page.
 
 The ground is enamel white, flat and calm. A black signage band with a thin white rule along its top carries the mark and nav on every page. Numbered steps use round route bullets with white numerals. All words are set in Overpass, and every code, size, limit and timer in Overpass Mono with tabular figures. Density is moderate and steady: wide 72px section rhythm, short sentence-case copy, and one green voice that marks the line, the primary action and arrival. Dark mode is the night platform: near-black ground, pure-black band, and a brighter line green that carries dark text.
 
@@ -273,7 +290,8 @@ Signage plates: solid, flat, firm.
 - **Quiet:** an underlined muted text button for Stop sharing and similar; it turns fault red when armed.
 
 ### Signage Band and Navigation
-- Black band, 60px tall, white rule along the top. The mark (two stations joined by a green line) sits left with the 700 18px wordmark.
+- Black band, 60px tall, white rule along the top. The mark sits left with the 700 18px wordmark "Peer 2 Peer", whose 2 is set in night-line green.
+- **The mark:** the letters P2P standing on one track. The two P's are the peers (on-band in the band, white in the icon); the 2 and the track it runs into are one green stroke, so the "2" literally is the line between them. Round caps and joins, 6-unit strokes on a 96x48 grid. The favicon and app icon set it white on a line-ink square, with the 2 and track in a pale line tint (#a8ecc4).
 - Nav links sit right: band-muted at rest, on-band on hover and for the current page, 44px hit targets. The last item is a primary go button. Under 560px only the button remains.
 
 ### Route Bullets

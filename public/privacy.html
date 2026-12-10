@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Privacy | Tab to Tab</title>
-<meta name="description" content="What Tab to Tab stores and for how long: file names and sizes until the link ends, a one-hour IP hash for rate limits, and never the contents of your files.">
+<title>Privacy | Peer 2 Peer</title>
+<meta name="description" content="What Peer 2 Peer stores and for how long: file names and sizes until the link ends, a one-hour IP hash for rate limits, and never the contents of your files.">
 <link rel="canonical" href="https://p2p.namanbisht.com/privacy">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Tab to Tab">
-<meta property="og:title" content="Privacy | Tab to Tab">
+<meta property="og:site_name" content="Peer 2 Peer">
+<meta property="og:title" content="Privacy | Peer 2 Peer">
 <meta property="og:description" content="Your files go browser to browser. Here is the little the server does see, and when it is deleted.">
 <meta property="og:url" content="https://p2p.namanbisht.com/privacy">
 <meta property="og:image" content="https://p2p.namanbisht.com/og.png">
@@ -19,8 +19,8 @@
 <meta name="author" content="Naman Singh Bisht">
 <meta name="theme-color" content="#121314">
 <link rel="preload" href="/fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=20261210b">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://p2p.namanbisht.com/privacy#page","url":"https://p2p.namanbisht.com/privacy","name":"Privacy | Tab to Tab","inLanguage":"en","isPartOf":{"@id":"https://p2p.namanbisht.com/#website"},"dateModified":"2026-12-10","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tab to Tab","item":"https://p2p.namanbisht.com/"},{"@type":"ListItem","position":2,"name":"Privacy","item":"https://p2p.namanbisht.com/privacy"}]}},{"@type":"WebSite","@id":"https://p2p.namanbisht.com/#website","url":"https://p2p.namanbisht.com/","name":"Tab to Tab"}]}</script>
+<link rel="stylesheet" href="/site.css?v=20261210d">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://p2p.namanbisht.com/privacy#page","url":"https://p2p.namanbisht.com/privacy","name":"Privacy | Peer 2 Peer","inLanguage":"en","isPartOf":{"@id":"https://p2p.namanbisht.com/#website"},"dateModified":"2026-12-10","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Peer 2 Peer","item":"https://p2p.namanbisht.com/"},{"@type":"ListItem","position":2,"name":"Privacy","item":"https://p2p.namanbisht.com/privacy"}]}},{"@type":"WebSite","@id":"https://p2p.namanbisht.com/#website","url":"https://p2p.namanbisht.com/","name":"Peer 2 Peer"}]}</script>
 <style>
   .doc{padding-top:40px;padding-bottom:88px;max-width:calc(760px + 2*var(--pad))}
   @media (min-width:720px){ .doc{padding-top:72px} }
@@ -34,42 +34,38 @@
   .doc p+p{margin-top:16px}
   .doc b{color:var(--ink);font-weight:600}
   .doc ul{margin:16px 0 0;padding-left:20px;color:var(--ink2);display:grid;gap:8px;max-width:66ch}
-  .tbl{width:100%;border-collapse:collapse;background:var(--raise);border:1px solid var(--rule);border-radius:12px;overflow:hidden;font-size:15px}
-  .tbl th,.tbl td{padding:14px 16px;text-align:left;vertical-align:top;border-top:1px solid var(--rule)}
-  .tbl thead th{border-top:0;background:var(--bg);font-weight:600;color:var(--ink2);font-size:14px}
-  .tbl tbody th{font-weight:600;color:var(--ink)}
-  .tbl td{color:var(--ink2)}
-  .scroll{overflow-x:auto;margin:16px calc(var(--pad)*-1) 0;padding:0 var(--pad)}
+  .doc .scroll{margin-top:16px}
   .scroll .tbl{min-width:560px}
-  .never{margin-top:32px;padding:24px;border-radius:12px;background:var(--line-ink);color:var(--on-line)}
-  .never p{color:var(--on-line);max-width:none}
-  .never b{color:var(--on-line)}
+  .never{margin-top:32px;padding:24px;border-radius:12px}
+  .never p{color:var(--on-panel);max-width:none}
+  .never b{color:var(--on-panel)}
+  @media (prefers-color-scheme:dark){ .never b{color:var(--line)} }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the notice</a>
 <header class="band"><div class="in">
-  <a class="brand" href="/"><svg viewBox="0 0 44 20" aria-hidden="true"><path d="M8 10h28" stroke="#1fbf6a" stroke-width="5"/><circle cx="8" cy="10" r="6" fill="#f6f5f1" stroke="#1fbf6a" stroke-width="4"/><circle cx="36" cy="10" r="6" fill="#f6f5f1" stroke="#1fbf6a" stroke-width="4"/></svg><span>Tab to Tab</span></a>
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 96 48" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40H70M38 16a10 10 0 0 1 20 0c0 8-12 14-18 24" stroke="#1fbf6a"/><path d="M10 40V8h8a9 9 0 0 1 0 18h-8M70 40V8h8a9 9 0 0 1 0 18h-8" stroke="currentColor"/></g></svg><span>Peer <i>2</i> Peer</span></a>
   <nav class="nav" aria-label="Site"><a class="hide-s" href="/how-it-works">How it works</a><a class="hide-s" href="/privacy" aria-current="page">Privacy</a><a class="btn go" href="/">Send a file</a></nav>
 </div></header>
 
 <main id="main" class="in doc">
-  <nav class="crumb" aria-label="Breadcrumb"><a href="/">Tab to Tab</a><span aria-hidden="true">/</span><span aria-current="page">Privacy</span></nav>
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/">Peer 2 Peer</a><span aria-hidden="true">/</span><span aria-current="page">Privacy</span></nav>
   <h1>Privacy</h1>
-  <p class="lead">Tab to Tab moves files from one browser to another without keeping them. This notice lists the little the service does handle, why, and when it is deleted.</p>
+  <p class="lead">Peer 2 Peer moves files from one browser to another without keeping them. This notice lists the little the service does handle, why, and when it is deleted.</p>
   <p class="upd">Last updated 10 December 2026</p>
 
-  <div class="never"><p><b>The contents of your files never reach our server.</b> They travel only between the sender's and the receiver's browsers, over a connection the browsers encrypt. Nothing is uploaded, so there is no copy to keep, sell or hand over.</p></div>
+  <div class="never panel-g"><p><b>The contents of your files never reach our server.</b> They travel only between the sender's and the receiver's browsers, over a connection the browsers encrypt. Nothing is uploaded, so there is no copy to keep, sell or hand over.</p></div>
 
   <h2>What the service handles</h2>
   <div class="scroll">
-  <table class="tbl">
+  <table class="tbl stack">
     <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Kept until</th></tr></thead>
     <tbody>
-      <tr><th scope="row">File names, sizes and types</th><td>So the link can show the receiver what is coming</td><td>The link ends</td></tr>
-      <tr><th scope="row">A random link code and sender key</th><td>To find the link and prove which tab is the sender</td><td>The link ends</td></tr>
-      <tr><th scope="row">Connection messages between the two browsers, which include network addresses</th><td>To introduce the browsers so they can connect directly</td><td>Passed through, not stored</td></tr>
-      <tr><th scope="row">A SHA-256 hash of your IP address</th><td>To allow 20 new links an hour from one network and stop abuse</td><td>About an hour</td></tr>
+      <tr><th scope="row">File names, sizes and types</th><td data-label="Why">So the link can show the receiver what is coming</td><td data-label="Kept until">The link ends</td></tr>
+      <tr><th scope="row">A random link code and sender key</th><td data-label="Why">To find the link and prove which tab is the sender</td><td data-label="Kept until">The link ends</td></tr>
+      <tr><th scope="row">Connection messages between the two browsers, which include network addresses</th><td data-label="Why">To introduce the browsers so they can connect directly</td><td data-label="Kept until">Passed through, not stored</td></tr>
+      <tr><th scope="row">A SHA-256 hash of your IP address</th><td data-label="Why">To allow 20 new links an hour from one network and stop abuse</td><td data-label="Kept until">About an hour</td></tr>
     </tbody>
   </table>
   </div>
@@ -94,13 +90,13 @@
   <p>Anyone who has a link can download its files while the sender's tab is open. Share a link only with the person it is for, and press Stop sharing when they have it.</p>
 
   <h2>Contact</h2>
-  <p>Tab to Tab is made by Naman Singh Bisht. For questions about this notice, use the contact details at <a href="https://namanbisht.com" rel="noopener">namanbisht.com</a>.</p>
+  <p>Peer 2 Peer is made by Naman Singh Bisht. For questions about this notice, use the contact details at <a href="https://namanbisht.com" rel="noopener">namanbisht.com</a>.</p>
 </main>
 
 <footer class="foot"><div class="in">
   <span>Files go browser to browser. This site never sees them.</span>
   <nav aria-label="More"><a href="/how-it-works">How it works</a><a href="/privacy" aria-current="page">Privacy</a></nav>
-  <span class="by"><img src="/avatar.webp" alt="" width="28" height="28" loading="lazy">Made by Naman Singh Bisht</span>
+  <span class="by"><img src="/avatar.webp" alt="" width="28" height="28" loading="lazy">Made by <a href="https://www.linkedin.com/in/naman-singh-bisht/" rel="author noopener">Naman Singh Bisht</a></span>
 </div></footer>
 </body>
 </html>
