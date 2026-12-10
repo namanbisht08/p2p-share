@@ -11,7 +11,7 @@ const WATCH = 5 * 60e3, USAGE_MAX_AGE = 5 * 60e3, USAGE_STALE = 30 * 60e3; // bu
 const TURN_API = "https://rtc.live.cloudflare.com/v1/turn/keys/";
 const STUN = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
 const SECURITY = {
-  "Content-Security-Policy": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' wss://p2p.namanbisht.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' wss://namanbisht.com wss://p2p.namanbisht.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
   "Strict-Transport-Security": "max-age=31536000",

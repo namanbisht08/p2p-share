@@ -1,6 +1,6 @@
 # p2p-share
 
-**Peer 2 Peer**: send files straight from one browser to another at **https://p2p.namanbisht.com**. Nothing is uploaded: the file goes over a WebRTC data channel between the two browsers, end-to-end encrypted. A Cloudflare Worker serves the page and introduces the two browsers; it never sees file contents.
+**Peer 2 Peer**: send files straight from one browser to another at **https://namanbisht.com**. Nothing is uploaded: the file goes over a WebRTC data channel between the two browsers, end-to-end encrypted. A Cloudflare Worker serves the page and introduces the two browsers; it never sees file contents.
 
 ## How it works
 
@@ -54,7 +54,7 @@ To set it up (all three secrets are needed):
    npx wrangler secret put TURN_KEY_API_TOKEN
    npx wrangler secret put CF_ANALYTICS_TOKEN
    ```
-4. Check `https://p2p.namanbisht.com/api/relay`, then test with `https://p2p.namanbisht.com/?relay=1`, which forces the relay.
+4. Check `https://namanbisht.com/api/relay`, then test with `https://namanbisht.com/?relay=1`, which forces the relay.
 
 For local testing, `DEV_TURN_API`, `DEV_GRAPHQL_URL` and `DEV_WATCH_MS` in `.dev.vars` point the Worker at mocks and speed up the watchdog. They are never set in production.
 
@@ -63,8 +63,10 @@ For local testing, `DEV_TURN_API`, `DEV_GRAPHQL_URL` and `DEV_WATCH_MS` in `.dev
 ```
 npm install
 npm run dev      # http://localhost:8787 (Durable Objects run locally)
-npm run deploy   # personal Cloudflare account; custom domain p2p.namanbisht.com
+npm run deploy   # personal Cloudflare account; custom domains namanbisht.com and p2p.namanbisht.com
 npm run tail     # live logs
 ```
+
+`p2p.namanbisht.com` and `www.namanbisht.com` 301-redirect to `https://namanbisht.com` (same path and query) via Cloudflare Redirect Rules on the zone; `/api/*` on p2p is not redirected so tabs opened on the old address keep working.
 
 Limits are set in `wrangler.jsonc` vars: `ROOMS_PER_IP_HOUR` (20) and `TURN_DAILY_CAP` (300). The site runs within the Workers Free plan. It uses SQLite-backed Durable Objects with WebSocket hibernation, so idle links cost no duration.
