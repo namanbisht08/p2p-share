@@ -1,0 +1,89 @@
+{
+  "title": "Choose the visual world for Tab to Tab",
+  "question": "The roll assigned Double Ticket. Keep it, take an alternate, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Double Ticket",
+      "kicker": "THE ROLL",
+      "lineage": "carnival and raffle ticket rolls: two halves, one serial number",
+      "thesis": "Every link is a double ticket. You keep the stub, they get the half with the same number, and there is nothing in the box.",
+      "palette": ["#f2622e", "#1f4fd1", "#f6d348", "#1a1915", "#fbf6ea"],
+      "materials": ["perforated ticket stock", "serial-number printing", "tear-off stub"],
+      "viewport": "Home: one big double ticket fills the first viewport. The left stub is the file picker; the right half prints the link code as its serial and tears away along the perforation when the link is made. Guide: a ticket roll unspools down the page, one ticket per step, each section drenched in a different roll colour.",
+      "risk": "Could read as an events or raffle site if the first line doesn't say files; perforations turn into costume if they decorate instead of dividing sender from receiver.",
+      "raised": [
+        {"from": "challenger-racing", "raise": "One motion axis everywhere: sender on the left, receiver on the right, and every diagram and transition moves left to right."},
+        {"from": "challenger-ebru", "raise": "One irreversible state: when a link ends, its ticket is punched VOID, never quietly removed."},
+        {"from": "challenger-forge", "raise": "Every figure (sizes, limits, timers, serials) set in tabular numerals with ruled measurement marks."},
+        {"from": "challenger-neon", "raise": "One continuous perforation line runs through the guide page, joining your stub to their ticket."}
+      ]
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Express Line",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "modernist transit diagrams: one line, two stations, no stops between",
+      "thesis": "Your browser and theirs are two stations on a nonstop line; the server only prints the timetable.",
+      "palette": ["#ffffff", "#111111", "#e4002b", "#0039a6"],
+      "materials": ["enamel signage", "line diagram"],
+      "viewport": "A single bold line runs from your station to theirs with no stops in between; the file picker sits at the origin station and the link appears as the destination board.",
+      "risk": "Familiar: transit-map diagrams are a common way tech sites explain networks, so it may feel like many others."
+    },
+    {
+      "id": "challenger-vhs", "kind": "challenger", "catalogId": "vernacular-ephemera-vhs-rental-wall",
+      "label": "Video Store Wall", "verdict": "declined", "lineage": "Friday-night rental shelves",
+      "palette": ["#111111", "#d72631", "#2b6cb0", "#f6d348"], "materials": ["clamshell spines", "shelf talkers"],
+      "case": "Fuses poorly: files are not browsed like a catalogue, and renting implies a store holding the copy.",
+      "kept": "Absence as a visible state, kept as the VOID punch on an ended link."
+    },
+    {
+      "id": "challenger-racing", "kind": "challenger", "catalogId": "digital-design-canon-antialiased-racing-league",
+      "label": "Racing League", "verdict": "declined", "lineage": "fictional team liveries",
+      "palette": ["#ff6a00", "#e8ff3a", "#3a3d42", "#ffffff"], "materials": ["decal geometry", "speed streaks"],
+      "case": "Fuses poorly: speed is real but sponsorship and teams say nothing about privacy or a direct line.",
+      "kept": "A single left-to-right motion axis."
+    },
+    {
+      "id": "challenger-sixpack", "kind": "challenger", "catalogId": "signals-instruments-night-flight-six-pack",
+      "label": "Night Instruments", "verdict": "declined", "lineage": "small-aircraft six-pack",
+      "palette": ["#0b0c0d", "#f2f2f2", "#55ff9a", "#ffb000"], "materials": ["luminous dials"],
+      "case": "Fuses poorly: status matters, but a cockpit tells a stranger receiving a file nothing they recognise.",
+      "kept": "Show trend with value: speed and time left, not a bare percentage."
+    },
+    {
+      "id": "challenger-ebru", "kind": "challenger", "catalogId": "medium-native-ebru-floated-pigment",
+      "label": "Floated Pigment", "verdict": "declined", "lineage": "ebru marbling",
+      "palette": ["#1d3b6b", "#d9482b", "#e9c46a", "#f4efe6"], "materials": ["floated pigment", "single lift"],
+      "case": "Fuses poorly: the one-copy lift is poetic but no visitor reads marbling as file sending.",
+      "kept": "One irreversible ending."
+    },
+    {
+      "id": "challenger-forge", "kind": "challenger", "catalogId": "metal-forging-patina-blacksmith-scale-shower",
+      "label": "Forge Scale", "verdict": "declined", "lineage": "power-hammer forging",
+      "palette": ["#141414", "#5d6166", "#ff5a1f", "#fff1c1"], "materials": ["hot iron", "chalk marks"],
+      "case": "Fuses poorly: brute force is the wrong feeling for handing someone a file.",
+      "kept": "Measured, tabular figures."
+    },
+    {
+      "id": "challenger-neon", "kind": "challenger", "catalogId": "magnetism-electricity-plasma-hand-bent-neon-circuit",
+      "label": "Neon Circuit", "verdict": "declined", "lineage": "hand-bent neon signs",
+      "palette": ["#08090c", "#3a6bff", "#ff3b3b", "#d9e3ff"], "materials": ["bent glass", "gas glow"],
+      "case": "Fuses poorly: glow on dark is the category's neon cliché.",
+      "kept": "One continuous line from sender to receiver."
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The category standard",
+    "thesis": "What browser file-sharing sites ship (ToffeeShare, WeTransfer), executed impeccably.",
+    "palette": ["#ffffff", "#111827", "#2563eb"],
+    "materials": ["drop-zone card", "feature icon row", "FAQ accordion"],
+    "viewport": "Headline and three feature bullets beside a large drop-zone card; feature row and FAQ below.",
+    "risk": "Indistinguishable from every competitor; the brand has to come from copy alone."
+  }
+}

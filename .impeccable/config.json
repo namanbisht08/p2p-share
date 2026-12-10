@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/how-it-works.html"
+        ],
+        "createdAt": "2026-12-10T15:27:17.214Z",
+        "reason": "Claude verified 2026-12-10: FAQ is a divider list; summary text sits 12px+ below each hairline (min-height 60px); detector measures the details box, not the text"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "p2p.namanbisht.com-audit/fixes/og-source.html"
+        ],
+        "createdAt": "2026-12-10T15:33:19.385Z",
+        "reason": "Claude verified 2026-12-10: detector cannot resolve /site.css from the audit folder, so it misses the #121314 band behind #b9bdc2 (9.85:1). Raster source rendered against the dev server, not a served page"
+      }
+    ]
+  }
+}

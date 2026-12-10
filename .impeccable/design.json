@@ -1,0 +1,750 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T15:37:35+00:00",
+  "title": "Design System: Tab to Tab",
+  "extensions": {
+    "colorMeta": {
+      "line-ink": {
+        "role": "primary",
+        "displayName": "Line Ink",
+        "canonical": "#00753a",
+        "oklch": "oklch(49.3% 0.129 152.2)",
+        "tonalRamp": [
+          "#010f05",
+          "#062c15",
+          "#104c28",
+          "#1b6f3c",
+          "#41945c",
+          "#79b589",
+          "#aed7b7",
+          "#def6e3"
+        ],
+        "note": "Carries white text in light mode (5.82:1). Night: becomes night-line with night-ground text (7.91:1)."
+      },
+      "line": {
+        "role": "primary",
+        "displayName": "Line",
+        "canonical": "#00964b",
+        "oklch": "oklch(58.9% 0.156 151.8)",
+        "tonalRamp": [
+          "#001003",
+          "#002d10",
+          "#004e21",
+          "#007233",
+          "#299753",
+          "#6eb883",
+          "#a7d9b3",
+          "#dbf7e1"
+        ],
+        "note": "Track, rings, index dots, strip connector. Never a text background in light mode: white on it is 3.84:1."
+      },
+      "line-tint": {
+        "role": "primary",
+        "displayName": "Line Tint",
+        "canonical": "#dff1e6",
+        "oklch": "oklch(94.2% 0.024 159.1)",
+        "tonalRamp": [
+          "#090c0a",
+          "#202622",
+          "#39423d",
+          "#546159",
+          "#76847c",
+          "#9ca8a1",
+          "#c5cdc8",
+          "#ebf0ed"
+        ]
+      },
+      "on-line": {
+        "role": "primary",
+        "displayName": "On Line",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "signage-black": {
+        "role": "neutral",
+        "displayName": "Signage Black",
+        "canonical": "#121314",
+        "oklch": "oklch(18.6% 0.003 248.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#232425",
+          "#3f4041",
+          "#5d5e5f",
+          "#7f8081",
+          "#a4a5a6",
+          "#cacacb",
+          "#eeeeef"
+        ]
+      },
+      "on-band": {
+        "role": "neutral",
+        "displayName": "On Band",
+        "canonical": "#f6f5f1",
+        "oklch": "oklch(97.0% 0.005 95.1)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242423",
+          "#40403e",
+          "#5e5e5b",
+          "#81807d",
+          "#a5a4a2",
+          "#cbcac9",
+          "#efeeed"
+        ]
+      },
+      "band-muted": {
+        "role": "neutral",
+        "displayName": "Band Muted",
+        "canonical": "#b9bdc2",
+        "oklch": "oklch(79.7% 0.008 253.9)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232426",
+          "#3e4043",
+          "#5b5e62",
+          "#7d8085",
+          "#a2a5a8",
+          "#c9cbcd",
+          "#edeef0"
+        ],
+        "note": "Inactive nav on the band, 9.85:1."
+      },
+      "enamel-ground": {
+        "role": "neutral",
+        "displayName": "Enamel Ground",
+        "canonical": "#f8f8f7",
+        "oklch": "oklch(97.9% 0.001 106.4)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#40403f",
+          "#5e5e5d",
+          "#80807f",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "raised-white": {
+        "role": "neutral",
+        "displayName": "Raised White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#121314",
+        "oklch": "oklch(18.6% 0.003 248.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#232425",
+          "#3f4041",
+          "#5d5e5f",
+          "#7f8081",
+          "#a4a5a6",
+          "#cacacb",
+          "#eeeeef"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#4b4f55",
+        "oklch": "oklch(42.6% 0.011 258.4)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#222427",
+          "#3d4044",
+          "#5a5e63",
+          "#7c8086",
+          "#a2a5a9",
+          "#c8cbce",
+          "#edeef0"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#6b7077",
+        "oklch": "oklch(54.3% 0.012 256.7)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4044",
+          "#5a5e64",
+          "#7c8187",
+          "#a1a5aa",
+          "#c8cbce",
+          "#edeef1"
+        ],
+        "note": "About 4.5:1 on light ground (4.69:1 on enamel, 4.99:1 on white). 13px minimum."
+      },
+      "signal-wire": {
+        "role": "neutral",
+        "displayName": "Signal Wire",
+        "canonical": "#80868d",
+        "oklch": "oklch(66.1% 0.013 252.1)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4044",
+          "#595e64",
+          "#7b8187",
+          "#a1a5aa",
+          "#c8cbce",
+          "#edeff1"
+        ],
+        "note": "Dashed server wire only. Measures 3.46:1 on enamel (3.68:1 on white), above the 3:1 for meaningful graphics."
+      },
+      "fault-red": {
+        "role": "tertiary",
+        "displayName": "Fault Red",
+        "canonical": "#c8312a",
+        "oklch": "oklch(55.0% 0.189 28.0)",
+        "tonalRamp": [
+          "#1c0202",
+          "#460b08",
+          "#741814",
+          "#a72721",
+          "#d34d42",
+          "#eb8376",
+          "#ffb5aa",
+          "#ffe2dc"
+        ]
+      },
+      "fault-tint": {
+        "role": "tertiary",
+        "displayName": "Fault Tint",
+        "canonical": "#f8e3e1",
+        "oklch": "oklch(93.2% 0.023 24.1)",
+        "tonalRamp": [
+          "#0e0a0a",
+          "#292221",
+          "#483d3c",
+          "#695958",
+          "#8d7c7a",
+          "#afa1a0",
+          "#d2c8c7",
+          "#f3edec"
+        ]
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#0f1011",
+        "oklch": "oklch(17.2% 0.003 248.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#232425",
+          "#3f4041",
+          "#5d5e5f",
+          "#7f8081",
+          "#a4a5a6",
+          "#cacacb",
+          "#eeeeef"
+        ]
+      },
+      "night-raised": {
+        "role": "neutral",
+        "displayName": "Night Raised",
+        "canonical": "#18191b",
+        "oklch": "oklch(21.3% 0.004 264.5)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232425",
+          "#3f4041",
+          "#5c5e60",
+          "#7f8082",
+          "#a4a4a6",
+          "#cacacc",
+          "#eeeeef"
+        ]
+      },
+      "night-band": {
+        "role": "neutral",
+        "displayName": "Night Band",
+        "canonical": "#000000",
+        "oklch": "oklch(0.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#ececea",
+        "oklch": "oklch(94.3% 0.003 106.5)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#40403f",
+          "#5e5e5c",
+          "#80807f",
+          "#a5a5a3",
+          "#cacac9",
+          "#eeeeee"
+        ]
+      },
+      "night-ink-secondary": {
+        "role": "neutral",
+        "displayName": "Night Ink Secondary",
+        "canonical": "#c3c6ca",
+        "oklch": "oklch(82.5% 0.006 255.5)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232425",
+          "#3e4042",
+          "#5b5e61",
+          "#7e8084",
+          "#a3a5a7",
+          "#c9cacc",
+          "#eeeef0"
+        ]
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "canonical": "#9ea3a8",
+        "oklch": "oklch(71.3% 0.009 248.0)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#222426",
+          "#3d4043",
+          "#5a5e62",
+          "#7c8185",
+          "#a1a5a8",
+          "#c8cbcd",
+          "#edeff0"
+        ]
+      },
+      "night-line": {
+        "role": "primary",
+        "displayName": "Night Line",
+        "canonical": "#1fbf6a",
+        "oklch": "oklch(70.8% 0.175 153.1)",
+        "tonalRamp": [
+          "#001003",
+          "#002f0e",
+          "#00501e",
+          "#00742f",
+          "#009a50",
+          "#63ba80",
+          "#a1dbb1",
+          "#d7f8e0"
+        ]
+      },
+      "night-line-tint": {
+        "role": "primary",
+        "displayName": "Night Line Tint",
+        "canonical": "#11331f",
+        "oklch": "oklch(28.9% 0.054 155.0)",
+        "tonalRamp": [
+          "#070d08",
+          "#1a281f",
+          "#304637",
+          "#486652",
+          "#698973",
+          "#93ac9a",
+          "#bed0c3",
+          "#e7f2ea"
+        ]
+      },
+      "night-panel": {
+        "role": "primary",
+        "displayName": "Night Panel",
+        "canonical": "#0e2619",
+        "oklch": "oklch(24.5% 0.039 157.9)",
+        "tonalRamp": [
+          "#080d09",
+          "#1d2721",
+          "#34443a",
+          "#4e6456",
+          "#6f8778",
+          "#97aa9e",
+          "#c1cec6",
+          "#e9f1ec"
+        ],
+        "note": "Server band ground at night; night-ink 13.55:1, night-line 6.66:1."
+      },
+      "night-wire": {
+        "role": "neutral",
+        "displayName": "Night Wire",
+        "canonical": "#6b7077",
+        "oklch": "oklch(54.3% 0.012 256.7)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4044",
+          "#5a5e64",
+          "#7c8187",
+          "#a1a5aa",
+          "#c8cbce",
+          "#edeef1"
+        ]
+      },
+      "night-fault": {
+        "role": "tertiary",
+        "displayName": "Night Fault",
+        "canonical": "#ff6b5e",
+        "oklch": "oklch(70.9% 0.183 27.7)",
+        "tonalRamp": [
+          "#1c0202",
+          "#450c0a",
+          "#731b17",
+          "#a52a25",
+          "#d14f45",
+          "#e98478",
+          "#feb5ac",
+          "#ffe3dc"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(18,19,20,.12)",
+        "night": "rgba(236,236,234,.12)"
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "rgba(18,19,20,.22)",
+        "night": "rgba(236,236,234,.24)"
+      }
+    },
+    "contrastPairs": [
+      {
+        "fg": "#ffffff",
+        "bg": "#00753a",
+        "ratio": 5.82,
+        "use": "white on line ink: buttons, bullets, server band, arrived station"
+      },
+      {
+        "fg": "#ffffff",
+        "bg": "#00964b",
+        "ratio": 3.84,
+        "use": "fails for text: line green is never a text background in light mode"
+      },
+      {
+        "fg": "#0f1011",
+        "bg": "#1fbf6a",
+        "ratio": 7.91,
+        "use": "dark text on night line: night buttons and bullets"
+      },
+      {
+        "fg": "#6b7077",
+        "bg": "#f8f8f7",
+        "ratio": 4.69,
+        "use": "muted on enamel ground (about 4.5:1; 4.99:1 on white)"
+      },
+      {
+        "fg": "#00753a",
+        "bg": "#f8f8f7",
+        "ratio": 5.48,
+        "use": "line-ink links on enamel ground"
+      },
+      {
+        "fg": "#b9bdc2",
+        "bg": "#121314",
+        "ratio": 9.85,
+        "use": "band-muted nav on signage black"
+      },
+      {
+        "fg": "#ececea",
+        "bg": "#0e2619",
+        "ratio": 13.55,
+        "use": "night-ink on night panel"
+      },
+      {
+        "fg": "#1fbf6a",
+        "bg": "#0e2619",
+        "ratio": 6.66,
+        "use": "night-line headings and icons on night panel"
+      },
+      {
+        "fg": "#80868d",
+        "bg": "#f8f8f7",
+        "ratio": 3.46,
+        "use": "signal wire (meaningful graphic, meets 3:1)"
+      }
+    ],
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One left-aligned H1 per page, balanced wrap."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Guide section headings and the closing band. Privacy uses clamp(22px,2.6vw,28px)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Stop titles and card headings; 17px in path cards, the server band and FAQ questions."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Opening paragraph under a heading, ink-secondary, 58 to 62ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running copy, 66ch max in guide and privacy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons and nav; station labels bold 15px (17px on the large route)."
+      },
+      "brand": {
+        "displayName": "Wordmark",
+        "purpose": "Tab to Tab beside the mark in the signage band; 17px under 560px."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Share link and every comparable figure, tabular numerals."
+      },
+      "mono-small": {
+        "displayName": "Mono Small",
+        "purpose": "Sizes, rates, meta and file-type tiles in the tool."
+      }
+    },
+    "shadows": [
+      {
+        "name": "band-top-rule",
+        "value": "inset 0 4px 0 var(--band), inset 0 5px 0 rgba(246,245,241,.85)",
+        "purpose": "Draws the thin white rule along the top of the signage band. A rule, not elevation."
+      },
+      {
+        "name": "go-ring-on-black",
+        "value": "0 0 0 1px rgba(246,245,241,.25)",
+        "purpose": "Light 1px ring around the primary button on the black closing band."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "The one exponential ease-out for every state change."
+      },
+      {
+        "name": "state",
+        "value": ".15s",
+        "purpose": "Button, nav and index colour/border changes; button press scale .98."
+      },
+      {
+        "name": "progress",
+        "value": "--p .35s linear",
+        "purpose": "Car position and track fill follow real transfer progress, registered as a <number> custom property."
+      },
+      {
+        "name": "ride",
+        "value": "2.4s var(--ease) .5s both, --p 0 to 1",
+        "purpose": "The guide hero's one authored run into the destination; then the arrived state."
+      },
+      {
+        "name": "reveal",
+        "value": ".3s var(--ease)",
+        "purpose": "Car and track-fill opacity on run."
+      },
+      {
+        "name": "fade",
+        "value": ".6s var(--ease)",
+        "purpose": "Route contents fade out before the next state."
+      },
+      {
+        "name": "origin-press",
+        "value": "scale(1.04) hover, scale(.97) active, .2s",
+        "purpose": "The origin station as the Choose files button."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition:none; animation:none",
+        "purpose": "Under prefers-reduced-motion, every transition and animation is removed and the end state shown; the guide sets --p:1 and arrived on load."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "nav-collapse",
+        "value": "560px",
+        "note": "max-width: nav keeps only the go button; booth drops its long clause"
+      },
+      {
+        "name": "table-restack",
+        "value": "600px",
+        "note": "max-width: comparison table restacks into labelled rows"
+      },
+      {
+        "name": "md",
+        "value": "720px",
+        "note": "page pad 32px, station 88px, track 10px; large route 112/12"
+      },
+      {
+        "name": "lg",
+        "value": "860px",
+        "note": "three-up stops and paths; closing band two columns"
+      },
+      {
+        "name": "xl",
+        "value": "1000px",
+        "note": "sticky stop index beside the article"
+      }
+    ],
+    "routeGeometry": {
+      "station": "64px (88px from 720px; large 72/112; path cards 40)",
+      "track": "8px (10px from 720px; large 10/12; path cards 6)",
+      "car": "44x28px pill, radius 14px, 2px line-ink outline (60x38 on large route)",
+      "wire": "1.5px dashed signal-wire U, 32px deep, 14px lower radius, inset by half a station"
+    },
+    "voice": "Sentence case, plain and short; no uppercase labels, no kickers, no exclamation marks."
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Green signage plate for the one action that starts a transfer.",
+      "html": "<button class=\"ds-btn-go\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5\"/></svg>Send a file</button>",
+      "css": ".ds-btn-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line-ink,#00753a);border-radius:8px;background:var(--line-ink,#00753a);color:var(--on-line,#fff);font:600 15px/1 Overpass,system-ui,sans-serif;cursor:pointer;transition:background-color .15s cubic-bezier(.16,1,.3,1),transform .15s cubic-bezier(.16,1,.3,1)}.ds-btn-go:hover{background:color-mix(in srgb,var(--line-ink,#00753a) 88%,var(--ink,#121314));border-color:transparent}.ds-btn-go:active{transform:scale(.98)}.ds-btn-go:focus-visible{outline:2px solid var(--line-ink,#00753a);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White plate with a hairline-strong border for Copy, Share and other secondary actions.",
+      "html": "<button class=\"ds-btn\">Copy link</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--rule2,rgba(18,19,20,.22));border-radius:8px;background:var(--raise,#fff);color:var(--ink,#121314);font:600 15px/1 Overpass,system-ui,sans-serif;cursor:pointer;transition:border-color .15s cubic-bezier(.16,1,.3,1),transform .15s cubic-bezier(.16,1,.3,1)}.ds-btn:hover{border-color:var(--ink2,#4b4f55)}.ds-btn:active{transform:scale(.98)}.ds-btn:focus-visible{outline:2px solid var(--line-ink,#00753a);outline-offset:3px}"
+    },
+    {
+      "name": "Signage Band",
+      "kind": "nav",
+      "refersTo": "signage-band",
+      "description": "Black band with a thin white top rule carrying the mark, wordmark and nav.",
+      "html": "<header class=\"ds-band\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 44 20\" width=\"44\" height=\"20\"><path d=\"M8 10h28\" stroke=\"#1fbf6a\" stroke-width=\"5\"/><circle cx=\"8\" cy=\"10\" r=\"6\" fill=\"#f6f5f1\" stroke=\"#1fbf6a\" stroke-width=\"4\"/><circle cx=\"36\" cy=\"10\" r=\"6\" fill=\"#f6f5f1\" stroke=\"#1fbf6a\" stroke-width=\"4\"/></svg>Tab to Tab</a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">How it works</a><a href=\"#\">Privacy</a></nav></header>",
+      "css": ".ds-band{display:flex;align-items:center;gap:24px;min-height:60px;padding:0 20px;background:#121314;color:#f6f5f1;box-shadow:inset 0 4px 0 #121314,inset 0 5px 0 rgba(246,245,241,.85)}.ds-brand{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:700 18px Overpass,system-ui,sans-serif;letter-spacing:-.01em}.ds-nav{display:flex;gap:4px;margin-left:auto}.ds-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:6px;color:#b9bdc2;text-decoration:none;font:15px Overpass,system-ui,sans-serif;transition:color .15s}.ds-nav a:hover,.ds-nav a[aria-current]{color:#f6f5f1}.ds-nav a:focus-visible{outline:2px solid #1fbf6a;outline-offset:3px}"
+    },
+    {
+      "name": "Route Bullet Stops",
+      "kind": "custom",
+      "refersTo": "route-bullet",
+      "description": "Numbered strip-map stops: line-ink bullets with white numerals joined by a line-green connector.",
+      "html": "<ol class=\"ds-stops\"><li><span class=\"ds-bul\">1</span><div><h3>You pick the files</h3><p>They stay on your device.</p></div></li><li><span class=\"ds-bul\">2</span><div><h3>You get a link and a QR code</h3><p>Send it by chat or scan.</p></div></li></ol>",
+      "css": ".ds-stops{list-style:none;margin:0;padding:0;display:grid;gap:32px;font:16px/1.55 Overpass,system-ui,sans-serif}.ds-stops li{position:relative;display:grid;grid-template-columns:32px 1fr;gap:16px}.ds-stops li:not(:last-child)::before{content:\"\";position:absolute;left:13px;top:32px;bottom:-32px;width:6px;background:var(--line,#00964b)}.ds-bul{position:relative;z-index:1;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--line-ink,#00753a);color:var(--on-line,#fff);font:700 15px/1 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-stops h3{margin:0;padding-top:4px;font:600 19px/1.3 Overpass,system-ui,sans-serif}.ds-stops p{margin:6px 0 0;color:var(--ink2,#4b4f55)}"
+    },
+    {
+      "name": "The Route",
+      "kind": "custom",
+      "refersTo": "station",
+      "description": "Signature diagram: two stations on one green track, the car riding with progress, the server booth hung from a dashed wire off the line. Hover to see a run.",
+      "html": "<div class=\"ds-route\"><span class=\"ds-stn\"></span><span class=\"ds-trk\"><span class=\"ds-car\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5\"/></svg></span></span><span class=\"ds-stn b\"></span><span class=\"ds-wire\"><span class=\"ds-booth\"><b>Our server</b> introduces the tabs</span></span></div>",
+      "css": ".ds-route{display:grid;grid-template-columns:64px 1fr 64px;max-width:520px;font:13px/1.3 Overpass,system-ui,sans-serif}.ds-stn{grid-row:1;position:relative;z-index:1;width:64px;height:64px;border-radius:50%;background:var(--raise,#fff);border:8px solid var(--line,#00964b);box-sizing:border-box;transition:background-color .3s cubic-bezier(.16,1,.3,1)}.ds-stn.b{grid-column:3}.ds-trk{grid-row:1;grid-column:2;position:relative;align-self:center;height:8px;margin:0 -8px;background:var(--line,#00964b)}.ds-car{position:absolute;top:50%;left:8px;display:grid;place-items:center;width:44px;height:28px;border-radius:14px;background:var(--raise,#fff);border:2px solid var(--line-ink,#00753a);color:var(--line-ink,#00753a);transform:translate(-50%,-50%);transition:left 2.4s cubic-bezier(.16,1,.3,1)}.ds-route:hover .ds-car{left:calc(100% - 8px)}.ds-route:hover .ds-stn.b{background:var(--line-ink,#00753a)}.ds-wire{grid-row:2;grid-column:1/4;position:relative;height:56px;margin:0 32px}.ds-wire::before{content:\"\";position:absolute;left:0;right:0;top:0;height:32px;border:1.5px dashed var(--wire,#80868d);border-top:0;border-radius:0 0 14px 14px}.ds-booth{position:absolute;left:50%;top:32px;transform:translate(-50%,-50%);padding:4px 12px;background:var(--bg,#f8f8f7);color:var(--mut,#6b7077);white-space:nowrap}.ds-booth b{color:var(--ink2,#4b4f55);font-weight:600}@media (prefers-reduced-motion:reduce){.ds-car{transition:none}}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Raised-white plate with a hairline border; path cards, tool panels and tables share it.",
+      "html": "<div class=\"ds-card\"><h3>Across the internet: the usual path</h3><p>The file still goes only between the two of you.</p></div>",
+      "css": ".ds-card{display:grid;gap:12px;padding:24px;background:var(--raise,#fff);border:1px solid var(--rule,rgba(18,19,20,.12));border-radius:12px;font:15px/1.55 Overpass,system-ui,sans-serif}.ds-card h3{margin:0;font:600 17px/1.3 Overpass,system-ui,sans-serif;color:var(--ink,#121314)}.ds-card p{margin:0;color:var(--ink2,#4b4f55)}"
+    },
+    {
+      "name": "Link Field",
+      "kind": "input",
+      "refersTo": "card",
+      "description": "The share link in Overpass Mono inside a card, host muted, code bold, with a copy plate.",
+      "html": "<div class=\"ds-link\"><span class=\"ds-lnk\"><span>p2p.namanbisht.com/t/</span><b>k7m2qx9rfd</b></span><button class=\"ds-copy\">Copy</button></div>",
+      "css": ".ds-link{display:flex;gap:8px;align-items:center;max-width:520px;padding:8px 8px 8px 16px;background:var(--raise,#fff);border:1px solid var(--rule,rgba(18,19,20,.12));border-radius:12px}.ds-lnk{flex:1;min-width:0;display:flex;font:500 16px/44px 'Overpass Mono',ui-monospace,monospace;white-space:nowrap;user-select:all}.ds-lnk span{overflow:hidden;text-overflow:ellipsis;color:var(--mut,#6b7077)}.ds-lnk b{color:var(--ink,#121314)}.ds-copy{min-height:44px;padding:0 18px;border:1px solid var(--line-ink,#00753a);border-radius:8px;background:var(--line-ink,#00753a);color:#fff;font:600 15px/1 Overpass,system-ui,sans-serif;cursor:pointer}.ds-copy:focus-visible{outline:2px solid var(--line-ink,#00753a);outline-offset:3px}"
+    },
+    {
+      "name": "Server Band",
+      "kind": "custom",
+      "refersTo": "server-band",
+      "description": "Drenched line-ink panel for what the server sees; deep green night panel in dark mode.",
+      "html": "<div class=\"ds-seen\"><h2>What our server sees</h2><p>The server is the booth beside the line. It helps the two tabs find each other, then steps aside.</p></div>",
+      "css": ".ds-seen{padding:56px 48px;border-radius:16px;background:var(--line-ink,#00753a);color:#fff;font:16px/1.55 Overpass,system-ui,sans-serif}.ds-seen h2{margin:0;font:700 32px/1.08 Overpass,system-ui,sans-serif;letter-spacing:-.02em}.ds-seen p{margin:16px 0 0;opacity:.92;max-width:62ch}@media (prefers-color-scheme:dark){.ds-seen{background:#0e2619;color:#ececea;border:1px solid color-mix(in srgb,#1fbf6a 35%,transparent)}.ds-seen h2{color:#1fbf6a}.ds-seen p{opacity:1}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Express Line",
+    "overview": "Tab to Tab is drawn as a modernist transit diagram. One green line runs nonstop between two station circles, your tab and theirs; the server is a booth below the line, wired to both stations by a grey dashed signal wire that never touches the track. The ground is enamel white, a black signage band with a thin white top rule carries the mark and nav, numbered steps use round route bullets with white numerals, and type is Overpass with Overpass Mono for every figure. Dark mode is the night platform. The signature is the car: a pill with a document icon that rides the track with real transfer progress in the tool and makes one authored run into the destination on the guide hero; reduced motion shows the arrival.",
+    "keyCharacteristics": [
+      "One line, two stations, server off the line: the diagram is the brand.",
+      "Black signage band with a white top rule; green signage-plate buttons.",
+      "Round route bullets with white numerals for every ordered sequence.",
+      "Overpass for words, Overpass Mono with tabular figures for every figure.",
+      "Flat: hairlines and tonal panels, no drop shadows.",
+      "One left-to-right motion axis, one exponential ease-out."
+    ],
+    "rules": [
+      {
+        "name": "The Two Greens Rule",
+        "body": "In light mode, line draws and line ink carries. Text never sits on line (3.84:1); anything holding white type uses line ink (5.82:1).",
+        "section": "colors"
+      },
+      {
+        "name": "The One Voice Rule",
+        "body": "Green means the line: the track, the action that starts a transfer, and arrival. No second accent hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Timetable Rule",
+        "body": "Every comparable number is set in Overpass Mono or tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Headings, buttons and labels are sentence case, never uppercase or letter-spaced.",
+        "section": "typography"
+      },
+      {
+        "name": "The Enamel Rule",
+        "body": "Surfaces are flat plates separated by a hairline or a tone change, never a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do draw the server off the line, wired by a grey dashed line to both station centres, never touching the track.",
+      "Do put white text only on line ink in light mode; use line for strokes, rings, dots and the track.",
+      "Do set every comparable figure in Overpass Mono or tabular numerals.",
+      "Do use route bullets with numerals for ordered sequences.",
+      "Do move left to right: sender left, receiver right.",
+      "Do animate only colour, opacity, transform and the progress value with cubic-bezier(.16,1,.3,1); under reduced motion show the end state.",
+      "Do keep muted text at 13px or larger.",
+      "Do keep ads on guide pages only, hidden until a publisher ID is set in <meta name=\"ads-client\">.",
+      "Do keep the maker's avatar in the footer credit only."
+    ],
+    "donts": [
+      "Don't put text on line green in light mode (3.84:1 with white).",
+      "Don't let the wire, booth or any server element touch or cross the track.",
+      "Don't add a second accent hue, gradients, glows or drop shadows.",
+      "Don't use uppercase letter-spaced labels or kicker lines above headings.",
+      "Don't place ads on the send screen, receive links, privacy or 404 page.",
+      "Don't place the avatar near files, stations or the receive flow.",
+      "Don't use cloud, upload or drop-zone imagery."
+    ]
+  }
+}
