@@ -23,7 +23,7 @@
 <meta name="author" content="Naman Singh Bisht">
 <link rel="preload" href="/fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#121314">
-<link rel="stylesheet" href="/site.css?v=20261210d">
+<link rel="stylesheet" href="/site.css?v=20261210e">
 <style>
   /* the tool page: hero, the live route, and the link panel */
   .app{padding-top:40px;padding-bottom:64px}
@@ -45,7 +45,8 @@
   .dot.wait{background:var(--mut);animation:breathe 2.4s ease-in-out infinite}
   @keyframes breathe{50%{opacity:.35}}
   /* once someone joins, the transfer leads and the link steps back */
-  .panel.live #stRow{order:-2} .panel.live #who{order:-1}
+  .panel.live #stRow{order:-2} .panel.live #who,.panel.live #chai{order:-1}
+  .chai a{color:var(--line-ink);font-weight:600}
   .quiet{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);cursor:pointer;text-wrap:balance;text-align:left}
   @media (hover:hover){ .quiet:hover{color:var(--ink)} }
   .quiet.arm{color:var(--bad);text-decoration-color:currentColor}
@@ -110,7 +111,7 @@
 <footer class="foot"><div class="in">
   <span id="foot">Files go browser to browser. This site never sees them.</span>
   <nav aria-label="More"><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a></nav>
-  <span class="by"><img src="/avatar.webp" alt="" width="28" height="28">Made by <a href="https://www.linkedin.com/in/naman-singh-bisht/" rel="author noopener">Naman Singh Bisht</a></span>
+  <span class="by"><img src="/avatar.webp" alt="" width="28" height="28">Made by <a href="https://www.linkedin.com/in/naman-singh-bisht/" target="_blank" rel="author noopener noreferrer">Naman Singh Bisht</a><span aria-hidden="true">·</span><a href="https://buymeachai.in/namanbisht08" target="_blank" rel="noopener noreferrer">Buy me a chai</a></span>
 </div></footer>
 <input type="file" id="pick" multiple hidden aria-label="Choose files to send">
 <div id="toast" role="status" aria-live="polite"></div>
@@ -279,6 +280,7 @@ function sender(){
         <div class="card qrrow" id="qr"><div class="qrp">${qrSvg(url)}</div><div class="qrt"><b>Scan to open on a phone</b><span>Anyone with this code or the link can download while this tab stays open.</span></div></div>
         <p class="status" id="stRow" role="status"><i class="dot wait" id="dot"></i><span id="st">Waiting for someone to open the link</span></p>
         <div id="who" hidden><div class="sh"><h2>Receiving</h2><span class="n" id="whon"></span></div><ul class="rows card" id="wholist"></ul></div>
+        <p class="note chai" id="chai" hidden>Saved you an upload? <a href="https://buymeachai.in/namanbisht08" target="_blank" rel="noopener noreferrer">Buy me a chai</a></p>
         ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map(f=>`<li class="row"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
         <button class="quiet" id="stop" type="button">Stop sharing</button>
       </div>`;
@@ -321,6 +323,7 @@ function sender(){
     const sent=done&&!busy, many=files.length>1;
     $('#title').textContent=sent?(many?`Sent ${files.length} files`:'File sent'):(many?`Sending ${files.length} files`:'Sending a file');
     $('#sub').textContent=sent?'Nothing was kept anywhere along the way.':'Keep this tab open until they have it.';
+    $('#chai').hidden=!sent;
     if(n&&!qrTouched&&!$('#qr').hidden) setQr(false);
     paint();
   }

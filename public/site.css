@@ -163,5 +163,6 @@ label.lab{cursor:pointer}
 .foot a{color:var(--ink2)}
 .by{display:inline-flex;align-items:center;gap:10px}
 .by img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.by span[aria-hidden]{color:var(--mut)}
 
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{transition:none!important;animation:none!important} }
