@@ -166,3 +166,120 @@ label.lab{cursor:pointer}
 .by span[aria-hidden]{color:var(--mut)}
 
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{transition:none!important;animation:none!important} }
+
+/* ======================================================================
+   Home flagship (index.html only). Everything is scoped to html.flag, so the guide, privacy and 404 pages are untouched.
+   Dark by design on the home page: the night platform, a grain, two soft glows, a globe and a scroll journey.
+   The globe, map and counter are illustrations. The marketing blocks carry .mk and step aside when a link is being sent or received.
+   ====================================================================== */
+html.flag{
+  --bg:#06090a; --raise:#0e1513; --ink:#e9efeb; --ink2:#a9b4ad; --mut:#8a978f;
+  --rule:rgba(233,239,235,.11); --rule2:rgba(233,239,235,.24);
+  --line:#1fbf6a; --line-ink:#1fbf6a; --on-line:#04120a; --line-tint:#11331f;
+  --wire:#7d8a83; --band:#000; --bad:#ff6b5e; --bad-tint:#3a1714;
+  --panel:#0e2619; --on-panel:var(--ink); --panel-rule:color-mix(in srgb,var(--line) 35%,transparent);
+  --glow:rgba(31,191,106,.35); --max:1180px;
+  color-scheme:dark; background:var(--bg);
+}
+.flag body{overflow-x:clip;position:relative}
+/* grain: a tiny tiled turbulence, rasterised once, never animated */
+.flag body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.flag .btn{border-radius:999px;padding:0 22px}
+.flag .btn:hover{background:rgba(255,255,255,.04)}
+.flag .btn.go{box-shadow:0 8px 30px -8px var(--glow);font-weight:700}
+.flag .btn.go:hover{background:#3ad384;border-color:#3ad384}
+.flag .card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01)),var(--raise)}
+.flag .band{box-shadow:none;border-bottom:1px solid var(--rule)}
+.k{font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.k b{color:var(--line);font-weight:500}
+
+/* hero */
+.flag .hero{position:relative;overflow:hidden;display:block;max-width:none;gap:0}
+.flag .hero::before{content:"";position:absolute;width:900px;height:900px;right:-260px;top:-160px;background:radial-gradient(closest-side,rgba(31,191,106,.17),transparent);pointer-events:none}
+.flag .hero::after{content:"";position:absolute;width:700px;height:500px;left:-300px;bottom:-200px;background:radial-gradient(closest-side,rgba(60,120,255,.08),transparent);pointer-events:none}
+.flag .hwrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:center;gap:24px;min-height:calc(100vh - 61px);min-height:calc(100svh - 61px);padding-top:32px;padding-bottom:40px}
+.flag .hcol{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.flag .hcol>.stage{width:100%;align-self:stretch}
+.flag h1{font-size:clamp(36px,5.6vw,68px);line-height:1.04;margin-top:16px}
+.flag .hcol .lead{margin-top:20px;max-width:46ch}
+.flag .stage{margin-top:32px}
+.flag .range{margin-top:32px;max-width:46ch;font:400 12.5px/1.6 var(--mono);color:var(--mut);border-top:1px solid var(--rule);padding-top:14px}
+.globe{position:relative;aspect-ratio:1;width:100%;max-width:640px;justify-self:end}
+.globe canvas{width:100%;height:100%;display:block}
+.globe .k{position:absolute;left:0;bottom:-4px}
+
+/* a link is being sent or received: the page is the tool, nothing else */
+html.recv .mk,body:has(#route) .mk{display:none!important}
+html.recv .hwrap,body:has(#route) .hwrap{grid-template-columns:minmax(0,820px);min-height:0;align-items:start;padding-top:40px;padding-bottom:64px}
+
+/* journey: a pinned stage that scrubs the arc as the page scrolls */
+.journey{position:relative;height:340vh;border-top:1px solid var(--rule)}
+.jstage{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:20px;overflow:hidden}
+.jstage::before{content:"";position:absolute;left:50%;top:48%;width:1000px;height:600px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(31,191,106,.09),transparent);pointer-events:none}
+.jstage .in{position:relative}
+.jhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.jhead h2{max-width:18ch;margin-top:12px}
+.map{width:100%;height:auto;display:block;max-height:52vh}
+.map .land{fill:rgba(233,239,235,.07)}
+.map .grid line{stroke:var(--rule);stroke-width:1}
+.map .base{fill:none;stroke:var(--rule2);stroke-width:1.5;stroke-dasharray:3 6}
+.map .arc{fill:none;stroke:var(--line);stroke-width:2.5;stroke-linecap:round}
+.map .pin{fill:var(--bg);stroke:var(--line);stroke-width:3}
+.map .lbl{fill:var(--ink);font:500 15px var(--mono)}
+.map .tok-h{fill:var(--line);opacity:.28}
+.map .tok{fill:#eafff3}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:end;border-top:1px solid var(--rule);padding-top:16px}
+.km{font:600 clamp(40px,6vw,68px)/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.km small{font-size:.3em;color:var(--mut);margin-left:8px;letter-spacing:0}
+.jroute{font:400 13px/1.5 var(--mono);color:var(--ink2)}
+.jroute span{display:block;color:var(--mut);font-size:12px}
+.jprog{height:2px;background:var(--rule);margin-top:8px;position:relative}
+.jprog i{position:absolute;inset:0;background:var(--line);transform-origin:left;transform:scaleX(0)}
+
+/* marketing sections */
+.flag .sec.mk{padding:clamp(64px,10vw,128px) 0}
+.flag .sec.mk.strip{background:none}
+.shd{display:flex;flex-direction:column;gap:12px;margin-bottom:44px;max-width:38ch}
+.flag .strip .stops{margin:0;gap:16px}
+.flag .strip .stops li{display:flex;flex-direction:column;align-items:flex-start;gap:12px;border:1px solid var(--rule);border-radius:16px;padding:26px 24px 28px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))}
+.flag .strip .stops li p{grid-column:auto}
+.flag .strip .stops li h3{padding-top:0}
+.flag .strip .more{margin-top:32px}
+.priv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 48px;max-width:960px}
+.priv li{padding:18px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;color:var(--ink2)}
+.priv li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line);margin-top:9px}
+.priv li b{color:var(--ink);font-weight:600}
+.mnote{margin-top:32px;max-width:62ch;font:400 12.5px/1.6 var(--mono);color:var(--mut)}
+
+/* reveals: scroll-driven where supported, an IntersectionObserver class otherwise. Opacity and transform only. */
+@keyframes rv{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){
+  .flag .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 5% entry 55%}
+}
+@supports not (animation-timeline:view()){
+  .flag.js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+  .flag.js .rv.in2{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .flag .hwrap{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:28px;padding-bottom:40px}
+  .globe{max-width:340px;justify-self:center;margin-top:8px}
+  .globe .k{position:static;margin-top:6px;text-align:center}
+  .flag .strip .stops,.priv{grid-template-columns:minmax(0,1fr)}
+  .read{grid-template-columns:minmax(0,1fr);gap:10px}
+  .map{max-height:34vh}
+  .journey{height:300vh}
+}
+@media (prefers-reduced-motion:reduce){
+  .flag .rv{animation:none!important;opacity:1!important;transform:none!important;transition:none!important}
+  .journey{height:auto}
+  .jstage{position:static;height:auto;padding:56px 0}
+}
+
+/* home page tap targets: at least 44px tall and wide */
+.flag .skip:focus{min-height:44px;display:inline-flex;align-items:center}
+.flag .brand{min-height:44px;min-width:44px}
+.flag .more{min-height:44px;margin-top:20px}
+.flag .foot nav{gap:4px}
+.flag .foot nav a,.flag .by a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 6px;justify-content:center}

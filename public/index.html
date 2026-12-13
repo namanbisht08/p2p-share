@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="flag">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -27,13 +27,10 @@
 <meta name="google-adsense-account" content="ca-pub-7301948915179677">
 <link rel="preload" href="/fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#121314">
-<link rel="stylesheet" href="/site.css?v=20261210f">
+<link rel="stylesheet" href="/site.css?v=20261214a">
 <style>
   /* the tool page: hero, the live route, and the link panel */
-  .app{padding-top:40px;padding-bottom:64px}
-  .hero{display:grid;gap:16px;max-width:820px}
-  .stage{margin-top:44px;display:flex;flex-direction:column}
-  @media (min-width:720px){ .app{padding-top:72px;padding-bottom:88px} .stage{margin-top:64px} }
+  .stage{display:flex;flex-direction:column}
   .lede{margin-top:20px;color:var(--ink2);max-width:60ch}
   .lede b{color:var(--ink);font-weight:600}
   .panel{width:100%;max-width:640px;margin-top:32px;display:flex;flex-direction:column;gap:12px}
@@ -110,26 +107,75 @@
 </style>
 </head>
 <body>
+<script src="/home-art.js"></script>
 <a class="skip" href="#main">Skip to the tool</a>
 <header class="band"><div class="in">
   <a class="brand" href="/"><span>Peer <i>2</i> Peer</span></a>
   <nav class="nav" aria-label="Site"><a href="/how-it-works">How it works</a><a class="hide-s" href="/privacy">Privacy</a></nav>
 </div></header>
-<main class="in app">
-  <div class="hero">
-    <h1 id="title">Send a file straight to their browser</h1>
-    <p class="lead" id="sub">No upload and no account. It goes directly from this tab to theirs, encrypted, and no copy is kept anywhere.</p>
-  </div>
-  <div class="stage" id="main"></div>
+<main class="app">
+  <div class="hero"><div class="in hwrap">
+    <div class="hcol">
+      <p class="k mk rv"><b>&#9679;</b> Browser to browser</p>
+      <h1 id="title">Send a file straight to their browser</h1>
+      <p class="lead" id="sub">No upload and no account. It goes directly from this tab to theirs, encrypted, and no copy is kept anywhere.</p>
+      <div class="stage" id="main"></div>
+      <p class="range mk rv">Range: your internet connection. Not Bluetooth, and not limitless.</p>
+    </div>
+    <div class="globe mk" id="globeBox">
+      <canvas id="globe" role="img" aria-label="A rotating dotted globe with five example city pairs marked. Decorative illustration."></canvas>
+      <p class="k">Illustration. Example city pairs only.</p>
+    </div>
+  </div></div>
 </main>
-<section class="sec strip" aria-labelledby="strip-h"><div class="in">
-  <h2 id="strip-h">How a file gets there</h2>
+<section class="journey mk" id="journey" aria-labelledby="jt">
+  <div class="jstage">
+    <div class="in">
+      <div class="jhead">
+        <div><p class="k"><b>02</b> Tab to tab</p><h2 id="jt">The file never stops at a server.</h2></div>
+        <button class="btn" id="next" type="button">Next pair</button>
+      </div>
+    </div>
+    <div class="in">
+      <svg class="map" id="map" viewBox="0 0 1000 500" role="img" aria-label="A map with an arc between two example cities and a small file token travelling along it. Illustration.">
+        <g class="grid" aria-hidden="true"><line x1="0" y1="125" x2="1000" y2="125"/><line x1="0" y1="250" x2="1000" y2="250"/><line x1="0" y1="375" x2="1000" y2="375"/><line x1="250" y1="0" x2="250" y2="500"/><line x1="500" y1="0" x2="500" y2="500"/><line x1="750" y1="0" x2="750" y2="500"/></g>
+        <g class="land" id="land" aria-hidden="true"></g>
+        <path class="base" id="base" d=""/>
+        <path class="arc" id="arc" d=""/>
+        <circle class="pin" id="pinA" r="8"/><circle class="pin" id="pinB" r="8"/>
+        <circle class="tok-h" id="tokH" r="16"/><circle class="tok" id="tok" r="6"/>
+        <text class="lbl" id="lblA"></text><text class="lbl" id="lblB"></text>
+      </svg>
+    </div>
+    <div class="in">
+      <div class="read">
+        <div class="km" id="km" aria-hidden="true">0<small>km</small></div>
+        <div><p class="jroute" id="jroute">&nbsp;</p>
+          <p class="jroute"><span>Illustration. Not your real distance. The pair comes from a short preset list; the page never asks where you are.</span></p>
+          <div class="jprog" aria-hidden="true"><i id="bar"></i></div></div>
+        <p class="k" id="stat" role="status">Tab to tab</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec strip mk" aria-labelledby="strip-h"><div class="in">
+  <div class="shd rv"><p class="k"><b>03</b> Three steps</p><h2 id="strip-h">How a file gets there</h2></div>
   <ol class="stops row3">
-    <li><span class="bul" aria-hidden="true">1</span><h3>Pick your files</h3><p>They stay on your device. Only their names and sizes go to our server, so it can make the link.</p></li>
-    <li><span class="bul" aria-hidden="true">2</span><h3>Send the link or QR code</h3><p>Paste it in any chat, or let them scan the code. Anyone with the link can download while your tab is open.</p></li>
-    <li><span class="bul" aria-hidden="true">3</span><h3>They download from your tab</h3><p>The file travels straight to their browser over an encrypted connection. Close the tab and the link stops working.</p></li>
+    <li class="rv"><span class="bul" aria-hidden="true">1</span><h3>Pick your files</h3><p>They stay on your device. Only their names and sizes go to our server, so it can make the link.</p></li>
+    <li class="rv" style="--d:.08s"><span class="bul" aria-hidden="true">2</span><h3>Send the link or QR code</h3><p>Paste it in any chat, or let them scan the code. Anyone with the link can download while your tab is open.</p></li>
+    <li class="rv" style="--d:.16s"><span class="bul" aria-hidden="true">3</span><h3>They download from your tab</h3><p>The file travels straight to their browser over an encrypted connection. Close the tab and the link stops working.</p></li>
   </ol>
   <a class="more" href="/how-it-works">How it works, step by step</a>
+</div></section>
+<section class="sec mk" aria-labelledby="priv-h"><div class="in">
+  <div class="shd rv"><p class="k"><b>04</b> Privacy</p><h2 id="priv-h">What the server does and does not see.</h2></div>
+  <ul class="priv">
+    <li class="rv"><span><b>Files are not uploaded.</b> They travel over an encrypted data channel between the two browsers.</span></li>
+    <li class="rv"><span><b>The server introduces the tabs.</b> It knows file names, sizes and types, not contents.</span></li>
+    <li class="rv"><span><b>Links end.</b> 90 seconds after your tab goes away, after 24 hours, or when you press Stop sharing.</span></li>
+    <li class="rv"><span><b>No accounts, no cookies,</b> and no analytics scripts on the send and receive screens.</span></li>
+  </ul>
+  <p class="mnote rv">Peer 2 Peer works between two browsers that can reach each other over the internet or the same Wi-Fi. Some networks block direct connections, and the relay that would help is not set up yet.</p>
 </div></section>
 <footer class="foot"><div class="in">
   <span id="foot">Files go browser to browser. This site never sees them.</span>
