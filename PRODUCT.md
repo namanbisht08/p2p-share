@@ -33,6 +33,7 @@ Nothing is stored. Files are not uploaded and the server never sees their conten
 ## Capabilities and Constraints
 
 - Sends files or text (a note travels as one file the receiver sees on the page). Each link also gets a six-character code that works for an hour.
+- Several files download as one zip by default. The site installs as an app (Chrome, Edge, Android) and appears in the share menu; shared files stay in the browser.
 - Up to 100 files per link and 8 people per link. A link ends 90 s after the sender's tab goes away, after 24 h, or on Stop sharing.
 - Runs on Cloudflare Workers with Durable Objects for signaling, at namanbisht.com. It is currently set up to stay within free tiers. The relay (Cloudflare TURN) is optional, has a daily cap and a usage budget, fails closed, and is not yet switched on.
 - No accounts. Rate limits store only hashed IPs. The zone's auto-injected Cloudflare Web Analytics beacon is blocked by the page's CSP.

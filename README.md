@@ -6,7 +6,8 @@
 
 - `/`: pick files, or type or paste text, to get a link like `/t/k3m9x2pq7r`, a QR code and a six-character code like `7KP4XN`. The sender's tab must stay open while they download.
 - `/7KP4XN`: a short code typed as a path. `404.html` sends it to `/?code=7KP4XN`, and the home page looks it up.
-- `/t/<code>`: the receive page.
+- `/t/<code>`: the receive page. Several files arrive as one zip (stored, built in the browser as they land; streamed to disk with the File System Access API above 500 MB), or as separate files if the receiver picks that.
+- Installable: `manifest.webmanifest` with a share target. `sw.js` catches the shared files or text (`POST /share`) in the browser, holds them in memory until the page asks, and caches nothing. If a share ever reaches the Worker, it redirects to `/?share=lost` without reading the body.
 - `src/worker.js`:
   - `Room` Durable Object, one per link. Holds the file list (name, size, type), the sender's key, and the WebSockets that pass WebRTC offers, answers and candidates. It ends 90 s after the sender's tab goes away, after 24 h, or on Stop sharing.
   - `Code` Durable Object, one per short code. Maps the code to a link for up to an hour, and is deleted when the link ends.

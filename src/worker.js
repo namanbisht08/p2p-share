@@ -76,6 +76,9 @@ export default {
       res.headers.set("x-robots-tag", "noindex, nofollow, noarchive"); // receive links are private and short-lived
       return res;
     }
+    // the installed app's share target is answered by the service worker in the browser; if a share
+    // ever reaches us instead, say so without reading the body, so no shared file is taken in
+    if (path === "/share") return new Response(null, { status: 303, headers: { location: req.method === "POST" ? "/?share=lost" : "/" } });
     if (path.startsWith("/api/")) return api(req, env, url);
     return env.ASSETS.fetch(req);
   },

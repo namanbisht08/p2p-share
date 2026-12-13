@@ -17,9 +17,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Peer 2 Peer: a green line joins your tab to theirs, with the server off to the side">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://namanbisht.com/#website","url":"https://namanbisht.com/","name":"Peer 2 Peer","description":"Send files straight from your browser to someone else's. No upload, no account.","inLanguage":"en","publisher":{"@id":"https://me.namanbisht.com/#person"}},{"@type":"WebApplication","@id":"https://namanbisht.com/#app","name":"Peer 2 Peer","url":"https://namanbisht.com/","description":"Free, no-account, browser-based peer-to-peer file sending over WebRTC. File contents travel directly between browsers and are never uploaded to or stored on a server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (modern web browser)","browserRequirements":"Requires a modern web browser with WebRTC support","image":"https://namanbisht.com/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Free, no account required","Runs in the browser, no install","Sends files directly from browser to browser over an encrypted WebRTC data channel","Up to 100 files per link","Up to 8 people per link","Link ends when the sender stops sharing, about 90 seconds after the sender's tab closes, or after 24 hours","File contents are never uploaded or stored on a server","Send text and links as well as files","Share by link, QR code or a six-character code"],"isPartOf":{"@id":"https://namanbisht.com/#website"},"author":{"@id":"https://me.namanbisht.com/#person"}},{"@type":"Person","@id":"https://me.namanbisht.com/#person","name":"Naman Singh Bisht","url":"https://me.namanbisht.com","sameAs":["https://github.com/namanbisht08","https://www.linkedin.com/in/naman-singh-bisht/"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://namanbisht.com/#website","url":"https://namanbisht.com/","name":"Peer 2 Peer","description":"Send files straight from your browser to someone else's. No upload, no account.","inLanguage":"en","publisher":{"@id":"https://me.namanbisht.com/#person"}},{"@type":"WebApplication","@id":"https://namanbisht.com/#app","name":"Peer 2 Peer","url":"https://namanbisht.com/","description":"Free, no-account, browser-based peer-to-peer file sending over WebRTC. File contents travel directly between browsers and are never uploaded to or stored on a server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (modern web browser)","browserRequirements":"Requires a modern web browser with WebRTC support","image":"https://namanbisht.com/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Free, no account required","Runs in the browser, no install","Sends files directly from browser to browser over an encrypted WebRTC data channel","Up to 100 files per link","Up to 8 people per link","Link ends when the sender stops sharing, about 90 seconds after the sender's tab closes, or after 24 hours","File contents are never uploaded or stored on a server","Send text and links as well as files","Share by link, QR code or a six-character code","Download several files as one zip","Install as an app and send from the share menu of other apps"],"isPartOf":{"@id":"https://namanbisht.com/#website"},"author":{"@id":"https://me.namanbisht.com/#person"}},{"@type":"Person","@id":"https://me.namanbisht.com/#person","name":"Naman Singh Bisht","url":"https://me.namanbisht.com","sameAs":["https://github.com/namanbisht08","https://www.linkedin.com/in/naman-singh-bisht/"]}]}</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="author" content="Naman Singh Bisht">
 <meta name="google-site-verification" content="a7hvqVaadjBQ_CvjfXVhEU4gwkI6psSVXZwkQ70Eo2A">
 <meta name="google-adsense-account" content="ca-pub-7301948915179677">
@@ -93,6 +94,7 @@
   .codef .note{min-height:20px;max-width:36ch}
   .codef .note.bad{color:var(--bad)}
   .alt>.btn{margin-top:28px}
+  .inst{margin-top:20px} .inst .quiet{font-size:inherit;color:var(--ink2);min-height:44px}
   .tbox{max-width:640px;margin-top:24px;padding:16px;display:grid;gap:12px}
   .tbox label{font-weight:600;font-size:15px}
   .tbox textarea{width:100%;min-height:140px;resize:vertical;padding:12px;border:1px solid var(--rule2);border-radius:8px;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans)}
@@ -158,6 +160,44 @@ const split=n=>{const d=n.lastIndexOf('.');return d>0?[n.slice(0,d),n.slice(d)]:
 const cap=(name,extra)=>{const[a,b]=split(name);return `<span class="cap"><span class="stem">${esc(a)}</span><span class="ext">${esc(b)}</span>${extra?`<span class="sz">${extra}</span>`:''}</span>`};
 const total=fs=>fs.reduce((a,f)=>a+f.size,0);
 const post=(u,d)=>fetch(API+u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+/*zip*/
+// A zip written while the files arrive: stored, not compressed, so it costs only a checksum and can stream to disk.
+// Sizes and checksums follow each file in a data descriptor; ZIP64 kicks in past 4 GB.
+const CRCT=(()=>{const t=new Int32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function zipper(put,force64){
+  const M=0xFFFFFFFF, enc=new TextEncoder(), cd=[], used=new Set(); let off=0, cur=null;
+  const d=new Date(), time=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1, date=Math.max(0,d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();
+  const buf=n=>{const b=new Uint8Array(n);return [b,new DataView(b.buffer)]};
+  const w64=(v,o,n)=>{v.setUint32(o,n%4294967296,true);v.setUint32(o+4,Math.floor(n/4294967296),true)};
+  const emit=b=>{off+=b.byteLength;put(b)};
+  // names come from the sender: no folders, no reserved characters, no duplicates
+  function safe(name){ let n=String(name).replace(/[\/\\:*?"<>|\x00-\x1f]/g,'_').replace(/^\.+/,'_').slice(0,200)||'file';
+    if(used.has(n.toLowerCase())){ const[a,b]=split(n); let k=2; while(used.has(`${a} (${k})${b}`.toLowerCase()))k++; n=`${a} (${k})${b}` }
+    used.add(n.toLowerCase()); return n }
+  return {
+    begin(name,size){ const nm=enc.encode(safe(name)), z=!!force64||size>=M; cur={nm,z,crc:-1,n:0,at:off};
+      const [b,v]=buf(30+nm.length+(z?20:0));
+      v.setUint32(0,0x04034b50,true); v.setUint16(4,z?45:20,true); v.setUint16(6,0x0808,true); v.setUint16(10,time,true); v.setUint16(12,date,true);
+      if(z){ v.setUint32(18,M,true); v.setUint32(22,M,true); v.setUint16(30+nm.length,1,true); v.setUint16(32+nm.length,16,true) }
+      v.setUint16(26,nm.length,true); v.setUint16(28,z?20:0,true); b.set(nm,30); emit(b) },
+    data(chunk){ const a=chunk instanceof Uint8Array?chunk:new Uint8Array(chunk); let c=cur.crc; for(let i=0;i<a.length;i++)c=CRCT[(c^a[i])&255]^(c>>>8); cur.crc=c; cur.n+=a.length; emit(chunk) },
+    end(){ const e=cur; e.crc=(~e.crc)>>>0; const [b,v]=buf(e.z?24:16); v.setUint32(0,0x08074b50,true); v.setUint32(4,e.crc,true);
+      if(e.z){ w64(v,8,e.n); w64(v,16,e.n) } else { v.setUint32(8,e.n,true); v.setUint32(12,e.n,true) }
+      emit(b); cd.push(e); cur=null },
+    finish(){ const start=off;
+      for(const e of cd){ const big=e.z||e.n>=M, far=!!force64||e.at>=M, xl=(big?16:0)+(far?8:0), [b,v]=buf(46+e.nm.length+(xl?4+xl:0));
+        v.setUint32(0,0x02014b50,true); v.setUint16(4,45,true); v.setUint16(6,big||far?45:20,true); v.setUint16(8,0x0808,true); v.setUint16(12,time,true); v.setUint16(14,date,true);
+        v.setUint32(16,e.crc,true); v.setUint32(20,big?M:e.n,true); v.setUint32(24,big?M:e.n,true); v.setUint16(28,e.nm.length,true); v.setUint16(30,xl?4+xl:0,true);
+        v.setUint32(42,far?M:e.at,true); b.set(e.nm,46);
+        if(xl){ let o=46+e.nm.length; v.setUint16(o,1,true); v.setUint16(o+2,xl,true); o+=4; if(big){ w64(v,o,e.n); w64(v,o+8,e.n); o+=16 } if(far)w64(v,o,e.at) }
+        emit(b) }
+      const size=off-start, n=cd.length, z=!!force64||n>=0xFFFF||start>=M||size>=M;
+      if(z){ const at=off, [b,v]=buf(76); v.setUint32(0,0x06064b50,true); w64(v,4,44); v.setUint16(12,45,true); v.setUint16(14,45,true);
+        w64(v,24,n); w64(v,32,n); w64(v,40,size); w64(v,48,start); v.setUint32(56,0x07064b50,true); w64(v,64,at); v.setUint32(72,1,true); emit(b) }
+      const [b,v]=buf(22); v.setUint32(0,0x06054b50,true); v.setUint16(8,z?0xFFFF:n,true); v.setUint16(10,z?0xFFFF:n,true); v.setUint32(12,z?M:size,true); v.setUint32(16,z?M:start,true); emit(b) }
+  };
+}
+/*/zip*/
 let tt; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4000)}
 let wake=null; async function keepAwake(on){ try{ if(on&&!wake&&navigator.wakeLock){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)} else if(!on&&wake){await wake.release();wake=null} }catch{} }
 async function getIce(q){ try{ const r=await fetch(API+q,{cache:'no-store'}); if(r.ok){ const d=await r.json(); if(Array.isArray(d.iceServers)&&d.iceServers.length)return d.iceServers } }catch{} return ICE }
@@ -246,6 +286,8 @@ function qrSvg(text){
 
 const linkId=(location.pathname.match(/^\/t\/([a-z0-9]{6,16})$/)||[])[1];
 linkId ? receiver(linkId) : sender();
+// the service worker only catches shares from other apps; it caches nothing
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
 
 /* ---------------- sender ---------------- */
 function sender(){
@@ -274,6 +316,7 @@ function sender(){
           <p class="note" id="codemsg" aria-live="polite"></p>
         </form>
       </div>
+      <p class="note inst" id="inst" hidden><button class="quiet" id="instbtn" type="button">Install the app</button> to send files from your phone's share menu</p>
       <div class="card tbox" id="tbox" hidden>
         <label for="txt">Text to send</label>
         <textarea id="txt" maxlength="100000" aria-describedby="txthint"></textarea>
@@ -287,7 +330,7 @@ function sender(){
     $('#sendtxt').onclick=()=>sendText($('#txt').value);
     $('#canceltxt').onclick=()=>{ $('#txt').value=''; closeText() };
     $('#codef').onsubmit=e=>{ e.preventDefault(); openCode($('#codein').value) };
-    codeFromQuery();
+    codeFromQuery(); shareFromQuery(); showInstall();
   }
   function openText(v){ const tb=$('#tbox'); if(!tb)return; tb.hidden=false; $('#textbtn').setAttribute('aria-expanded','true'); const t=$('#txt'); if(v!=null)t.value=v; t.oninput(); t.focus() }
   function closeText(){ $('#tbox').hidden=true; const b=$('#textbtn'); b.setAttribute('aria-expanded','false'); b.focus() }
@@ -310,6 +353,20 @@ function sender(){
   // namanbisht.com/CODE: the 404 page hands a code-shaped address over as /?code=CODE
   function codeFromQuery(){ const c=(new URLSearchParams(location.search).get('code')||'').slice(0,8); if(!c)return;
     history.replaceState(null,'','/'); $('#codein').value=c.toUpperCase(); openCode(c) }
+  // files or text shared from another app: the service worker holds them and hands them over here
+  function shareFromQuery(){ const q=new URLSearchParams(location.search).get('share'); if(!q)return; history.replaceState(null,'','/');
+    const sw=navigator.serviceWorker, LOST="The shared files didn't come through. Choose them here instead.";
+    if(q!=='1'||!sw||!sw.controller) return toast(LOST);
+    const take=e=>{ const d=e.data; if(!d||d.t!=='share')return; sw.removeEventListener('message',take);
+      const fs=(d.files||[]).filter(f=>f instanceof File);
+      if(fs.length) start(fs); else if(d.text&&d.text.trim()) sendText(d.text.slice(0,100000)); else toast(LOST) };
+    sw.addEventListener('message',take); sw.startMessages(); sw.controller.postMessage('share?') }
+  // Chrome and Edge offer installing; the installed app shows up in the share menu
+  let installEvt=null;
+  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; showInstall() });
+  addEventListener('appinstalled',()=>{ installEvt=null; showInstall(); toast('Installed. Share files to Peer 2 Peer from any app.') });
+  function showInstall(){ const p=$('#inst'); if(!p)return; p.hidden=!installEvt;
+    $('#instbtn').onclick=async()=>{ const e=installEvt; if(!e)return; installEvt=null; p.hidden=true; try{ await e.prompt() }catch{} } }
   let depth=0; const drag=on=>document.body.classList.toggle('dragging',on);
   addEventListener('dragenter',e=>{ if(room||!e.dataTransfer.types.includes('Files'))return; e.preventDefault(); depth++; drag(true) });
   addEventListener('dragleave',()=>{ if(--depth<=0){depth=0;drag(false)} });
@@ -506,10 +563,10 @@ async function receiver(id){
       ${WIRE}
     </div>
     <div class="panel">
-      <div class="acts" id="acts">${note?'<button class="btn go lg" id="get" type="button">Show text</button>':`<button class="btn go lg" id="get" type="button" aria-label="Download ${fmt(all)}: ${esc(many?both(files.length):f.name)}">Download ${fmt(all)}</button>`}</div>
+      <div class="acts" id="acts">${note?'<button class="btn go lg" id="get" type="button">Show text</button>':many?`<button class="btn go lg" id="get" type="button" aria-label="Download ${fmt(all)}: ${both(files.length)} in one zip">Download ${fmt(all)} as zip</button><button class="btn" id="sep" type="button">Separate files instead</button>`:`<button class="btn go lg" id="get" type="button" aria-label="Download ${fmt(all)}: ${esc(f.name)}">Download ${fmt(all)}</button>`}</div>
       <p class="status"><i class="dot${online?' ok':' wait'}" id="dot"></i><span id="st">${online?'The sender is online. Their tab must stay open while you download.':'The sender seems to be away. Their tab must be open for the download to start.'}</span></p>
       <p class="note via" id="via" hidden></p>
-      ${many?'<p class="note" id="multi">Your browser may ask whether to allow several downloads. Choose Allow to get them all.</p>':''}
+      ${many?'<p class="note" id="multi" hidden>Your browser may ask whether to allow several downloads. Choose Allow to get them all.</p>':''}
       ${all>MEM_WARN&&!window.showSaveFilePicker?`<p class="note">This is big. Phones may run out of memory; a computer with Chrome or Edge works best for files over ${fmt(MEM_WARN)}.</p>`:''}
       <details class="how"><summary>How this works</summary><p>${note?'The text comes':'The files come'} straight from the sender's browser to yours over an encrypted connection. This site only introduces the two browsers and never sees the files. The link stops working when the sender closes their tab.</p></details>
       ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map((f,i)=>`<li class="row" id="r${i}"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span><span class="prog"><i></i></span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
@@ -517,18 +574,24 @@ async function receiver(id){
     </div>`;
   const say=t=>{ $('#live').textContent=t };
   const status=(k,t,announce)=>{ $('#dot').className='dot '+k; $('#st').textContent=t; if(announce)say(t) };
-  $('#get').onclick=go;
+  $('#get').onclick=()=>go(); if($('#sep')) $('#sep').onclick=()=>{ sepChosen=true; go() };
 
   let ws, pc, dc, me, pkey, pending=[], early=[], cur=null, got=0, t0=0, writer=null, wq=Promise.resolve(), started=false, attempt=0, viaTimer=0, said=0, saved=[], text='';
+  // several files arrive as one zip unless they ask for separate files
+  let zip=null, zparts=null, sepChosen=false; const ZIPNAME=`peer2peer-${id}.zip`;
   const sig=data=>{ if(ws&&ws.readyState===1)ws.send(JSON.stringify({to:'s',data})) };
   const NOCONN="Couldn't connect. One of your networks may block it; try Wi-Fi or another network.";
   const busy=on=>{ const b=$('#get'); b.disabled=on; b.classList.toggle('busy',on) };
 
   async function go(){
-    if(started)return; started=true;
-    if(!many&&f.size>=SAVE_PICKER_MIN&&window.showSaveFilePicker){
-      try{ const h=await showSaveFilePicker({suggestedName:f.name}); writer=await h.createWritable() }catch{ started=false; return }
+    if(started)return; started=true; const zipped=many&&!sepChosen;
+    // big downloads stream to a file on disk where the browser allows it, instead of filling memory
+    if((zipped||!many)&&(zipped?all:f.size)>=SAVE_PICKER_MIN&&window.showSaveFilePicker){
+      try{ const h=await showSaveFilePicker(zipped?{suggestedName:ZIPNAME,types:[{description:'Zip archive',accept:{'application/zip':['.zip']}}]}:{suggestedName:f.name}); writer=await h.createWritable() }catch{ started=false; return }
     }
+    wq=Promise.resolve(); zip=null; zparts=null;
+    if(zipped){ zparts=[]; zip=zipper(b=>{ if(writer) wq=wq.then(()=>writer.write(b)); else zparts.push(b) }) }
+    if($('#sep')) $('#sep').hidden=true; if(!zipped&&$('#multi')) $('#multi').hidden=false;
     busy(true); $('#get').textContent='Connecting…'; status('wait','Connecting to the sender…',true);
     const my=++attempt; ws=new WebSocket(WS+id); const sock=ws;
     sock.onmessage=ev=>{ const m=JSON.parse(ev.data);
@@ -560,11 +623,12 @@ async function receiver(id){
   let last=0;
   function onData(e){
     if(typeof e.data==='string'){ const m=JSON.parse(e.data);
-      if(m.t==='file'){ cur={i:m.i,size:m.size,n:0,chunks:[]} }
+      if(m.t==='file'){ cur={i:m.i,size:m.size,n:0,chunks:[]}; if(zip) zip.begin(files[m.i].name,files[m.i].size) }
       else if(m.t==='end'&&cur&&cur.i===m.i) finish(cur);
       return }
     if(!cur)return; const b=e.data; cur.n+=b.byteLength; got+=b.byteLength;
-    if(writer){ wq=wq.then(()=>writer.write(b)) } else cur.chunks.push(b);
+    if(zip){ zip.data(b); if(!writer&&IMG.test(files[cur.i].type)) cur.chunks.push(b) }   // photos are kept too, to show them here
+    else if(writer){ wq=wq.then(()=>writer.write(b)) } else cur.chunks.push(b);
     const now=performance.now(); if(now-last>200){ last=now; progress() }
   }
   function progress(){
@@ -579,6 +643,11 @@ async function receiver(id){
   async function finish(c){
     const meta=files[c.i]; progress();
     if(meta.note){ text=new TextDecoder().decode(await new Blob(c.chunks).arrayBuffer()); c.chunks=null }   // shown on the page, never saved
+    else if(zip){ zip.end();
+      if(c.chunks.length&&IMG.test(meta.type)) showPhoto(URL.createObjectURL(new Blob(c.chunks,{type:meta.type}))); c.chunks=null;
+      if(c.i+1>=files.length){ zip.finish(); zip=null;
+        if(writer){ await wq; await writer.close(); writer=null }
+        else{ const u=URL.createObjectURL(new Blob(zparts,{type:'application/zip'})); zparts=null; save(u,ZIPNAME); if(all<SAVE_PICKER_MIN) saved.push({u,name:ZIPNAME}); else setTimeout(()=>URL.revokeObjectURL(u),60000) } } }
     else if(writer){ await wq; await writer.close(); writer=null }
     else{
       const blob=new Blob(c.chunks,{type:meta.type||'application/octet-stream'}); c.chunks=null;
@@ -596,9 +665,10 @@ async function receiver(id){
     document.title='Done · '+BASE;
     if(note) return showText();
     $('#title').textContent=many?`You have ${both(files.length)}`:'You have it';
-    $('#sub').textContent=many?'They are in your downloads.':"It's in your downloads.";
+    const zipped=many&&!sepChosen;
+    $('#sub').textContent=zipped?`They are in your downloads, in one zip: ${ZIPNAME}`:many?'They are in your downloads.':"It's in your downloads.";
     status('ok','Done. You can close this page.'); say('Download complete');
-    $('#acts').innerHTML=`${saved.length?`<button class="btn" id="again" type="button">${many?'Save them again':'Save again'}</button>`:''}<a class="btn" href="/">Send your own files</a>`;
+    $('#acts').innerHTML=`${saved.length?`<button class="btn" id="again" type="button">${zipped?'Save the zip again':many?'Save them again':'Save again'}</button>`:''}<a class="btn" href="/">Send your own files</a>`;
     if($('#again')) $('#again').onclick=()=>saved.forEach(s=>save(s.u,s.name));
     // give the last "got" time to reach the sender before saying goodbye
     setTimeout(()=>{ const w=ws; ws=null; try{w&&w.close()}catch{} },1500);
@@ -619,7 +689,7 @@ async function receiver(id){
   function fail(msg){ if(got>=all&&all>0)return;
     status('bad',msg,true); busy(false); $('#get').textContent='Try again'; started=false; got=0; said=0; cur=null; document.title=BASE;
     early=[]; pending=[]; clearInterval(viaTimer); $('#via').hidden=true; const pr=$('#route'); pr.classList.remove('run'); pr.style.setProperty('--p',0);
-    const w=ws; ws=null; try{w&&w.close()}catch{} try{pc&&pc.close()}catch{} if(writer){try{writer.abort()}catch{} writer=null} pc=dc=null;
+    const w=ws; ws=null; try{w&&w.close()}catch{} try{pc&&pc.close()}catch{} if(writer){try{writer.abort()}catch{} writer=null} pc=dc=null; zip=null; zparts=null; if($('#sep')&&!sepChosen) $('#sep').hidden=false;
     // if the link itself is gone, retrying can't help: show that instead
     check().then(r=>{ if(r==='gone'&&!started) fadeOut(()=>closed("The sender stopped sharing, so these files aren't available any more.")) });
   }
