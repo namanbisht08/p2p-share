@@ -10,10 +10,11 @@
     "bindings": [
       { "name": "ROOM", "class_name": "Room" },
       { "name": "GUARD", "class_name": "Guard" },
-      { "name": "CODE", "class_name": "Code" }
+      { "name": "CODE", "class_name": "Code" },
+      { "name": "STATS", "class_name": "Stats" }
     ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Guard"] }, { "tag": "v2", "new_sqlite_classes": ["Code"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Guard"] }, { "tag": "v2", "new_sqlite_classes": ["Code"] }, { "tag": "v3", "new_sqlite_classes": ["Stats"] }],
   "vars": {
     "ROOMS_PER_IP_HOUR": "20",
     "CODE_TRIES_PER_HOUR": "30",     // short-code lookups per network (IPv6 counted per /64)

@@ -10,6 +10,7 @@
 - Installable: `manifest.webmanifest` with a share target. `sw.js` catches the shared files or text (`POST /share`) in the browser, holds them in memory until the page asks, and caches nothing. If a share ever reaches the Worker, it redirects to `/?share=lost` without reading the body.
 - `src/worker.js`:
   - `Room` Durable Object, one per link. Holds the file list (name, size, type), the sender's key, and the WebSockets that pass WebRTC offers, answers and candidates. It ends 90 s after the sender's tab goes away, after 24 h, or on Stop sharing.
+  - `Stats` Durable Object, a singleton. Anonymous daily totals, kept 400 days: links made (and whether they came from a receiver's "Send your own" or the share menu), download attempts, and how each ended (finished on the same network, over the internet or through the relay; failed to connect or dropped; left early). Each link keeps its tally and adds it when it ends. The receiver reports its outcome over its WebSocket. Read with `scripts/stats.py [days]`, which sends `.stats-key` (git-ignored) as `Authorization: Bearer` to `GET /api/stats`; the Worker secret `STATS_KEY` must match.
   - `Code` Durable Object, one per short code. Maps the code to a link for up to an hour, and is deleted when the link ends.
   - `Guard` Durable Object, a singleton. Caps new links and code lookups per network per hour (it stores hashed IPs only) and relay credentials per day.
 - `public/`: the tool (`index.html`, with an inline QR encoder), the guide (`how-it-works.html`), `privacy.html`, `404.html`, the shared stylesheet `site.css` (the Express Line system, see DESIGN.md), the Overpass fonts, and security headers in `_headers`.
@@ -30,6 +31,7 @@ AdSense publisher `ca-pub-7301948915179677` (applied 2026-12-10). Ads load only 
 | Route | |
 |---|---|
 | `POST /api/room` `{files:[{name,size,type,note?}]}` | Returns `{id, key, code, codeExp}`. `note:true` on a single file marks it as text. |
+| `GET /api/stats?days=30` | Daily totals and rates. Needs `Authorization: Bearer <STATS_KEY>`; 404 otherwise. |
 | `GET /api/code/:code` | Returns `{id}`, 404 for an unknown code, or 429 after 30 lookups an hour from one network. |
 | `POST /api/newcode/:id` `{key}` | Issues a fresh short code for the link. Returns `{code, codeExp}`. |
 | `GET /api/room/:id` | Returns `{files, online}` (`online`: the sender's tab is connected), or 404 once closed. |

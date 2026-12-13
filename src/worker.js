@@ -2,6 +2,7 @@
 // The Worker serves the page and introduces sender and receiver over WebSockets (one Durable Object per link).
 // A link can also be opened with a six-character code for up to an hour (one small Durable Object per code).
 // File bytes never pass through here: they go over a WebRTC data channel, direct or via Cloudflare TURN.
+// Usage is counted as anonymous daily totals (one small Durable Object): no IPs, link ids or file names.
 import { DurableObject } from "cloudflare:workers";
 
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -32,6 +33,9 @@ const net = (ip) => {
   const full = t === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b];
   return full.slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, "")).join(":") + "::/64";
 };
+const today = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
+const stats = (env) => env.STATS.get(env.STATS.idFromName("stats"));
+const SRC = new Set(["recv", "share"]);   // where a link came from: a receiver's "Send your own", or another app's share menu
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 function cleanFiles(v) {
@@ -66,7 +70,7 @@ async function lookupCode(req, env, raw) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), path = url.pathname;
     if (/^\/t\/[a-z0-9]{6,16}$/.test(path)) {
       const page = await env.ASSETS.fetch(new Request(new URL("/", url), { headers: req.headers }));
@@ -79,12 +83,12 @@ export default {
     // the installed app's share target is answered by the service worker in the browser; if a share
     // ever reaches us instead, say so without reading the body, so no shared file is taken in
     if (path === "/share") return new Response(null, { status: 303, headers: { location: req.method === "POST" ? "/?share=lost" : "/" } });
-    if (path.startsWith("/api/")) return api(req, env, url);
+    if (path.startsWith("/api/")) return api(req, env, url, ctx);
     return env.ASSETS.fetch(req);
   },
 };
 
-async function api(req, env, url) {
+async function api(req, env, url, ctx) {
   const parts = url.pathname.split("/").filter(Boolean).slice(1); // after "api"
   const [what, id] = parts;
   const room = (i) => env.ROOM.get(env.ROOM.idFromName(i));
@@ -99,16 +103,23 @@ async function api(req, env, url) {
     if (!(await guard().allowRoom(await sha(ip), Number(env.ROOMS_PER_IP_HOUR) || 20))) return json({ error: "too many links" }, 429);
     const rid = roomId(), key = token(24), exp = Date.now() + CODE_TTL;
     const code = await claimCode(env, rid, exp);
-    await room(rid).init(files, key, code, rid);
+    await room(rid).init(files, key, code, rid, SRC.has(body?.src) ? body.src : "");
     return json({ id: rid, key, code, codeExp: code ? exp : null });
   }
   if (what === "code" && req.method === "GET") {
     const r = await lookupCode(req, env, id);
+    if (r !== "limited") ctx.waitUntil(stats(env).add(today(), r ? { codeOk: 1 } : { codeMiss: 1 }).catch(() => {}));
     return r === "limited" ? json({ error: "too many tries" }, 429) : r ? json({ id: r }) : json({ error: "not found" }, 404);
   }
   if (what === "relay" && !id && req.method === "GET") {
     const on = !!(env.TURN_KEY_ID && env.TURN_KEY_API_TOKEN);
     return json(on ? await guard().status() : { relay: false, reason: "no TURN key" });
+  }
+  // daily totals, for the owner only: Authorization: Bearer <STATS_KEY>
+  if (what === "stats" && !id && req.method === "GET") {
+    const auth = req.headers.get("authorization") || "";
+    if (!env.STATS_KEY || !same(auth, "Bearer " + env.STATS_KEY)) return json({ error: "not found" }, 404);
+    return json(await stats(env).report(Math.min(400, Math.max(1, Number(url.searchParams.get("days")) || 30))));
   }
   if (!okId(id)) return json({ error: "not found" }, 404);
   if (what === "room" && req.method === "GET") {
@@ -138,10 +149,12 @@ async function api(req, env, url) {
 
 // One per link. Holds the file list, the sender key and the WebSockets; nothing else.
 export class Room extends DurableObject {
-  async init(files, key, code, rid) {
+  async init(files, key, code, rid, src) {
     if (await this.ctx.storage.get("meta")) return false;
     const now = Date.now();
     await this.ctx.storage.put("meta", { files, key, rid, code: code || null, created: now, ice: null, turnUsers: [] });
+    // this link's tally, added to the daily totals when it ends
+    await this.ctx.storage.put("st", { text: files[0].note === true, files: files.length, bytes: files.reduce((a, f) => a + f.size, 0), src: src || "", code: !!code, tries: 0, out: {}, relayCreds: 0 });
     await this.ctx.storage.setAlarm(now + SENDER_GRACE); // ends unless the sender connects
     return true;
   }
@@ -166,6 +179,7 @@ export class Room extends DurableObject {
       server.serializeAttachment({ role: "r", peer, pkey });
       server.send(JSON.stringify({ t: "hello", peer, pkey }));
       this.toSender({ t: "join", peer });
+      await this.tally((st) => { st.tries++; });   // a receiver socket opens only when they press Download
     }
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -176,6 +190,7 @@ export class Room extends DurableObject {
     if (typeof msg !== "string" || msg.length > MAX_MSG) return;
     let m; try { m = JSON.parse(msg); } catch { return; }
     const a = ws.deserializeAttachment();
+    if (a.role === "r" && m.st) return this.outcome(a.peer, m.st, m.via);
     if (a.role === "s") {
       for (const p of this.ctx.getWebSockets("p:" + String(m.to))) { try { p.send(JSON.stringify({ t: "signal", from: "s", data: m.data })); } catch {} }
     } else {
@@ -188,7 +203,32 @@ export class Room extends DurableObject {
     const a = ws.deserializeAttachment(); if (!a) return;
     if (a.role === "s") {
       if (!this.ctx.getWebSockets("s").some((w) => w !== ws)) await this.ctx.storage.setAlarm(Date.now() + SENDER_GRACE);
-    } else this.toSender({ t: "leave", peer: a.peer });
+    } else { this.toSender({ t: "leave", peer: a.peer }); await this.outcome(a.peer, "left"); }
+  }
+
+  // Counting. Each receiver attempt ends once: done (and how it connected), fail (and why), or left.
+  async tally(fn) { const st = await this.ctx.storage.get("st"); if (!st) return; fn(st); await this.ctx.storage.put("st", st); }
+  async outcome(peer, what, via) {
+    const OUT = { done: ["lan", "net", "relay"], fail: ["noconn", "drop", "other"], left: [""] };
+    if (!OUT[what]) return;
+    const kind = OUT[what].includes(via) ? via : OUT[what][OUT[what].length - 1];
+    await this.tally((st) => {
+      if (st.out[peer] || Object.keys(st.out).length >= 200) return;
+      st.out[peer] = what + (kind ? ":" + kind : "");
+    });
+  }
+  async flush(meta) {
+    const st = await this.ctx.storage.get("st"); if (!st) return;
+    const o = Object.values(st.out), n = (k) => o.filter((x) => x === k).length, done = o.filter((x) => x.startsWith("done")).length;
+    const inc = {
+      links: 1, textLinks: st.text ? 1 : 0, fileLinks: st.text ? 0 : 1, files: st.text ? 0 : st.files, bytesOffered: st.bytes,
+      fromRecv: st.src === "recv" ? 1 : 0, fromShare: st.src === "share" ? 1 : 0,
+      opened: st.tries ? 1 : 0, tries: st.tries, linksDone: done ? 1 : 0,
+      doneLan: n("done:lan"), doneNet: n("done:net"), doneRelay: n("done:relay"),
+      failNoconn: n("fail:noconn"), failDrop: n("fail:drop"), failOther: n("fail:other"), left: n("left"),
+      bytesDelivered: done * st.bytes, relayCreds: st.relayCreds,
+    };
+    try { await this.env.STATS.get(this.env.STATS.idFromName("stats")).add(today(meta.created), inc); } catch (e) { console.log("stats flush failed", String(e)); }
   }
 
   async alarm() {
@@ -203,6 +243,7 @@ export class Room extends DurableObject {
     }
     await this.revoke(meta.turnUsers || []);
     await this.dropCode(meta);
+    await this.flush(meta);
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
   }
@@ -249,6 +290,7 @@ export class Room extends DurableObject {
       if (!users.length) throw new Error("TURN: no credentials in reply");
       meta.ice = { servers: out, exp: Date.now() + TURN_TTL * 1000, gen }; meta.turnUsers = [...(meta.turnUsers || []), ...users];
       await this.ctx.storage.put("meta", meta);
+      await this.tally((st) => { st.relayCreds++; });
       await guard.register(users, meta.ice.exp);
       return out;
     } catch (e) { console.log("turn credentials failed", String(e)); return STUN; }
@@ -365,4 +407,36 @@ export class Code extends DurableObject {
   async get() { const c = await this.ctx.storage.get("c"); return c && c.exp > Date.now() ? c.rid : null; }
   async drop(rid) { const c = await this.ctx.storage.get("c"); if (c && c.rid === rid) { await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); } }
   async alarm() { await this.ctx.storage.deleteAll(); }
+}
+
+// Singleton: anonymous daily totals. One row per day, kept for 400 days. Nothing per person or per link.
+export class Stats extends DurableObject {
+  async add(day, inc) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+    const k = "d:" + day, row = (await this.ctx.storage.get(k)) || {};
+    for (const [f, v] of Object.entries(inc)) if (Number.isFinite(v) && v > 0) row[f] = (row[f] || 0) + v;
+    await this.ctx.storage.put(k, row);
+    if ((await this.ctx.storage.get("pruned")) !== today()) {
+      const old = [...(await this.ctx.storage.list({ prefix: "d:", end: "d:" + today(Date.now() - 400 * 86400e3) })).keys()];
+      for (let i = 0; i < old.length; i += 128) await this.ctx.storage.delete(old.slice(i, i + 128));
+      await this.ctx.storage.put("pruned", today());
+    }
+  }
+  async report(days) {
+    const rows = [...(await this.ctx.storage.list({ prefix: "d:", start: "d:" + today(Date.now() - (days - 1) * 86400e3) }))].map(([k, v]) => ({ day: k.slice(2), ...v }));
+    const sum = {}; for (const r of rows) for (const [f, v] of Object.entries(r)) if (f !== "day") sum[f] = (sum[f] || 0) + v;
+    const g = (f) => sum[f] || 0, pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);
+    const done = g("doneLan") + g("doneNet") + g("doneRelay"), failed = g("failNoconn") + g("failDrop") + g("failOther");
+    return {
+      days, note: "A link is counted when it ends: usually minutes after the sender closes the tab, at most 24 hours.",
+      rates: {
+        linksOpenedPct: pct(g("opened"), g("links")),            // links someone pressed Download on
+        transfersFinishedPct: pct(done, done + failed + g("left")), // of all download attempts
+        failedPct: pct(failed, done + failed + g("left")),
+        relaySharePct: pct(g("doneRelay"), done),                 // finished transfers that needed the relay
+        receiverToSenderPct: pct(g("fromRecv"), g("tries")),      // download attempts that led to a link of their own
+      },
+      totals: sum, rows,
+    };
+  }
 }

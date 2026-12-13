@@ -292,6 +292,9 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catc
 /* ---------------- sender ---------------- */
 function sender(){
   let files=[], room=null, ws=null, outbox=[], retry=null, seq=0, qrTouched=false, armT=null, codeT=null;
+  // where this visit's first link comes from, counted in the daily totals: a receiver's "Send your own", or the share menu
+  let src=new URLSearchParams(location.search).get('from')==='r'?'recv':'';
+  if(src) history.replaceState(null,'',location.pathname);
   const peers=new Map(), main=$('#main');
   const SUB=$('#sub').textContent, H1=$('#title').textContent;
   $('#foot').textContent='Up to 100 files and 8 people per link. A link ends when you close this tab, or after 24 hours.';
@@ -359,6 +362,7 @@ function sender(){
     if(q!=='1'||!sw||!sw.controller) return toast(LOST);
     const take=e=>{ const d=e.data; if(!d||d.t!=='share')return; sw.removeEventListener('message',take);
       const fs=(d.files||[]).filter(f=>f instanceof File);
+      src='share';
       if(fs.length) start(fs); else if(d.text&&d.text.trim()) sendText(d.text.slice(0,100000)); else toast(LOST) };
     sw.addEventListener('message',take); sw.startMessages(); sw.controller.postMessage('share?') }
   // Chrome and Edge offer installing; the installed app shows up in the share menu
@@ -383,9 +387,9 @@ function sender(){
 
   async function start(fs){
     files=fs.slice(0,100);
-    let r; try{ r=await post('room',{files:files.map(f=>f.note?{name:f.name,size:f.size,type:f.type,note:true}:{name:f.name,size:f.size,type:f.type})}) }catch{ r=null }
+    let r; try{ r=await post('room',{src,files:files.map(f=>f.note?{name:f.name,size:f.size,type:f.type,note:true}:{name:f.name,size:f.size,type:f.type})}) }catch{ r=null }
     if(!r||!r.ok){ toast(r&&r.status===429?"Too many links from your network this hour. Try again later.":"Couldn't create a link. Check your connection and try again."); files=[]; return }
-    room=await r.json(); seq=0; qrTouched=false;
+    room=await r.json(); seq=0; qrTouched=false; src='';
     const url=O+'/t/'+room.id, f=files[0], many=files.length>1, coarse=matchMedia('(pointer:coarse)').matches;
     const photo=files.find(x=>IMG.test(x.type));   // the origin station shows a photo when there is one
     const pic=f.note?textTile():photo?`<img alt="" src="${URL.createObjectURL(photo)}">`:tile(f.name);
@@ -543,7 +547,7 @@ async function receiver(id){
   const main=$('#main'); let BASE='Files for you', files=null;
   document.title=BASE; $('#title').textContent=BASE; $('#sub').textContent='Sent straight from their browser. Nothing is stored here.';
   function closed(msg){ document.title='Link closed'; $('#title').textContent='This link has closed'; $('#sub').textContent='The sender stopped sharing or closed their tab.';
-    main.innerHTML=`<div class="route void" id="route"><span class="lab a"><b>Sender's tab</b><span>Closed</span></span><span class="stn a" aria-hidden="true">${TAB}</span><span class="trk" aria-hidden="true"></span><span class="lab b"><b>This tab</b><span>Nothing to download</span></span><span class="stn b" aria-hidden="true">${DOWN}</span></div><p class="lede"><b>${msg}</b><br>Ask them to keep their tab open and send you a new link.</p><p class="lede"><a class="btn" href="/">Send your own files</a></p>` }
+    main.innerHTML=`<div class="route void" id="route"><span class="lab a"><b>Sender's tab</b><span>Closed</span></span><span class="stn a" aria-hidden="true">${TAB}</span><span class="trk" aria-hidden="true"></span><span class="lab b"><b>This tab</b><span>Nothing to download</span></span><span class="stn b" aria-hidden="true">${DOWN}</span></div><p class="lede"><b>${msg}</b><br>Ask them to keep their tab open and send you a new link.</p><p class="lede"><a class="btn" href="/?from=r">Send your own files</a></p>` }
   function unreachable(){ document.title="Couldn't load"; $('#title').textContent="Couldn't reach the site"; $('#sub').textContent='Check your connection, then try again.';
     main.innerHTML=`<p class="lede"><button class="btn" type="button" id="reload">Try again</button></p>`; $('#reload').onclick=()=>location.reload() }
   async function check(){ try{ const r=await fetch(API+'room/'+id,{cache:'no-store'}); return r.status===404?'gone':r.ok?await r.json():'error' }catch{ return 'error' } }
@@ -576,7 +580,10 @@ async function receiver(id){
   const status=(k,t,announce)=>{ $('#dot').className='dot '+k; $('#st').textContent=t; if(announce)say(t) };
   $('#get').onclick=()=>go(); if($('#sep')) $('#sep').onclick=()=>{ sepChosen=true; go() };
 
-  let ws, pc, dc, me, pkey, pending=[], early=[], cur=null, got=0, t0=0, writer=null, wq=Promise.resolve(), started=false, attempt=0, viaTimer=0, said=0, saved=[], text='';
+  let ws, pc, dc, me, pkey, pending=[], early=[], cur=null, got=0, t0=0, writer=null, wq=Promise.resolve(), started=false, attempt=0, viaTimer=0, said=0, saved=[], text='', opened=false, lastKind='';
+  // the outcome of this attempt, for the anonymous daily totals: done (and how it connected) or fail (and why)
+  const report=(st,via)=>{ try{ if(ws&&ws.readyState===1) ws.send(JSON.stringify({st,via})) }catch{} };
+  const reportDone=()=>{ const conn=pc; if(!conn)return report('done',lastKind); linkInfo(conn).then(i=>report('done',(i&&i.kind)||lastKind),()=>report('done',lastKind)) };
   // several files arrive as one zip unless they ask for separate files
   let zip=null, zparts=null, sepChosen=false; const ZIPNAME=`peer2peer-${id}.zip`;
   const sig=data=>{ if(ws&&ws.readyState===1)ws.send(JSON.stringify({to:'s',data})) };
@@ -607,7 +614,7 @@ async function receiver(id){
     pc.onicecandidate=e=>{ if(e.candidate)sig({c:e.candidate.toJSON()}) };
     pc.onconnectionstatechange=()=>{ if(pc&&pc.connectionState==='failed'&&got<all) fail(NOCONN) };
     pc.ondatachannel=e=>{ dc=e.channel; dc.binaryType='arraybuffer';
-      dc.onopen=()=>{ status('ok','Connected. Receiving…',true); $('#get').textContent='0%'; t0=performance.now(); const pr=$('#route'); pr.style.setProperty('--p',0); pr.classList.add('run'); ask(0); track() };
+      dc.onopen=()=>{ opened=true; status('ok','Connected. Receiving…',true); $('#get').textContent='0%'; t0=performance.now(); const pr=$('#route'); pr.style.setProperty('--p',0); pr.classList.add('run'); ask(0); track() };
       dc.onmessage=onData; dc.onclose=()=>{ if(got<all) fail('The connection dropped before the end.') } };
     for(const d of early.splice(0)) await onSignal(d);
   }
@@ -618,7 +625,7 @@ async function receiver(id){
   }
   const ask=i=>dc.send(JSON.stringify({t:'get',i}));
   function track(){ clearInterval(viaTimer); const conn=pc;
-    const tick=()=>linkInfo(conn).then(i=>{ if(!i||conn!==pc)return; const v=$('#via'); v.textContent='Connected '+pathText(i); v.hidden=false });
+    const tick=()=>linkInfo(conn).then(i=>{ if(!i||conn!==pc)return; lastKind=i.kind; const v=$('#via'); v.textContent='Connected '+pathText(i); v.hidden=false });
     tick(); viaTimer=setInterval(tick,2000) }
   let last=0;
   function onData(e){
@@ -668,7 +675,8 @@ async function receiver(id){
     const zipped=many&&!sepChosen;
     $('#sub').textContent=zipped?`They are in your downloads, in one zip: ${ZIPNAME}`:many?'They are in your downloads.':"It's in your downloads.";
     status('ok','Done. You can close this page.'); say('Download complete');
-    $('#acts').innerHTML=`${saved.length?`<button class="btn" id="again" type="button">${zipped?'Save the zip again':many?'Save them again':'Save again'}</button>`:''}<a class="btn" href="/">Send your own files</a>`;
+    reportDone();
+    $('#acts').innerHTML=`${saved.length?`<button class="btn" id="again" type="button">${zipped?'Save the zip again':many?'Save them again':'Save again'}</button>`:''}<a class="btn" href="/?from=r">Send your own files</a>`;
     if($('#again')) $('#again').onclick=()=>saved.forEach(s=>save(s.u,s.name));
     // give the last "got" time to reach the sender before saying goodbye
     setTimeout(()=>{ const w=ws; ws=null; try{w&&w.close()}catch{} },1500);
@@ -677,16 +685,17 @@ async function receiver(id){
   // a note: the text on the page, Copy, and Open when it is a single web link
   function showText(){
     $('#title').textContent='Text received'; $('#sub').textContent="Copy what you need. It isn't kept anywhere, so it goes when you close this page.";
-    status('ok','Done.'); say('Text received');
+    status('ok','Done.'); say('Text received'); reportDone();
     const t=text.trim(); let link=null; if(/^https?:\/\/\S+$/i.test(t)){ try{ link=new URL(t).href }catch{} }
     $('#acts').insertAdjacentHTML('beforebegin','<div class="card"><pre class="ntext" id="ntext" tabindex="0" aria-label="The text they sent"></pre></div>');
     $('#ntext').textContent=text;
-    $('#acts').innerHTML=`<button class="btn go" id="copytxt" type="button">Copy text</button>${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow">Open link</a>`:''}<a class="btn" href="/">Send your own</a>`;
+    $('#acts').innerHTML=`<button class="btn go" id="copytxt" type="button">Copy text</button>${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow">Open link</a>`:''}<a class="btn" href="/?from=r">Send your own</a>`;
     $('#copytxt').onclick=()=>navigator.clipboard.writeText(text).then(()=>toast('Copied'),()=>{ getSelection().selectAllChildren($('#ntext')); toast('Select the text and copy it.') });
     setTimeout(()=>{ const w=ws; ws=null; try{w&&w.close()}catch{} },1500);
     setTimeout(()=>{ try{pc.close()}catch{} },3000);
   }
   function fail(msg){ if(got>=all&&all>0)return;
+    report('fail',opened||got>0?'drop':msg==='The sender stopped sharing.'?'other':'noconn');
     status('bad',msg,true); busy(false); $('#get').textContent='Try again'; started=false; got=0; said=0; cur=null; document.title=BASE;
     early=[]; pending=[]; clearInterval(viaTimer); $('#via').hidden=true; const pr=$('#route'); pr.classList.remove('run'); pr.style.setProperty('--p',0);
     const w=ws; ws=null; try{w&&w.close()}catch{} try{pc&&pc.close()}catch{} if(writer){try{writer.abort()}catch{} writer=null} pc=dc=null; zip=null; zparts=null; if($('#sep')&&!sepChosen) $('#sep').hidden=false;
