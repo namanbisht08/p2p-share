@@ -9,7 +9,7 @@ try:
 except FileNotFoundError:
     sys.exit("No .stats-key file in the repo root. Put the key there and set it with: npx wrangler secret put STATS_KEY")
 days = sys.argv[1] if len(sys.argv) > 1 else "30"
-url = os.environ.get("STATS_URL", "https://namanbisht.com") + "/api/stats?days=" + days
+url = os.environ.get("STATS_URL", "https://simplep2p.com") + "/api/stats?days=" + days
 try:
     d = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"Authorization": "Bearer " + key, "User-Agent": "stats-script"})))
 except Exception as e:

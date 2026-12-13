@@ -35,14 +35,14 @@ Nothing is stored. Files are not uploaded and the server never sees their conten
 - Sends files or text (a note travels as one file the receiver sees on the page). Each link also gets a six-character code that works for an hour.
 - Several files download as one zip by default. The site installs as an app (Chrome, Edge, Android) and appears in the share menu; shared files stay in the browser.
 - Up to 100 files per link and 8 people per link. A link ends 90 s after the sender's tab goes away, after 24 h, or on Stop sharing.
-- Runs on Cloudflare Workers with Durable Objects for signaling, at namanbisht.com. It is currently set up to stay within free tiers. The relay (Cloudflare TURN) is optional, has a daily cap and a usage budget, fails closed, and is not yet switched on.
+- Runs on Cloudflare Workers with Durable Objects for signaling, at simplep2p.com. It is currently set up to stay within free tiers. The relay (Cloudflare TURN) is optional, has a daily cap and a usage budget, fails closed, and is not yet switched on.
 - No accounts. Rate limits store only hashed IPs. The zone's auto-injected Cloudflare Web Analytics beacon is blocked by the page's CSP.
 - Static HTML pages sharing one stylesheet (`site.css`): the tool (`index.html`, with an inline QR encoder), the guide (`how-it-works.html`), `privacy.html` and `404.html`. Self-hosted fonts, strict security headers, no framework and no build step.
 - Direction (decided 2026-12-10): grow organic search traffic with guide pages, monetised by ads on those guide pages only. The tool itself stays free of ads and tracking.
 
 ## Brand Commitments
 
-- Name and home: **Peer 2 Peer**, at namanbisht.com on the owner's personal domain (renamed from "Naman’s p2p", then briefly "Tab to Tab", on 2026-12-10; the owner chose Peer 2 Peer). Moved from p2p.namanbisht.com to the root domain on 2026-12-10 (the old address 301-redirects; the portfolio moved to me.namanbisht.com). The repository is `p2p-share`.
+- Name and home: **Peer 2 Peer**, at simplep2p.com since 2026-12-13, its own domain, kept apart from the owner's personal namanbisht.com (renamed from "Naman’s p2p", then briefly "Tab to Tab", on 2026-12-10; the owner chose Peer 2 Peer). Moved from p2p.namanbisht.com to the root domain on 2026-12-10 (the old address 301-redirects; the portfolio moved to namanbisht.com). The repository is `p2p-share`.
 - Visual world: **Express Line**. One green line joins two stations, your tab and theirs; the server is a booth off to the side, wired to both stations by a grey dashed line and never touching the track. A black signage band carries the brand. Type is Overpass and Overpass Mono. The system lives in `public/site.css` and is recorded in DESIGN.md.
 - Mark: the letters P2P standing on one green track, with the 2 drawn as the line itself (the 2's tail runs into the track joining the two P's). The favicon and app icon are the same mark in white on a green square. The mark is used only for the favicon and app icon; the signage band shows the wordmark "Peer 2 Peer" alone (the 2 in green).
 - Avatar: Naman's photo appears only in the footer credit, "Made by Naman Singh Bisht", which links to his LinkedIn profile. It never appears near files or the receive flow, because anyone can send with this site and a receiver must not think Naman sent the file.

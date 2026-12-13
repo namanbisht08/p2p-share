@@ -6,18 +6,18 @@
 <meta name="referrer" content="no-referrer">
 <title>Send files browser to browser, no upload | Peer 2 Peer</title>
 <meta name="description" content="Send files straight from your browser to theirs over an encrypted connection. No account, no upload. Up to 100 files and 8 people per link.">
-<link rel="canonical" href="https://namanbisht.com/">
+<link rel="canonical" href="https://simplep2p.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Peer 2 Peer">
 <meta property="og:title" content="Send a file straight to their browser">
 <meta property="og:description" content="No upload, no account. The file goes directly from your tab to theirs.">
-<meta property="og:url" content="https://namanbisht.com/">
-<meta property="og:image" content="https://namanbisht.com/og.png">
+<meta property="og:url" content="https://simplep2p.com/">
+<meta property="og:image" content="https://simplep2p.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Peer 2 Peer: a green line joins your tab to theirs, with the server off to the side">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://namanbisht.com/#website","url":"https://namanbisht.com/","name":"Peer 2 Peer","description":"Send files straight from your browser to someone else's. No upload, no account.","inLanguage":"en","publisher":{"@id":"https://me.namanbisht.com/#person"}},{"@type":"WebApplication","@id":"https://namanbisht.com/#app","name":"Peer 2 Peer","url":"https://namanbisht.com/","description":"Free, no-account, browser-based peer-to-peer file sending over WebRTC. File contents travel directly between browsers and are never uploaded to or stored on a server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (modern web browser)","browserRequirements":"Requires a modern web browser with WebRTC support","image":"https://namanbisht.com/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Free, no account required","Runs in the browser, no install","Sends files directly from browser to browser over an encrypted WebRTC data channel","Up to 100 files per link","Up to 8 people per link","Link ends when the sender stops sharing, about 90 seconds after the sender's tab closes, or after 24 hours","File contents are never uploaded or stored on a server","Send text and links as well as files","Share by link, QR code or a six-character code","Download several files as one zip","Install as an app and send from the share menu of other apps"],"isPartOf":{"@id":"https://namanbisht.com/#website"},"author":{"@id":"https://me.namanbisht.com/#person"}},{"@type":"Person","@id":"https://me.namanbisht.com/#person","name":"Naman Singh Bisht","url":"https://me.namanbisht.com","sameAs":["https://github.com/namanbisht08","https://www.linkedin.com/in/naman-singh-bisht/"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://simplep2p.com/#website","url":"https://simplep2p.com/","name":"Peer 2 Peer","description":"Send files straight from your browser to someone else's. No upload, no account.","inLanguage":"en","publisher":{"@id":"https://namanbisht.com/#person"}},{"@type":"WebApplication","@id":"https://simplep2p.com/#app","name":"Peer 2 Peer","url":"https://simplep2p.com/","description":"Free, no-account, browser-based peer-to-peer file sending over WebRTC. File contents travel directly between browsers and are never uploaded to or stored on a server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (modern web browser)","browserRequirements":"Requires a modern web browser with WebRTC support","image":"https://simplep2p.com/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Free, no account required","Runs in the browser, no install","Sends files directly from browser to browser over an encrypted WebRTC data channel","Up to 100 files per link","Up to 8 people per link","Link ends when the sender stops sharing, about 90 seconds after the sender's tab closes, or after 24 hours","File contents are never uploaded or stored on a server","Send text and links as well as files","Share by link, QR code or a six-character code","Download several files as one zip","Install as an app and send from the share menu of other apps"],"isPartOf":{"@id":"https://simplep2p.com/#website"},"author":{"@id":"https://namanbisht.com/#person"}},{"@type":"Person","@id":"https://namanbisht.com/#person","name":"Naman Singh Bisht","url":"https://namanbisht.com","sameAs":["https://github.com/namanbisht08","https://www.linkedin.com/in/naman-singh-bisht/"]}]}</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -353,7 +353,7 @@ function sender(){
     if(r.ok){ const d=await r.json(); location.href='/t/'+d.id; return }
     codeSay(r.status===429?TRIES:NOCODE(c.toUpperCase()),true);
   }
-  // namanbisht.com/CODE: the 404 page hands a code-shaped address over as /?code=CODE
+  // simplep2p.com/CODE: the 404 page hands a code-shaped address over as /?code=CODE
   function codeFromQuery(){ const c=(new URLSearchParams(location.search).get('code')||'').slice(0,8); if(!c)return;
     history.replaceState(null,'','/'); $('#codein').value=c.toUpperCase(); openCode(c) }
   // files or text shared from another app: the service worker holds them and hands them over here
