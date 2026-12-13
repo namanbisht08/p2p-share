@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Peer 2 Peer: a green line joins your tab to theirs, with the server off to the side">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://namanbisht.com/#website","url":"https://namanbisht.com/","name":"Peer 2 Peer","description":"Send files straight from your browser to someone else's. No upload, no account.","inLanguage":"en","publisher":{"@id":"https://me.namanbisht.com/#person"}},{"@type":"WebApplication","@id":"https://namanbisht.com/#app","name":"Peer 2 Peer","url":"https://namanbisht.com/","description":"Free, no-account, browser-based peer-to-peer file sending over WebRTC. File contents travel directly between browsers and are never uploaded to or stored on a server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (modern web browser)","browserRequirements":"Requires a modern web browser with WebRTC support","image":"https://namanbisht.com/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Free, no account required","Runs in the browser, no install","Sends files directly from browser to browser over an encrypted WebRTC data channel","Up to 100 files per link","Up to 8 people per link","Link ends when the sender stops sharing, about 90 seconds after the sender's tab closes, or after 24 hours","File contents are never uploaded or stored on a server","Share by link or QR code"],"isPartOf":{"@id":"https://namanbisht.com/#website"},"author":{"@id":"https://me.namanbisht.com/#person"}},{"@type":"Person","@id":"https://me.namanbisht.com/#person","name":"Naman Singh Bisht","url":"https://me.namanbisht.com","sameAs":["https://github.com/namanbisht08","https://www.linkedin.com/in/naman-singh-bisht/"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://namanbisht.com/#website","url":"https://namanbisht.com/","name":"Peer 2 Peer","description":"Send files straight from your browser to someone else's. No upload, no account.","inLanguage":"en","publisher":{"@id":"https://me.namanbisht.com/#person"}},{"@type":"WebApplication","@id":"https://namanbisht.com/#app","name":"Peer 2 Peer","url":"https://namanbisht.com/","description":"Free, no-account, browser-based peer-to-peer file sending over WebRTC. File contents travel directly between browsers and are never uploaded to or stored on a server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (modern web browser)","browserRequirements":"Requires a modern web browser with WebRTC support","image":"https://namanbisht.com/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Free, no account required","Runs in the browser, no install","Sends files directly from browser to browser over an encrypted WebRTC data channel","Up to 100 files per link","Up to 8 people per link","Link ends when the sender stops sharing, about 90 seconds after the sender's tab closes, or after 24 hours","File contents are never uploaded or stored on a server","Send text and links as well as files","Share by link, QR code or a six-character code"],"isPartOf":{"@id":"https://namanbisht.com/#website"},"author":{"@id":"https://me.namanbisht.com/#person"}},{"@type":"Person","@id":"https://me.namanbisht.com/#person","name":"Naman Singh Bisht","url":"https://me.namanbisht.com","sameAs":["https://github.com/namanbisht08","https://www.linkedin.com/in/naman-singh-bisht/"]}]}</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="author" content="Naman Singh Bisht">
@@ -84,6 +84,24 @@
   .via{font-variant-numeric:tabular-nums}
   .stn.b .ok{display:none} .route.arrived .stn.b>svg:first-child{display:none} .route.arrived .stn.b .ok{display:grid}
   .strip{background:var(--raise)}
+  /* text instead of files, and opening a link by its code */
+  .alt{margin-top:32px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px 40px}
+  .codef{display:grid;gap:8px}
+  .codef label{font-weight:600;font-size:15px;line-height:20px}
+  .cf{display:flex;gap:8px}
+  .codein{width:10ch;min-height:44px;padding:0 12px;border:1px solid var(--rule2);border-radius:8px;background:var(--raise);color:var(--ink);font:600 18px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  .codef .note{min-height:20px;max-width:36ch}
+  .codef .note.bad{color:var(--bad)}
+  .alt>.btn{margin-top:28px}
+  .tbox{max-width:640px;margin-top:24px;padding:16px;display:grid;gap:12px}
+  .tbox label{font-weight:600;font-size:15px}
+  .tbox textarea{width:100%;min-height:140px;resize:vertical;padding:12px;border:1px solid var(--rule2);border-radius:8px;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans)}
+  .tbox .hint{font-size:13px;color:var(--mut)}
+  .coderow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;padding:12px 16px}
+  .coderow .ck{font-size:15px;color:var(--ink2)} .coderow .ck b{color:var(--ink);font-weight:600}
+  .coderow small{display:block;font-size:13px;color:var(--mut)}
+  .cv{font:700 26px/1 var(--mono);letter-spacing:.14em;color:var(--ink);user-select:all;-webkit-user-select:all}
+  .ntext{margin:0;padding:16px;max-height:50vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 16px/1.55 var(--sans);color:var(--ink)}
   #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,8px);width:max-content;max-width:min(92vw,480px);background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;font-size:15px;line-height:20px;opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:25}
   #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -129,6 +147,8 @@ const UP='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V
 const CHECK='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const TAB='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9 6.5h.01"/></svg>';
 const DOWN='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>';
+const TXT='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 10h14M5 14h10M5 18h7"/></svg>';
+const textTile=()=>`<span class="doc">${TXT}<span>TEXT</span></span>`;
 const WIRE='<span class="wire"><span class="booth"><b>Our server</b> introduces the tabs<span class="long">, never sees the file</span></span></span>';
 const IMG=/^image\/(png|jpe?g|gif|webp|avif|bmp)$/i;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -229,7 +249,7 @@ linkId ? receiver(linkId) : sender();
 
 /* ---------------- sender ---------------- */
 function sender(){
-  let files=[], room=null, ws=null, outbox=[], retry=null, seq=0, qrTouched=false, armT=null;
+  let files=[], room=null, ws=null, outbox=[], retry=null, seq=0, qrTouched=false, armT=null, codeT=null;
   const peers=new Map(), main=$('#main');
   const SUB=$('#sub').textContent, H1=$('#title').textContent;
   $('#foot').textContent='Up to 100 files and 8 people per link. A link ends when you close this tab, or after 24 hours.';
@@ -245,27 +265,74 @@ function sender(){
         <span class="stn b" aria-hidden="true">${TAB}</span>
         ${WIRE}
       </div>
-      <p class="lede" id="lede">Pick files, then send the link or show the QR code. They download straight from this tab, so <b>keep it open</b> until they're done.</p>`;
+      <p class="lede" id="lede">Pick files, then send the link or show the QR code. They download straight from this tab, so <b>keep it open</b> until they're done.</p>
+      <div class="alt">
+        <button class="btn" id="textbtn" type="button" aria-expanded="false" aria-controls="tbox">${TXT}Send text instead</button>
+        <form class="codef" id="codef" novalidate>
+          <label for="codein">Have a code?</label>
+          <span class="cf"><input id="codein" class="codein" name="code" maxlength="8" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="codemsg"><button class="btn" type="submit">Open</button></span>
+          <p class="note" id="codemsg" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="card tbox" id="tbox" hidden>
+        <label for="txt">Text to send</label>
+        <textarea id="txt" maxlength="100000" aria-describedby="txthint"></textarea>
+        <span class="hint" id="txthint">A link, an address, a note. It goes straight to their browser like a file, and they can copy it from there.</span>
+        <div class="acts"><button class="btn go" id="sendtxt" type="button" disabled>Send text</button><button class="btn" id="canceltxt" type="button">Cancel</button></div>
+      </div>`;
     $('#drop').onclick=()=>$('#pick').click();
+    $('#textbtn').onclick=()=>$('#tbox').hidden?openText():closeText();
+    $('#txt').oninput=()=>{ $('#sendtxt').disabled=!$('#txt').value.trim() };
+    $('#txt').onkeydown=e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&$('#txt').value.trim()){ e.preventDefault(); sendText($('#txt').value) } };
+    $('#sendtxt').onclick=()=>sendText($('#txt').value);
+    $('#canceltxt').onclick=()=>{ $('#txt').value=''; closeText() };
+    $('#codef').onsubmit=e=>{ e.preventDefault(); openCode($('#codein').value) };
+    codeFromQuery();
   }
+  function openText(v){ const tb=$('#tbox'); if(!tb)return; tb.hidden=false; $('#textbtn').setAttribute('aria-expanded','true'); const t=$('#txt'); if(v!=null)t.value=v; t.oninput(); t.focus() }
+  function closeText(){ $('#tbox').hidden=true; const b=$('#textbtn'); b.setAttribute('aria-expanded','false'); b.focus() }
+  // a note travels exactly like a one-file send; the receiver shows it instead of saving it
+  function sendText(v){ const t=String(v); if(!t.trim())return; const f=new File([t],'Text',{type:'text/plain'}); f.note=true; start([f]) }
+
+  // a code turns into the link it stands for; the server counts tries per network
+  const codeSay=(t,bad)=>{ const m=$('#codemsg'); if(!m)return; m.textContent=t; m.classList.toggle('bad',!!bad) };
+  const NOCODE=c=>`No open link has the code ${c}. Check it, or ask them for the link.`, TRIES='Too many tries from your network. Wait a while, then try again.';
+  async function openCode(raw){
+    const c=String(raw).replace(/[\s-]/g,'').toLowerCase();
+    if(c.length!==6) return codeSay('A code has 6 characters.',true);
+    if(/[01ilo]/.test(c)) return codeSay('Codes never use 0, 1, I, L or O. Check the code.',true);
+    if(!/^[a-z2-9]{6}$/.test(c)) return codeSay('A code has only letters and numbers.',true);
+    codeSay('Opening…');
+    let r; try{ r=await fetch(API+'code/'+c,{cache:'no-store'}) }catch{ return codeSay("Couldn't reach the site. Check your connection.",true) }
+    if(r.ok){ const d=await r.json(); location.href='/t/'+d.id; return }
+    codeSay(r.status===429?TRIES:NOCODE(c.toUpperCase()),true);
+  }
+  // namanbisht.com/CODE: the 404 page hands a code-shaped address over as /?code=CODE
+  function codeFromQuery(){ const c=(new URLSearchParams(location.search).get('code')||'').slice(0,8); if(!c)return;
+    history.replaceState(null,'','/'); $('#codein').value=c.toUpperCase(); openCode(c) }
   let depth=0; const drag=on=>document.body.classList.toggle('dragging',on);
   addEventListener('dragenter',e=>{ if(room||!e.dataTransfer.types.includes('Files'))return; e.preventDefault(); depth++; drag(true) });
   addEventListener('dragleave',()=>{ if(--depth<=0){depth=0;drag(false)} });
   addEventListener('dragover',e=>{ if(!room)e.preventDefault() });
   addEventListener('drop',e=>{ e.preventDefault(); depth=0; drag(false); if(room)return; const fs=[...e.dataTransfer.files].filter(f=>f.size||f.type); if(fs.length)start(fs) });
+  // paste files or a screenshot to send them; pasted text opens the text box
+  addEventListener('paste',e=>{ if(room)return; const t=e.target; if(t&&t.closest&&t.closest('input,textarea,[contenteditable]'))return;
+    const cd=e.clipboardData; if(!cd)return; const fs=[...cd.files];
+    if(fs.length){ e.preventDefault(); start(fs); return }
+    const s=cd.getData('text/plain'); if(s&&s.trim()&&$('#tbox')){ e.preventDefault(); openText(s) } });
   $('#pick').onchange=e=>{ const fs=[...e.target.files]; e.target.value=''; if(fs.length)start(fs) };
 
   function setQr(open){ const q=$('#qr'), b=$('#qrbtn'); q.hidden=!open; b.setAttribute('aria-expanded',open); b.textContent=open?'Hide QR code':'QR code' }
 
   async function start(fs){
     files=fs.slice(0,100);
-    let r; try{ r=await post('room',{files:files.map(f=>({name:f.name,size:f.size,type:f.type}))}) }catch{ r=null }
+    let r; try{ r=await post('room',{files:files.map(f=>f.note?{name:f.name,size:f.size,type:f.type,note:true}:{name:f.name,size:f.size,type:f.type})}) }catch{ r=null }
     if(!r||!r.ok){ toast(r&&r.status===429?"Too many links from your network this hour. Try again later.":"Couldn't create a link. Check your connection and try again."); files=[]; return }
     room=await r.json(); seq=0; qrTouched=false;
     const url=O+'/t/'+room.id, f=files[0], many=files.length>1, coarse=matchMedia('(pointer:coarse)').matches;
     const photo=files.find(x=>IMG.test(x.type));   // the origin station shows a photo when there is one
-    const pic=photo?`<img alt="" src="${URL.createObjectURL(photo)}">`:tile(f.name);
-    $('#title').textContent=many?`Sending ${files.length} files`:'Sending a file';
+    const pic=f.note?textTile():photo?`<img alt="" src="${URL.createObjectURL(photo)}">`:tile(f.name);
+    $('#title').textContent=heading(false);
     $('#sub').textContent='Keep this tab open until they have it.';
     document.title=$('#title').textContent;
     main.innerHTML=`<div class="route" id="route">
@@ -278,6 +345,7 @@ function sender(){
       </div>
       <div class="panel" id="panel">
         <div class="card link"><span class="lnk" id="url" title="${esc(url)}"><span class="h">${esc(location.host)}/t/</span><b>${esc(room.id)}</b></span><button class="btn go" id="copy" type="button">Copy link</button></div>
+        ${room.code?`<div class="card coderow" id="coderow">${codeRow()}</div>`:''}
         <div class="acts">${navigator.share?'<button class="btn" id="share" type="button">Share…</button>':''}<button class="btn" id="qrbtn" type="button" aria-controls="qr"></button></div>
         <div class="card qrrow" id="qr"><div class="qrp">${qrSvg(url)}</div><div class="qrt"><b>Scan to open on a phone</b><span>Anyone with this code or the link can download while this tab stays open.</span></div></div>
         <p class="status" id="stRow" role="status"><i class="dot wait" id="dot"></i><span id="st">Waiting for someone to open the link</span></p>
@@ -295,8 +363,20 @@ function sender(){
         b.classList.add('arm'); b.textContent=busy.length===1?`Stop? They're at ${busy[0].pct||0}%. Press again to stop`:`Stop? ${busy.length} people are downloading. Press again to stop`;
         clearTimeout(armT); armT=setTimeout(()=>{ b.classList.remove('arm'); b.textContent='Stop sharing' },4000); return }
       stop() };
-    connect(); keepAwake(true);
+    armCode(); connect(); keepAwake(true);
   }
+  const heading=sent=>{ const n=files.length, note=files[0]&&files[0].note;
+    return sent?(note?'Text sent':n>1?`Sent ${n} files`:'File sent'):(note?'Sending text':n>1?`Sending ${n} files`:'Sending a file') };
+  // the short code: shown beside the link, good for an hour, renewable while the link lives
+  const codeRow=()=>{ const c=room.code.toUpperCase(); return `<span class="ck">Or enter this code at <b>${esc(location.host)}</b><small>Works for an hour</small></span><span class="cv" aria-label="Code ${esc(c.split('').join(' '))}">${esc(c)}</span>` };
+  function armCode(){ clearTimeout(codeT); if(room&&room.codeExp) codeT=setTimeout(expireCode,Math.max(0,room.codeExp-Date.now())) }
+  function expireCode(){ const r=$('#coderow'); if(!r||!room)return; room.codeExp=null;
+    r.innerHTML=`<span class="ck">The code has expired<small>The link and QR code still work.</small></span><button class="btn" id="newcode" type="button">New code</button>`; $('#newcode').onclick=newCode }
+  async function newCode(){ const b=$('#newcode'), was=room; b.disabled=true;
+    let r; try{ r=await post('newcode/'+was.id,{key:was.key}) }catch{ r=null }
+    if(room!==was)return;
+    if(!r||!r.ok){ b.disabled=false; toast("Couldn't make a new code. The link still works."); return }
+    const d=await r.json(); room.code=d.code; room.codeExp=d.codeExp; $('#coderow').innerHTML=codeRow(); armCode() }
 
   function connect(){
     if(!room)return;
@@ -322,8 +402,8 @@ function sender(){
     $('#who').hidden=!n; $('#whon').textContent=n; $('#panel').classList.toggle('live',n>0);
     $('#dest').textContent=done&&!busy?(done===1?'Has everything':done+' people have everything'):busy?'Receiving':n?(n===1?'Connected':n+' people connected'):'Waiting for them to open the link';
     $('#route').classList.toggle('arrived',done>0&&!busy);
-    const sent=done&&!busy, many=files.length>1;
-    $('#title').textContent=sent?(many?`Sent ${files.length} files`:'File sent'):(many?`Sending ${files.length} files`:'Sending a file');
+    const sent=done&&!busy;
+    $('#title').textContent=heading(sent);
     $('#sub').textContent=sent?'Nothing was kept anywhere along the way.':'Keep this tab open until they have it.';
     $('#chai').hidden=!sent;
     if(n&&!qrTouched&&!$('#qr').hidden) setQr(false);
@@ -388,7 +468,7 @@ function sender(){
   const halt=p=>{ clearInterval(p.timer); clearInterval(p.tick); p.tick=0 };
   function end(closeRoom){
     if(closeRoom&&room) navigator.sendBeacon(API+'close/'+room.id,new Blob([JSON.stringify({key:room.key})],{type:'text/plain'}));
-    clearTimeout(retry); clearTimeout(armT); const w=ws; ws=null; if(w){try{w.close()}catch{}}
+    clearTimeout(retry); clearTimeout(armT); clearTimeout(codeT); const w=ws; ws=null; if(w){try{w.close()}catch{}}
     for(const p of peers.values()){ halt(p); try{p.pc&&p.pc.close()}catch{} }
     peers.clear(); outbox=[]; room=null; keepAwake(false);
   }
@@ -397,13 +477,13 @@ function sender(){
   // closing the tab ends the link: warn unless someone already has everything
   addEventListener('beforeunload',e=>{ if(!room)return; const ps=[...peers.values()]; if(ps.some(p=>p.state==='sending')||!ps.some(p=>p.state==='done')){ e.preventDefault(); e.returnValue='' } });
   addEventListener('pagehide',e=>{ if(room&&!e.persisted) end(true) });
-  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&room){ keepAwake(true); if(!ws)connect() } });
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&room){ keepAwake(true); if(!ws)connect(); if(room.codeExp&&Date.now()>=room.codeExp)expireCode() } });
   blank();
 }
 
 /* ---------------- receiver ---------------- */
 async function receiver(id){
-  const main=$('#main'), BASE='Files for you'; let files=null;
+  const main=$('#main'); let BASE='Files for you', files=null;
   document.title=BASE; $('#title').textContent=BASE; $('#sub').textContent='Sent straight from their browser. Nothing is stored here.';
   function closed(msg){ document.title='Link closed'; $('#title').textContent='This link has closed'; $('#sub').textContent='The sender stopped sharing or closed their tab.';
     main.innerHTML=`<div class="route void" id="route"><span class="lab a"><b>Sender's tab</b><span>Closed</span></span><span class="stn a" aria-hidden="true">${TAB}</span><span class="trk" aria-hidden="true"></span><span class="lab b"><b>This tab</b><span>Nothing to download</span></span><span class="stn b" aria-hidden="true">${DOWN}</span></div><p class="lede"><b>${msg}</b><br>Ask them to keep their tab open and send you a new link.</p><p class="lede"><a class="btn" href="/">Send your own files</a></p>` }
@@ -414,23 +494,24 @@ async function receiver(id){
   if(info==='gone')return closed("These files aren't available any more.");
   if(info==='error')return unreachable();
   files=info.files; const online=info.online!==false;
-  const f=files[0], many=files.length>1, all=total(files), photo=files.find(x=>IMG.test(x.type));
-  $('#title').textContent=many?`${files.length} files for you`:'A file for you';
+  const f=files[0], many=files.length>1, all=total(files), photo=files.find(x=>IMG.test(x.type)), note=!many&&f.note===true;
+  if(note){ BASE='Text for you'; document.title=BASE }
+  $('#title').textContent=note?'Text for you':many?`${files.length} files for you`:'A file for you';
   main.innerHTML=`<div class="route" id="route">
       <span class="lab a"><b>Sender's tab</b>${cap(many?`${files.length} files`:f.name,fmt(all))}</span>
-      <span class="stn a">${tile((photo||f).name)}</span>
+      <span class="stn a">${note?textTile():tile((photo||f).name)}</span>
       <span class="trk" aria-hidden="true"><span class="car">${DOC}</span></span>
-      <span class="lab b"><b>This tab</b><span>Your downloads</span></span>
+      <span class="lab b"><b>This tab</b><span>${note?'Shown here':'Your downloads'}</span></span>
       <span class="stn b" id="pic">${DOWN}</span>
       ${WIRE}
     </div>
     <div class="panel">
-      <div class="acts" id="acts"><button class="btn go lg" id="get" type="button" aria-label="Download ${fmt(all)}: ${esc(many?both(files.length):f.name)}">Download ${fmt(all)}</button></div>
+      <div class="acts" id="acts">${note?'<button class="btn go lg" id="get" type="button">Show text</button>':`<button class="btn go lg" id="get" type="button" aria-label="Download ${fmt(all)}: ${esc(many?both(files.length):f.name)}">Download ${fmt(all)}</button>`}</div>
       <p class="status"><i class="dot${online?' ok':' wait'}" id="dot"></i><span id="st">${online?'The sender is online. Their tab must stay open while you download.':'The sender seems to be away. Their tab must be open for the download to start.'}</span></p>
       <p class="note via" id="via" hidden></p>
       ${many?'<p class="note" id="multi">Your browser may ask whether to allow several downloads. Choose Allow to get them all.</p>':''}
       ${all>MEM_WARN&&!window.showSaveFilePicker?`<p class="note">This is big. Phones may run out of memory; a computer with Chrome or Edge works best for files over ${fmt(MEM_WARN)}.</p>`:''}
-      <details class="how"><summary>How this works</summary><p>The files come straight from the sender's browser to yours over an encrypted connection. This site only introduces the two browsers and never sees the files. The link stops working when the sender closes their tab.</p></details>
+      <details class="how"><summary>How this works</summary><p>${note?'The text comes':'The files come'} straight from the sender's browser to yours over an encrypted connection. This site only introduces the two browsers and never sees the files. The link stops working when the sender closes their tab.</p></details>
       ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map((f,i)=>`<li class="row" id="r${i}"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span><span class="prog"><i></i></span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
       <p class="sr" id="live" aria-live="polite"></p>
     </div>`;
@@ -438,7 +519,7 @@ async function receiver(id){
   const status=(k,t,announce)=>{ $('#dot').className='dot '+k; $('#st').textContent=t; if(announce)say(t) };
   $('#get').onclick=go;
 
-  let ws, pc, dc, me, pkey, pending=[], early=[], cur=null, got=0, t0=0, writer=null, wq=Promise.resolve(), started=false, attempt=0, viaTimer=0, said=0, saved=[];
+  let ws, pc, dc, me, pkey, pending=[], early=[], cur=null, got=0, t0=0, writer=null, wq=Promise.resolve(), started=false, attempt=0, viaTimer=0, said=0, saved=[], text='';
   const sig=data=>{ if(ws&&ws.readyState===1)ws.send(JSON.stringify({to:'s',data})) };
   const NOCONN="Couldn't connect. One of your networks may block it; try Wi-Fi or another network.";
   const busy=on=>{ const b=$('#get'); b.disabled=on; b.classList.toggle('busy',on) };
@@ -497,7 +578,8 @@ async function receiver(id){
   function showPhoto(u){ const pic=$('#pic'), im=new Image(); im.alt=''; im.src=u; pic.replaceChildren(im) }
   async function finish(c){
     const meta=files[c.i]; progress();
-    if(writer){ await wq; await writer.close(); writer=null }
+    if(meta.note){ text=new TextDecoder().decode(await new Blob(c.chunks).arrayBuffer()); c.chunks=null }   // shown on the page, never saved
+    else if(writer){ await wq; await writer.close(); writer=null }
     else{
       const blob=new Blob(c.chunks,{type:meta.type||'application/octet-stream'}); c.chunks=null;
       const u=URL.createObjectURL(blob); save(u,meta.name);
@@ -511,12 +593,26 @@ async function receiver(id){
   function done(){
     clearInterval(viaTimer); $('#via').hidden=true; if($('#multi'))$('#multi').hidden=true;
     const pr=$('#route'); pr.style.setProperty('--p',1); setTimeout(()=>{pr.classList.remove('run');pr.classList.add('arrived')},400);
-    $('#title').textContent=many?`You have ${both(files.length)}`:'You have it'; document.title='Done · '+BASE;
+    document.title='Done · '+BASE;
+    if(note) return showText();
+    $('#title').textContent=many?`You have ${both(files.length)}`:'You have it';
     $('#sub').textContent=many?'They are in your downloads.':"It's in your downloads.";
     status('ok','Done. You can close this page.'); say('Download complete');
     $('#acts').innerHTML=`${saved.length?`<button class="btn" id="again" type="button">${many?'Save them again':'Save again'}</button>`:''}<a class="btn" href="/">Send your own files</a>`;
     if($('#again')) $('#again').onclick=()=>saved.forEach(s=>save(s.u,s.name));
     // give the last "got" time to reach the sender before saying goodbye
+    setTimeout(()=>{ const w=ws; ws=null; try{w&&w.close()}catch{} },1500);
+    setTimeout(()=>{ try{pc.close()}catch{} },3000);
+  }
+  // a note: the text on the page, Copy, and Open when it is a single web link
+  function showText(){
+    $('#title').textContent='Text received'; $('#sub').textContent="Copy what you need. It isn't kept anywhere, so it goes when you close this page.";
+    status('ok','Done.'); say('Text received');
+    const t=text.trim(); let link=null; if(/^https?:\/\/\S+$/i.test(t)){ try{ link=new URL(t).href }catch{} }
+    $('#acts').insertAdjacentHTML('beforebegin','<div class="card"><pre class="ntext" id="ntext" tabindex="0" aria-label="The text they sent"></pre></div>');
+    $('#ntext').textContent=text;
+    $('#acts').innerHTML=`<button class="btn go" id="copytxt" type="button">Copy text</button>${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow">Open link</a>`:''}<a class="btn" href="/">Send your own</a>`;
+    $('#copytxt').onclick=()=>navigator.clipboard.writeText(text).then(()=>toast('Copied'),()=>{ getSelection().selectAllChildren($('#ntext')); toast('Select the text and copy it.') });
     setTimeout(()=>{ const w=ws; ws=null; try{w&&w.close()}catch{} },1500);
     setTimeout(()=>{ try{pc.close()}catch{} },3000);
   }

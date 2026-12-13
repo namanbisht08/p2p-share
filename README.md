@@ -4,11 +4,13 @@
 
 ## How it works
 
-- `/`: pick files to get a link like `/t/k3m9x2pq7r`, plus a QR code. The sender's tab must stay open while they download.
+- `/`: pick files, or type or paste text, to get a link like `/t/k3m9x2pq7r`, a QR code and a six-character code like `7KP4XN`. The sender's tab must stay open while they download.
+- `/7KP4XN`: a short code typed as a path. `404.html` sends it to `/?code=7KP4XN`, and the home page looks it up.
 - `/t/<code>`: the receive page.
 - `src/worker.js`:
   - `Room` Durable Object, one per link. Holds the file list (name, size, type), the sender's key, and the WebSockets that pass WebRTC offers, answers and candidates. It ends 90 s after the sender's tab goes away, after 24 h, or on Stop sharing.
-  - `Guard` Durable Object, a singleton. Caps new links per network per hour (it stores hashed IPs only) and relay credentials per day.
+  - `Code` Durable Object, one per short code. Maps the code to a link for up to an hour, and is deleted when the link ends.
+  - `Guard` Durable Object, a singleton. Caps new links and code lookups per network per hour (it stores hashed IPs only) and relay credentials per day.
 - `public/`: the tool (`index.html`, with an inline QR encoder), the guide (`how-it-works.html`), `privacy.html`, `404.html`, the shared stylesheet `site.css` (the Express Line system, see DESIGN.md), the Overpass fonts, and security headers in `_headers`.
 - `wrangler.jsonc` runs the worker first for `/t/*` and `/api/*`. This is required: with `not_found_handling: "404-page"`, Cloudflare would otherwise answer browser navigations to receive links with the 404 page.
 
@@ -26,7 +28,9 @@ AdSense publisher `ca-pub-7301948915179677` (applied 2026-12-10). Ads load only 
 
 | Route | |
 |---|---|
-| `POST /api/room` `{files:[{name,size,type}]}` | Returns `{id, key}`. |
+| `POST /api/room` `{files:[{name,size,type,note?}]}` | Returns `{id, key, code, codeExp}`. `note:true` on a single file marks it as text. |
+| `GET /api/code/:code` | Returns `{id}`, 404 for an unknown code, or 429 after 30 lookups an hour from one network. |
+| `POST /api/newcode/:id` `{key}` | Issues a fresh short code for the link. Returns `{code, codeExp}`. |
 | `GET /api/room/:id` | Returns `{files, online}` (`online`: the sender's tab is connected), or 404 once closed. |
 | `GET /api/ws/:id?key=K` | Sender WebSocket. |
 | `GET /api/ws/:id` | Receiver WebSocket. The first message is `{t:"hello", peer, pkey}`. |

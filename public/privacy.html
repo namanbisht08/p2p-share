@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#121314">
 <link rel="preload" href="/fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v=20261210f">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://namanbisht.com/privacy#page","url":"https://namanbisht.com/privacy","name":"Privacy | Peer 2 Peer","inLanguage":"en","isPartOf":{"@id":"https://namanbisht.com/#website"},"dateModified":"2026-12-10","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Peer 2 Peer","item":"https://namanbisht.com/"},{"@type":"ListItem","position":2,"name":"Privacy","item":"https://namanbisht.com/privacy"}]}},{"@type":"WebSite","@id":"https://namanbisht.com/#website","url":"https://namanbisht.com/","name":"Peer 2 Peer"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://namanbisht.com/privacy#page","url":"https://namanbisht.com/privacy","name":"Privacy | Peer 2 Peer","inLanguage":"en","isPartOf":{"@id":"https://namanbisht.com/#website"},"dateModified":"2026-12-13","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Peer 2 Peer","item":"https://namanbisht.com/"},{"@type":"ListItem","position":2,"name":"Privacy","item":"https://namanbisht.com/privacy"}]}},{"@type":"WebSite","@id":"https://namanbisht.com/#website","url":"https://namanbisht.com/","name":"Peer 2 Peer"}]}</script>
 <style>
   .doc{padding-top:40px;padding-bottom:88px;max-width:calc(760px + 2*var(--pad))}
   @media (min-width:720px){ .doc{padding-top:72px} }
@@ -53,19 +53,20 @@
   <nav class="crumb" aria-label="Breadcrumb"><a href="/">Peer 2 Peer</a><span aria-hidden="true">/</span><span aria-current="page">Privacy</span></nav>
   <h1>Privacy</h1>
   <p class="lead">Peer 2 Peer moves files from one browser to another without keeping them. This notice lists the little the service does handle, why, and when it is deleted.</p>
-  <p class="upd">Last updated 10 December 2026</p>
+  <p class="upd">Last updated 13 December 2026</p>
 
-  <div class="never panel-g"><p><b>The contents of your files never reach our server.</b> They travel only between the sender's and the receiver's browsers, over a connection the browsers encrypt. Nothing is uploaded, so there is no copy to keep, sell or hand over.</p></div>
+  <div class="never panel-g"><p><b>The contents of your files and text never reach our server.</b> They travel only between the sender's and the receiver's browsers, over a connection the browsers encrypt. Nothing is uploaded, so there is no copy to keep, sell or hand over.</p></div>
 
   <h2>What the service handles</h2>
   <div class="scroll">
   <table class="tbl stack">
     <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Kept until</th></tr></thead>
     <tbody>
-      <tr><th scope="row">File names, sizes and types</th><td data-label="Why">So the link can show the receiver what is coming</td><td data-label="Kept until">The link ends</td></tr>
+      <tr><th scope="row">File names, sizes and types</th><td data-label="Why">So the link can show the receiver what is coming. When you send text, the server sees only the name "Text" and its size</td><td data-label="Kept until">The link ends</td></tr>
       <tr><th scope="row">A random link code and sender key</th><td data-label="Why">To find the link and prove which tab is the sender</td><td data-label="Kept until">The link ends</td></tr>
+      <tr><th scope="row">A six-character short code</th><td data-label="Why">So someone can type the code instead of the link</td><td data-label="Kept until">An hour, or sooner if the link ends</td></tr>
       <tr><th scope="row">Connection messages between the two browsers, which include network addresses</th><td data-label="Why">To introduce the browsers so they can connect directly</td><td data-label="Kept until">Passed through, not stored</td></tr>
-      <tr><th scope="row">A SHA-256 hash of your IP address</th><td data-label="Why">To allow 20 new links an hour from one network and stop abuse</td><td data-label="Kept until">About an hour</td></tr>
+      <tr><th scope="row">A SHA-256 hash of your IP address</th><td data-label="Why">To allow 20 new links and 30 code lookups an hour from one network and stop abuse</td><td data-label="Kept until">About an hour</td></tr>
     </tbody>
   </table>
   </div>

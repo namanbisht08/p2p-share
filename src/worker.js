@@ -1,11 +1,13 @@
 // p2p-share: send files browser to browser.
 // The Worker serves the page and introduces sender and receiver over WebSockets (one Durable Object per link).
+// A link can also be opened with a six-character code for up to an hour (one small Durable Object per code).
 // File bytes never pass through here: they go over a WebRTC data channel, direct or via Cloudflare TURN.
 import { DurableObject } from "cloudflare:workers";
 
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
 const MAX_FILES = 100, MAX_MSG = 64 * 1024, PEERS_PER_ROOM = 8;
-const SENDER_GRACE = 90e3, ROOM_TTL = 24 * 3600e3;
+const SENDER_GRACE = 90e3, ROOM_TTL = 24 * 3600e3, CODE_TTL = 3600e3; // a short code works for an hour at most
+const CODE_RE = /^[a-hjkmnp-z2-9]{6}$/;                              // six characters from ALPHA
 const TURN_TTL = 3 * 3600, TURN_FRESH = 3600e3;             // relay credentials live 3 h; a new receiver gets fresh ones after 1 h
 const WATCH = 5 * 60e3, USAGE_MAX_AGE = 5 * 60e3, USAGE_STALE = 30 * 60e3; // budget watchdog cadence and how old a usage reading may be
 const TURN_API = "https://rtc.live.cloudflare.com/v1/turn/keys/";
@@ -18,10 +20,18 @@ const SECURITY = {
 };
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex" } });
-const roomId = () => { const out = []; while (out.length < 10) { const b = crypto.getRandomValues(new Uint8Array(16)); for (const x of b) if (x < 248 && out.length < 10) out.push(ALPHA[x % 31]); } return out.join(""); };
+const pickChars = (n) => { const out = []; while (out.length < n) { const b = crypto.getRandomValues(new Uint8Array(16)); for (const x of b) if (x < 248 && out.length < n) out.push(ALPHA[x % 31]); } return out.join(""); };
+const roomId = () => pickChars(10);
 const token = (n) => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/[+/=]/g, (c) => ({ "+": "-", "/": "_", "=": "" })[c]);
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const same = (a, b) => { if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length || !a.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
+// rate limits count a whole IPv6 /64, since one connection can rotate through its addresses
+const net = (ip) => {
+  if (!ip.includes(":")) return ip;
+  const [h, t] = ip.split("::"), a = h ? h.split(":") : [], b = t ? t.split(":") : [];
+  const full = t === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b];
+  return full.slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, "")).join(":") + "::/64";
+};
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 function cleanFiles(v) {
@@ -33,9 +43,26 @@ function cleanFiles(v) {
     if (typeof name !== "string" || !name || name.length > 255) return null;
     if (!Number.isSafeInteger(size) || size < 0) return null;
     if (typeof type !== "string" || type.length > 100) type = "";
-    out.push({ name, size, type });
+    out.push(f.note === true && v.length === 1 ? { name, size, type, note: true } : { name, size, type }); // a note is text sent on its own
   }
   return out;
+}
+
+// Claims a fresh short code for a link. Codes are case-insensitive and shown in capitals.
+async function claimCode(env, rid, exp) {
+  for (let i = 0; i < 5; i++) {
+    const code = pickChars(6);
+    if (await env.CODE.get(env.CODE.idFromName(code)).claim(rid, exp)) return code;
+  }
+  return null;
+}
+// Looks a code up, counting the try against the caller's network. Returns the link id, null, or "limited".
+async function lookupCode(req, env, raw) {
+  const code = String(raw || "").toLowerCase();
+  if (!CODE_RE.test(code)) return null;
+  const guard = env.GUARD.get(env.GUARD.idFromName("guard"));
+  if (!(await guard.allowLookup(await sha(net(req.headers.get("cf-connecting-ip") || "local")), Number(env.CODE_TRIES_PER_HOUR) || 30))) return "limited";
+  return env.CODE.get(env.CODE.idFromName(code)).get();
 }
 
 export default {
@@ -67,9 +94,14 @@ async function api(req, env, url) {
     if (!files) return json({ error: "bad files" }, 400);
     const ip = req.headers.get("cf-connecting-ip") || "local";
     if (!(await guard().allowRoom(await sha(ip), Number(env.ROOMS_PER_IP_HOUR) || 20))) return json({ error: "too many links" }, 429);
-    const rid = roomId(), key = token(24);
-    await room(rid).init(files, key);
-    return json({ id: rid, key });
+    const rid = roomId(), key = token(24), exp = Date.now() + CODE_TTL;
+    const code = await claimCode(env, rid, exp);
+    await room(rid).init(files, key, code, rid);
+    return json({ id: rid, key, code, codeExp: code ? exp : null });
+  }
+  if (what === "code" && req.method === "GET") {
+    const r = await lookupCode(req, env, id);
+    return r === "limited" ? json({ error: "too many tries" }, 429) : r ? json({ id: r }) : json({ error: "not found" }, 404);
   }
   if (what === "relay" && !id && req.method === "GET") {
     const on = !!(env.TURN_KEY_ID && env.TURN_KEY_API_TOKEN);
@@ -89,6 +121,11 @@ async function api(req, env, url) {
     const r = await room(id).ice(q.get("key") || "", q.get("peer") || "", q.get("pkey") || "");
     return r ? json({ iceServers: r }) : json({ error: "no" }, 403);
   }
+  if (what === "newcode" && req.method === "POST") {
+    let body; try { body = JSON.parse(await req.text()); } catch { return json({ error: "bad body" }, 400); }
+    const r = await room(id).newCode(String(body?.key || ""));
+    return r ? json(r) : json({ error: "no" }, 403);
+  }
   if (what === "close" && req.method === "POST") {
     let body; try { body = JSON.parse(await req.text()); } catch { return json({ error: "bad body" }, 400); }
     return (await room(id).close(String(body?.key || ""))) ? json({}) : json({ error: "no" }, 403);
@@ -98,10 +135,10 @@ async function api(req, env, url) {
 
 // One per link. Holds the file list, the sender key and the WebSockets; nothing else.
 export class Room extends DurableObject {
-  async init(files, key) {
+  async init(files, key, code, rid) {
     if (await this.ctx.storage.get("meta")) return false;
     const now = Date.now();
-    await this.ctx.storage.put("meta", { files, key, created: now, ice: null, turnUsers: [] });
+    await this.ctx.storage.put("meta", { files, key, rid, code: code || null, created: now, ice: null, turnUsers: [] });
     await this.ctx.storage.setAlarm(now + SENDER_GRACE); // ends unless the sender connects
     return true;
   }
@@ -162,8 +199,20 @@ export class Room extends DurableObject {
       try { if (ws.deserializeAttachment()?.role === "r") ws.send(JSON.stringify({ t: "closed" })); ws.close(4004, "closed"); } catch {}
     }
     await this.revoke(meta.turnUsers || []);
+    await this.dropCode(meta);
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
+  }
+  async dropCode(meta) { if (meta.code) { try { await this.env.CODE.get(this.env.CODE.idFromName(meta.code)).drop(meta.rid); } catch {} } }
+  // the sender's tab asks for a fresh code once the old one has run out
+  async newCode(key) {
+    const meta = await this.ctx.storage.get("meta"); if (!meta || !same(key, meta.key)) return null;
+    const exp = Math.min(Date.now() + CODE_TTL, meta.created + ROOM_TTL);
+    if (exp - Date.now() < 60e3) return null;
+    await this.dropCode(meta);
+    meta.code = await claimCode(this.env, meta.rid, exp);
+    await this.ctx.storage.put("meta", meta);
+    return meta.code ? { code: meta.code, codeExp: exp } : null;
   }
   async close(key) { const m = await this.ctx.storage.get("meta"); if (!m || !same(key, m.key)) return false; await this.end(m); return true; }
 
@@ -211,8 +260,10 @@ export class Room extends DurableObject {
 // Singleton: links per network per hour (hashed IPs only), the daily relay credential cap,
 // and the relay budget that keeps TURN inside Cloudflare's free tier.
 export class Guard extends DurableObject {
-  async allowRoom(ipHash, perHour) {
-    const now = Date.now(), k = "ip:" + ipHash;
+  allowRoom(ipHash, perHour) { return this.allow("ip:", ipHash, perHour); }
+  allowLookup(netHash, perHour) { return this.allow("lk:", netHash, perHour); }  // short-code tries, per network
+  async allow(prefix, hash, perHour) {
+    const now = Date.now(), k = prefix + hash;
     const a = ((await this.ctx.storage.get(k)) || []).filter((t) => now - t < 3600e3);
     if (a.length >= perHour) return false;
     a.push(now); await this.ctx.storage.put(k, a);
@@ -287,11 +338,28 @@ export class Guard extends DurableObject {
     }
     await this.ctx.storage.put("live", live);
     // forget networks idle for an hour
-    const stale = [];
-    for (const [k, a] of await this.ctx.storage.list({ prefix: "ip:" })) if (!a.some((t) => now - t < 3600e3)) stale.push(k);
-    for (let i = 0; i < stale.length; i += 128) await this.ctx.storage.delete(stale.slice(i, i + 128));
-    const ips = (await this.ctx.storage.list({ prefix: "ip:", limit: 1 })).size;
+    let ips = 0;
+    for (const prefix of ["ip:", "lk:"]) {
+      const stale = [];
+      for (const [k, a] of await this.ctx.storage.list({ prefix })) if (!a.some((t) => now - t < 3600e3)) stale.push(k);
+      for (let i = 0; i < stale.length; i += 128) await this.ctx.storage.delete(stale.slice(i, i + 128));
+      ips += (await this.ctx.storage.list({ prefix, limit: 1 })).size;
+    }
     if (live.length) await this.ctx.storage.setAlarm(now + (Number(this.env.DEV_WATCH_MS) || WATCH));
     else if (ips) await this.ctx.storage.setAlarm(now + 3600e3);
   }
+}
+
+// One per short code: which link it opens and until when. Deleted when it runs out or its link ends.
+export class Code extends DurableObject {
+  async claim(rid, exp) {
+    const c = await this.ctx.storage.get("c");
+    if (c && c.exp > Date.now()) return false;
+    await this.ctx.storage.put("c", { rid, exp });
+    await this.ctx.storage.setAlarm(exp);
+    return true;
+  }
+  async get() { const c = await this.ctx.storage.get("c"); return c && c.exp > Date.now() ? c.rid : null; }
+  async drop(rid) { const c = await this.ctx.storage.get("c"); if (c && c.rid === rid) { await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); } }
+  async alarm() { await this.ctx.storage.deleteAll(); }
 }

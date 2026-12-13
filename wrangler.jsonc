@@ -9,12 +9,14 @@
   "durable_objects": {
     "bindings": [
       { "name": "ROOM", "class_name": "Room" },
-      { "name": "GUARD", "class_name": "Guard" }
+      { "name": "GUARD", "class_name": "Guard" },
+      { "name": "CODE", "class_name": "Code" }
     ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Guard"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Guard"] }, { "tag": "v2", "new_sqlite_classes": ["Code"] }],
   "vars": {
     "ROOMS_PER_IP_HOUR": "20",
+    "CODE_TRIES_PER_HOUR": "30",     // short-code lookups per network (IPv6 counted per /64)
     "TURN_DAILY_CAP": "300",
     // the relay stops (and live relay credentials are revoked) when the account's TURN egress over 31 days reaches this;
     // Cloudflare's free tier is 1,000 GB a month
