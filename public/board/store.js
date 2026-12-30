@@ -55,6 +55,8 @@ export class Board {
     if (m.t === 'ack') { if (!host && Array.isArray(m.ids)) items.acked(m.ids); return; }
     if (m.t !== 'put' && m.t !== 'ext' && m.t !== 'del') return;
     if (host && room.lock) return room.resync(from);
+    // the host's own change to the same item goes out first, or it would reach the others late and undo this one
+    if (host && [m.id, ...(Array.isArray(m.ids) ? m.ids : []), ...(Array.isArray(m.items) ? m.items : []).map((i) => i?.id)].some((id) => this.puts.has(id) || this.exts.has(id) || this.dels.has(id))) this.flush();
     let ids;
     if (m.t === 'put') {
       const list = (Array.isArray(m.items) ? m.items : []).map(clean).filter(Boolean); if (host && (list.length !== m.items?.length || !this.fits(list))) return room.resync(from);

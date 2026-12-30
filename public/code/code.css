@@ -1,8 +1,10 @@
 :root{--c-com:#87938c;--c-str:#e2b84a;--c-num:#ff9d76;--c-kw:#7dbcf0;--c-fn:#5fd38d}
 :root[data-theme=light]{--c-com:#5a6960;--c-str:#8a5a00;--c-num:#a63c12;--c-kw:#1f55a8;--c-fn:#1c6a40}
-#editor{position:relative;display:grid;grid-template:minmax(0,1fr) auto/auto minmax(0,1fr);min-height:0;overflow:hidden;font:15px/23px var(--mono);font-variant-ligatures:none;tab-size:4}
-#nums{overflow:hidden;padding:14px 1ch 0;text-align:right;color:var(--mut);background:var(--bg);border-right:1px solid var(--rule);user-select:none;-webkit-user-select:none;white-space:pre}
-#code{position:relative;overflow:hidden;background:var(--sunk)}
+#editor{position:relative;display:grid;grid-template:auto minmax(0,1fr) auto/auto minmax(0,1fr);min-height:0;overflow:hidden;font:15px/23px var(--mono);font-variant-ligatures:none;tab-size:4}
+/* a row of its own, so it never covers the code */
+#editor #live{position:static;grid-area:1/1/2/-1;transform:none;width:auto;max-width:none;padding:10px 16px;font-family:var(--sans)}
+#nums{grid-area:2/1;overflow:hidden;padding:14px 1ch 0;text-align:right;color:var(--mut);background:var(--bg);border-right:1px solid var(--rule);user-select:none;-webkit-user-select:none;white-space:pre}
+#code{grid-area:2/2;position:relative;overflow:hidden;background:var(--sunk)}
 #hl{position:absolute;left:0;top:0;padding:14px 16px 0;white-space:pre;color:var(--ink);pointer-events:none;will-change:transform}
 #code textarea{position:absolute;inset:0;width:100%;height:100%;padding:14px 16px 40vh;margin:0;border:0;border-radius:0;outline:0;resize:none;background:none;color:transparent;caret-color:var(--ink);font:inherit;font-variant-ligatures:none;letter-spacing:0;tab-size:4;white-space:pre;overflow:auto;overscroll-behavior:contain}
 #code textarea::selection{background:color-mix(in srgb,var(--line) 34%,transparent);color:transparent} #code textarea::placeholder{color:var(--mut);opacity:1}
@@ -13,14 +15,15 @@
 .who i::after{content:attr(data-name);position:absolute;left:0;bottom:100%;padding:0 6px;background:var(--c);color:#fff;font:600 12px/18px var(--sans);white-space:nowrap} .who i.low::after{bottom:auto;top:100%}
 #where{display:flex;align-items:center;padding:0 14px;color:var(--mut);font:13px/1 var(--mono);white-space:nowrap}
 .strip select{border-left:0!important;border-right:1px solid var(--rule)}
-@media (max-width:640px){ #editor{font-size:16px} #where{display:none} #editor.split{grid-template:minmax(0,1fr) minmax(0,1fr) auto/auto minmax(0,1fr)} .split #pane{grid-area:2/1/3/-1;border:0;border-top:1px solid var(--rule)} #nums{padding-inline:.5ch} }
+@media (max-width:640px){ #editor{font-size:16px} #where{display:none} #editor.split{grid-template:auto minmax(0,1fr) minmax(0,1fr) auto/auto minmax(0,1fr)} #editor.split #pane{grid-area:3/1/4/-1;border:0;border-top:1px solid var(--rule)} #nums{padding-inline:.5ch} }
 
 .bad{position:absolute;left:0;width:200vw;margin-top:14px;height:23px;background:color-mix(in srgb,#ff4d3d 26%,transparent)}
-#acts{display:flex} #acts:empty{display:none} #acts button{border-left:0;border-right:1px solid var(--rule);color:var(--ink)}
+#acts{display:flex} #acts:empty{display:none} .strip #acts button:not(.sw):not(.sz){border-left:0;border-right:1px solid var(--rule);color:var(--line-ink);font-weight:600}
 /* what is wrong with the JSON or YAML; a click goes there */
-#check{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px;border:0;border-top:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 14px/1.4 var(--sans);text-align:left;cursor:pointer}
+#check{grid-area:3/1/4/-1;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px;border:0;border-top:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 14px/1.4 var(--sans);text-align:left;cursor:pointer} #check:disabled{cursor:default}
 #check::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c-fn)} #check.no::before{background:#ff6a5a} #check.warn::before{background:var(--c-str)}
 /* preview beside the code, or below it on a phone */
 @media (min-width:641px){ #editor.split{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)} }
-#pane{display:grid;grid-template-rows:auto minmax(0,1fr);border-left:1px solid var(--rule);min-height:0} .ph{display:flex;align-items:center;min-height:44px;padding-left:16px;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--rule);font:500 14px/1 var(--sans)} .ph b{margin-right:auto;font-weight:600}
+#pane{grid-area:2/3;display:grid;grid-template-rows:auto minmax(0,1fr);border-left:1px solid var(--rule);min-height:0} .ph{display:flex;align-items:center;min-height:44px;padding-left:16px;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--rule);font:500 14px/1 var(--sans)} .ph b{margin-right:auto;font-weight:600}
 .ph button{min-height:44px;padding:0 14px;border:0;border-left:1px solid var(--rule);background:none;color:inherit;font:inherit;cursor:pointer} #pview iframe{display:block;width:100%;height:100%;border:0;background:#fff} #pview{min-height:0}
+@media (max-width:640px){ .split #check{grid-area:4/1/5/-1} }

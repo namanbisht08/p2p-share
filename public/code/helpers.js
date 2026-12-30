@@ -6,7 +6,7 @@ import { jsonToYaml, readYaml, yamlToJson } from './yaml.js';
 
 export function helpers({ editor, session, room, put }) {
   const acts = $('#acts'), bar = $('#check'), pane = new Pane($('#pview'), $('#ptitle'), $('#prun')); let shown = '', timer = 0, at = -1, open = '', turn = 0, seen = null;
-  const dark = () => document.documentElement.dataset.theme !== 'light', text = () => session.doc.text;
+  const dark = () => getComputedStyle($('#editor')).colorScheme !== 'light', text = () => session.doc.text;
   const swap = async (make, lang) => { const from = text(); try { const r = await make(from); if (text() !== from) return toast('The text changed meanwhile. Try again.'); if (put(r.text)) { session.setLang(lang); toast(r.note); } } catch (e) { toast(e instanceof TypeError ? 'Could not load the YAML part. Check your connection.' : e.message || 'That could not be converted.'); } };
   const need = (run) => () => { if (!room.canEdit) return toast('The host is showing. You can watch.'); const bad = session.lang === 'json' && checkJson(text()); if (!text().trim()) return toast('There is nothing here yet.'); if (bad && !bad.fine) { editor.go(bad.at); return toast('Fix this first: ' + bad.text); } run(); };
   const lay = (unit, note) => need(() => { if (put(layJson(text(), unit) + (unit ? '\n' : ''))) toast(note); });
@@ -21,7 +21,7 @@ export function helpers({ editor, session, room, put }) {
     const t = text(), lang = session.lang, mine = ++turn; let bad = null; if ((lang !== 'json' && lang !== 'yaml') || !t.trim()) { bar.hidden = true; return editor.flag(-1); }
     if (lang === 'json') bad = checkJson(t); else try { bad = (await readYaml(t)).bad; } catch { bad = { at: -1, text: 'Could not load the YAML checker. Check your connection.', fine: true }; }
     if (mine !== turn) return; at = bad ? bad.at : -1; const [l, c] = at >= 0 ? editor.at(at) : [];
-    bar.hidden = false; bar.className = !bad ? '' : bad.fine ? 'warn' : 'no'; bar.textContent = !bad ? (lang === 'json' ? 'Valid JSON' : 'Valid YAML') : (at >= 0 ? `Line ${l + 1}, column ${c + 1}: ` : '') + bad.text; editor.flag(bad ? at : -1);
+    bar.hidden = false; bar.className = !bad ? '' : bad.fine ? 'warn' : 'no'; bar.textContent = !bad ? (lang === 'json' ? 'Valid JSON' : 'Valid YAML') : (at >= 0 ? `Line ${l + 1}, column ${c + 1}: ` : '') + bad.text; editor.flag(bad ? at : -1); bar.disabled = at < 0;
   }
   bar.onclick = () => { if (at >= 0) editor.go(at); }; $('#pshut').onclick = shut; $('#prun').onclick = () => view(true);
   return {

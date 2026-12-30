@@ -1,7 +1,7 @@
 // Compare two texts, side by side. On a phone each changed line is shown as old, then new.
 import { $, el, guardLeave, themeButton, toast } from '../shared/ui.js';
 import { diff, rows, words } from './diff.js';
-const A = $('#a'), B = $('#b'), out = $('#out'), MAX = 2e6, KEEP = 3, PAGE = 2000; let opt = {}, marks = [], here = -1, timer = 0, open = 'a';
+const A = $('#a'), B = $('#b'), out = $('#out'), MAX = 2e6, KEEP = 3, PAGE = 2000; let opt = {}, all = 0, marks = [], here = -1, timer = 0, open = 'a';
 const lines = (t) => (t ? t.split('\n') : []);
 // the words that differ inside a changed line, unless almost all of them do
 function inside(x, y) {
@@ -19,6 +19,7 @@ function show() {
   if (!A.value || !B.value) { $('#sum').textContent = 'Paste a text on each side. Nothing leaves this tab.'; out.replaceChildren(el('p', { className: 'empty', textContent: 'The differences show here as soon as both sides have text.' })); return nav(); }
   const R = rows(a, b, opt), add = R.filter((r) => r[0] > 0).length, del = R.filter((r) => r[0] === -1 || r[0] === 2).length;
   if (!add && !del) { $('#sum').textContent = 'No differences'; out.replaceChildren(el('p', { className: 'empty', textContent: A.value === B.value ? 'Both texts are exactly the same.' : 'The same, apart from what you chose to ignore.' })); return nav(); }
+  all = R.filter((r, i) => r[0] && !(i && R[i - 1][0])).length;
   $('#sum').textContent = `${del} removed, ${add} added` + (R.rough ? '. Too different to line up exactly' : '');
   const near = new Uint8Array(R.length); R.forEach((r, i) => { if (r[0]) for (let k = Math.max(0, i - KEEP); k <= Math.min(R.length - 1, i + KEEP); k++) near[k] = 1; });
   const part = (from, all) => {   // long results are drawn a page at a time
@@ -31,7 +32,7 @@ function show() {
   out.replaceChildren(part(0)); nav();
 }
 function nav() { $('#next').disabled = $('#prev').disabled = !marks.length; }
-function step(d) { if (!marks.length) return; marks[here]?.classList.remove('here'); here = here < 0 ? (d > 0 ? 0 : marks.length - 1) : (here + d + marks.length) % marks.length; marks[here].classList.add('here'); marks[here].scrollIntoView({ block: 'center' }); }
+function step(d) { if (!marks.length) return; marks[here]?.classList.remove('here'); here = here < 0 ? (d > 0 ? 0 : marks.length - 1) : (here + d + marks.length) % marks.length; marks[here].classList.add('here'); $('#sum').textContent = `Change ${here + 1} of ${all}`; marks[here].scrollIntoView({ block: 'center' }); }
 const soon = () => { clearTimeout(timer); timer = setTimeout(show, 200); }; A.oninput = B.oninput = soon; $('#next').onclick = () => step(1); $('#prev').onclick = () => step(-1);
 for (const id of ['space', 'letters']) $('#' + id).onclick = (e) => { opt = { ...opt, [id]: !opt[id] }; e.currentTarget.setAttribute('aria-pressed', opt[id]); show(); };
 $('#swap').onclick = () => { [A.value, B.value] = [B.value, A.value]; show(); };

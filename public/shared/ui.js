@@ -16,8 +16,13 @@ export const typing = (e) => /^(input|textarea|select)$/i.test(e.target.tagName)
 export const mac = /mac|iphone|ipad/i.test(navigator.platform);
 // dark or light, for this visit only: the site keeps nothing in the browser
 export function themeButton(changed) {
-  const b = $('#theme'), root = document.documentElement;
+  const b = $('#theme'), root = document.documentElement; for (const row of document.querySelectorAll('.strip,#tools')) fadeEdges(row);
   b.onclick = () => { const light = root.dataset.theme !== 'light'; if (light) root.dataset.theme = 'light'; else delete root.dataset.theme; b.textContent = light ? 'Dark' : 'Light'; $('meta[name=theme-color]').content = light ? '#f7f3e8' : '#0e1311'; changed?.(); };
+}
+// a row of buttons that scrolls sideways fades at the edge where there is more
+export function fadeEdges(row) {
+  const see = () => { const more = row.scrollWidth - row.clientWidth, x = row.scrollLeft; row.classList.toggle('fade-l', x > 2); row.classList.toggle('fade-r', more - x > 2); };
+  const o = new ResizeObserver(see); o.observe(row); for (const k of row.children) o.observe(k); row.addEventListener('scroll', see, { passive: true });
 }
 // nothing is stored, so closing the tab loses the work: ask first
 export function guardLeave(needed) { addEventListener('beforeunload', (e) => { if (needed()) { e.preventDefault(); e.returnValue = ''; } }); }

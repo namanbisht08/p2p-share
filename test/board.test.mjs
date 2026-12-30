@@ -35,3 +35,23 @@ test('two people changing the same item settle on the host\'s version', () => {
   A.acked(['a']); hear(B, at(1)); hear(A, at(2)); B.acked(['a']);
   assert.equal(A.get('a').p[0], 2); assert.equal(B.get('a').p[0], 2); assert.equal(A.total, 4);
 });
+
+test('board room: whatever order things arrive in, every copy ends the same', async () => {
+  const { Board } = await import('../public/board/store.js'); let seed = 7; const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  for (let round = 0; round < 300; round++) {
+    // a host and two guests, with messages held back by hand so that they cross on the way
+    const wires = {}, sides = {}, push = (from, to, m) => (wires[from + to] ??= []).push(JSON.stringify(m));
+    for (const me of ['h', 'a', 'b']) {
+      const b = (sides[me] = new Board(() => {})); b.later = () => {};
+      b.room = me === 'h' ? { role: 'host', ready: true, send: (m, o = {}) => ['a', 'b'].forEach((g) => g !== o.except && push('h', g, m)), send1: (g, m) => push('h', g, m), resync: (g) => push('h', g, { t: 'state', data: b.snapshot() }) } : { role: 'guest', ready: true, send: (m) => push(me, 'h', m) };
+      b.items.load([1, 2, 3].map((i) => ({ id: 'x' + i, k: 'line', z: i, c: '', w: 4, p: [i, i, 9, 9] })));
+    }
+    const deliver = (w) => { const m = JSON.parse(wires[w].shift()), to = sides[w[1]]; if (m.t === 'state') to.load(m.data); else to.hear(m, w[0]); }, waiting = () => Object.keys(wires).filter((w) => wires[w].length);
+    for (let n = 0; n < 40; n++) {
+      const who = ['h', 'a', 'b'][rnd(3)], b = sides[who], id = 'x' + (1 + rnd(3)), k = rnd(6), w = waiting();
+      if (k < 2) b.put([{ id, k: 'line', z: 1, c: '', w: 4, p: [round, n, rnd(99), 5] }]); else if (k === 2) b.del([id]); else if (k === 3) b.flush(); else if (w.length) deliver(w[rnd(w.length)]);
+    }
+    do { for (const s of Object.values(sides)) s.flush(); for (const w of waiting()) deliver(w); } while (waiting().length);
+    const see = (b) => JSON.stringify(b.items.sorted()); assert.equal(see(sides.a), see(sides.h), 'round ' + round); assert.equal(see(sides.b), see(sides.h), 'round ' + round);
+  }
+});

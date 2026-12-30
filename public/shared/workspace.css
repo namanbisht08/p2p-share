@@ -3,11 +3,13 @@ html,body{height:100%} body{display:grid;grid-template-rows:auto auto minmax(0,1
 .nav a[aria-current]{box-shadow:inset 0 -2px var(--line)}
 #room{display:inline-flex;gap:8px} #room .i{width:18px;height:18px} #room.on{background:var(--line);color:var(--on-line);border-color:var(--line)}
 /* options strip */
-.strip{display:flex;align-items:stretch;min-height:48px;border-bottom:1px solid var(--rule);background:var(--bg);overflow-x:auto;scrollbar-width:none}
+.strip{display:flex;align-items:stretch;min-height:48px;border-bottom:1px solid var(--rule);background:var(--bg);overflow-x:auto;scrollbar-width:none;scroll-padding-inline:48px}
 .strip::-webkit-scrollbar{display:none}
 .strip .end{margin-left:auto;display:flex;flex:none}
 .strip button:not(.sw):not(.sz),.strip select{flex:none;min-width:48px;min-height:48px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-left:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink2);font:500 13px/1 var(--sans);cursor:pointer;white-space:nowrap}
-.strip button:disabled{color:var(--rule2);cursor:default}
+.strip button:disabled:not(.sw):not(.sz),#zoom button:disabled{color:color-mix(in srgb,var(--mut) 62%,var(--bg));cursor:default}
+/* a row that goes on past the edge fades out there (set in ui.js) */
+.fade-r{mask-image:linear-gradient(to left,transparent,#000 40px)} .fade-l{mask-image:linear-gradient(to right,transparent,#000 40px)} .fade-l.fade-r{mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
 .strip button[aria-pressed=true]:not(.sw):not(.sz){background:var(--line-tint);color:var(--ink)}
 @media (hover:hover){ .strip button:not(:disabled):not(.sw):not(.sz):hover,.strip select:hover{color:var(--ink);background:var(--raise)} }
 .strip :focus-visible,.nav :focus-visible{outline-offset:-3px}
@@ -15,7 +17,7 @@ html,body{height:100%} body{display:grid;grid-template-rows:auto auto minmax(0,1
 #live{position:absolute;z-index:4;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:9px 14px;background:var(--inv);color:var(--on-inv);font-size:14px;line-height:1.35;pointer-events:none}
 /* room panel */
 #panel{position:fixed;z-index:20;right:0;top:calc(49px + env(safe-area-inset-top));width:min(360px,100vw);max-height:calc(100dvh - 49px);overflow:auto;padding:20px;background:var(--raise);border:1px solid var(--rule);display:grid;gap:16px;overscroll-behavior:contain}
-#panel h2{font-size:21px;letter-spacing:-.01em} #panel p{color:var(--ink2);font-size:15px} #panel .err{color:var(--bad)} #panel .err:empty{display:none}
+#panel:focus{outline:0} #panel h2{font-size:21px;letter-spacing:-.01em} #panel p{color:var(--ink2);font-size:15px} #panel .err{color:var(--bad)} #panel .err:empty{display:none}
 #panel .fld{display:grid;gap:6px} #panel label{font-size:14px;color:var(--ink2)} #panel .fld input{min-height:44px;padding:0 12px;border:1px solid var(--mut);border-radius:0;background:var(--sunk);color:var(--ink);font:16px var(--sans)}
 #panel ::placeholder{color:var(--mut);opacity:1}
 .lrow{display:grid;gap:10px} .lnk{font:14px/1.5 var(--mono);overflow-wrap:anywhere;user-select:all}
@@ -26,4 +28,12 @@ html,body{height:100%} body{display:grid;grid-template-rows:auto auto minmax(0,1
 #toast{position:fixed;z-index:30;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,8px);width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;background:var(--inv);color:var(--on-inv);font-size:15px;line-height:1.4;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}
 #toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){ #toast{transition:none} }
-@media (max-width:640px){ .nav .hide-s{display:none} }
+/* phones: the other tools are behind one button */
+.nav .menu,#menu{display:none}
+@media (max-width:640px){
+  .nav .hide-s{display:none} .nav .menu{display:inline-flex;justify-content:center;min-width:48px;margin-right:auto;padding:0;border-right:1px solid var(--rule);color:var(--ink)} .nav .menu .i{width:20px;height:20px}
+  .nav .menu~.push{border-left:0}
+  #menu:popover-open{position:fixed;inset:calc(49px + env(safe-area-inset-top)) 0 auto;width:auto;margin:0;padding:0;border:0;border-bottom:1px solid var(--rule);background:var(--raise);color:var(--ink);display:grid}
+  #menu a{display:flex;align-items:center;min-height:52px;padding:0 20px;color:inherit;font-size:17px;font-weight:550;text-decoration:none} #menu a+a{border-top:1px solid var(--rule)} #menu a[aria-current]{background:var(--line-tint)}
+}
+@media (max-width:360px){ .nav .menu{min-width:44px} .brand{font-size:15px} .nav a.cta,#room.on .i{display:none} }   /* Send files is in the menu too */
