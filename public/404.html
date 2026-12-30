@@ -9,14 +9,14 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="theme-color" content="#0e1311">
 <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=20261230b">
+<link rel="stylesheet" href="/site.css?v=20261230c">
 <style>
   body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
   main{flex:1;padding-top:56px;padding-bottom:88px}
   @media (min-width:720px){ main{padding-top:96px} }
   .lost{display:grid;gap:16px;max-width:640px}
   .lost .btn{justify-self:start;margin-top:12px}
-  .route{margin-top:56px;max-width:720px}
+  .stand{margin-top:48px}
 </style>
 <script>
 // simplep2p.com/7KP4XN: an address that is a short code goes to the home page, which looks it up
@@ -34,9 +34,7 @@ if(/^\/[a-hjkmnp-z2-9]{6}$/i.test(location.pathname)) location.replace('/?code='
     <p class="lead">If someone sent you a link, check it was copied in full. If it was, the link has ended: ask them to send a new one.</p>
     <a class="btn go lg" href="/">Send a file</a>
   </div>
-  <div class="route void" aria-hidden="true">
-    <span class="stn a"></span><span class="trk"></span><span class="stn b"></span>
-  </div>
+  <img class="stand" src="/courier/magnify.webp" alt="" width="220" height="220">
 </main>
 <footer class="foot"><div class="in">
   <span>Files go browser to browser. This site never sees them.</span>

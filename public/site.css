@@ -174,6 +174,9 @@ label.lab{cursor:pointer}
 /* ---------- the panel: a deep green block ---------- */
 .panel-g{background:var(--panel);color:var(--on-panel);border:1px solid var(--panel-rule)}
 
+/* the courier standing on a piece of the line */
+.stand{display:block;object-fit:contain;border-bottom:4px solid var(--line)}
+
 /* ---------- footer ---------- */
 .foot{border-top:1px solid var(--rule);color:var(--mut);font-size:14px;padding:24px 0 calc(32px + env(safe-area-inset-bottom))}
 .foot .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
@@ -332,3 +335,92 @@ html:not(.recv) body:not(:has(#route)) .foot .in{max-width:1080px;padding-inline
   html:not(.recv) body:not(:has(#route)) .foot .in{padding-inline:20px}
 }
 @media (prefers-reduced-motion:reduce){ .track{height:auto}.stick{position:static;height:auto;padding-block:56px} }
+
+/* ---------- the courier: courier.js draws him between the two tabs on the send and receive screens ---------- */
+.sc{--w:132px;--h:88px;--n:176px;--p:0;margin-top:20px}
+.sc .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;min-height:88px}
+.sc .big{font-weight:720;font-stretch:125%;font-size:88px;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sc .big.w{font-size:44px;letter-spacing:-.02em;line-height:1}
+.sc .say{max-width:24ch;text-align:right;color:var(--ink2);font-size:16px;line-height:1.35;text-wrap:balance}
+.sc .st{position:relative;height:calc(var(--n) + 26px);overflow:hidden}
+.sc .win{position:absolute;bottom:4px;z-index:2;width:var(--w);height:var(--h);border:1.5px solid var(--mut);border-bottom:0;border-radius:12px 12px 0 0;background:var(--raise);overflow:hidden;display:grid;place-items:center;padding-top:16px;color:var(--ink2);transition:border-color .3s}
+.sc .win.a{left:0}
+.sc .win.b{right:0}
+.sc .win::before{content:"";position:absolute;z-index:2;inset:0 0 auto;height:16px;border-bottom:1px solid var(--rule);background:var(--raise)}
+.sc .win::after{content:"";position:absolute;z-index:3;left:8px;top:6px;width:4px;height:4px;border-radius:50%;background:var(--mut);box-shadow:8px 0 var(--mut),16px 0 var(--mut)}
+.sc .win .fill{position:absolute;inset:16px 0 0;background:var(--line);transform:scaleY(var(--p));transform-origin:50% 100%;transition:transform .35s linear}
+.sc .win span,.sc .win svg.i{position:relative;z-index:1}
+.sc .win .k{font:600 14px/1 var(--mono)}
+.sc .win .tl{width:44px;height:44px;border-radius:11px}
+.sc[data-s=done] .win.b{border-color:var(--line);color:var(--on-line)}
+.sc .ground{position:absolute;left:0;right:0;bottom:0;z-index:3;height:4px;background:var(--rule2)}
+.sc .ground i{position:absolute;inset:0;background:var(--line);transform-origin:0 50%;transform:scaleX(calc(var(--w0) + var(--p)*(1 - 2*var(--w0))));transition:transform .35s linear}
+.sc[data-s=done] .ground i{transform:none}
+.sc[data-s=fail] .ground{background:repeating-linear-gradient(90deg,var(--bad) 0 8px,transparent 8px 16px)}
+/* he walks from the middle of one window to the middle of the other, behind both */
+.sc .cr{position:absolute;z-index:1;bottom:4px;left:calc(var(--w)/2 + var(--p)*(100% - var(--w)));width:var(--n);height:calc(var(--n) + 20px);margin-left:calc(var(--n)/-2);overflow:hidden;transition:left .35s linear}
+.sc[data-s=done] .cr,.sc[data-s=wait] .cr{left:50%;transition:left .6s var(--ease)}
+.sc .body{position:absolute;left:0;bottom:0;width:100%;height:var(--n)}
+.sc .me{position:absolute;left:0;bottom:-8px;width:100%;height:100%;object-fit:contain}
+.sc .tl{display:block;border-radius:14px;background:var(--c)}
+.sc .tl svg{display:block;width:100%;height:100%}
+.sc .load{position:absolute;left:50%;bottom:8px;width:56px;height:56px;margin-left:-28px;transform-origin:50% 100%}
+.sc .load .tl{position:absolute;inset:0;border-radius:14px}
+.sc .load .tl:nth-child(2){transform:translate(-15px,-11px) rotate(-8deg)}
+.sc .load .tl:nth-child(3){transform:translate(15px,-18px) rotate(8deg)}
+.sc .load .tl:nth-child(4){transform:translate(-2px,-29px) rotate(-3deg)}
+.sc .load .tl:nth-child(1){z-index:4}
+.sc .load .tl:nth-child(2){z-index:3}
+.sc .load .tl:nth-child(3){z-index:2}
+.sc .load.huge{width:92px;height:92px;margin-left:-46px;bottom:4px}
+.sc[data-s=done] .load,.sc[data-s=wait] .load{display:none}
+.sc .wind{position:absolute;z-index:1;right:calc(100% - var(--w)/2 - var(--p)*(100% - var(--w)) + var(--n)*.34);bottom:34px;display:grid;gap:14px;justify-items:end;opacity:0;transition:opacity .4s,right .35s linear}
+.sc .wind i{width:44px;height:3px;border-radius:2px;background:var(--line)}
+.sc .wind i:nth-child(2){width:26px}
+.sc .wind i:nth-child(3){width:36px}
+.sc.fast .wind{opacity:.75}
+.sc .bit{position:absolute;z-index:4;width:22px;height:22px;border-radius:6px;pointer-events:none}
+.sc .lb{display:flex;justify-content:space-between;gap:24px;padding-top:12px}
+.sc .lb>span{display:grid;align-content:start;gap:2px;min-width:0;font-size:14px;line-height:1.4;color:var(--mut)}
+.sc .lb b{font-size:15px;color:var(--ink)}
+.sc .lb>span:last-child{text-align:right;flex:none}
+.sc .lb .f{display:flex;color:var(--ink2);white-space:nowrap;min-width:0}
+.sc .lb .f i{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.sc .lb .sz{font:500 13px/1.5 var(--mono)}
+.sc .srv{position:relative;height:44px;margin:6px calc(var(--w)/2) 0}
+.sc .srv::before{content:"";position:absolute;inset:0 0 22px;border:1.5px dashed var(--wire);border-top:0;border-radius:0 0 14px 14px}
+.sc .srv>span{position:absolute;left:50%;top:22px;transform:translate(-50%,-50%);padding:0 12px;background:var(--bg);white-space:nowrap;font-size:13px;color:var(--mut)}
+.sc .srv b{color:var(--ink2);font-weight:600}
+.sc{width:100%}
+.sc .lb .cap{display:flex;min-width:0;color:var(--ink2);white-space:nowrap}
+.sc .win img{position:absolute;inset:16px 0 0;width:100%;height:calc(100% - 16px);object-fit:cover}
+.sc .k svg.i{width:32px;height:32px}
+.sc.slow .big{color:#f2b632}
+:root[data-theme=light] .sc.slow .big{color:#8a5a00}
+.sc.fade{opacity:0;transition:opacity .6s var(--ease)}
+@media (max-width:600px){
+  .sc{--w:92px;--h:66px;--n:136px;margin-top:8px}
+  .sc .hd{min-height:64px}
+  .sc .big{font-size:68px}
+  .sc .big.w{font-size:34px}
+  .sc .say{font-size:15px;max-width:17ch}
+  .sc .load{width:44px;height:44px;margin-left:-22px}
+  .sc .load.huge{width:72px;height:72px;margin-left:-36px}
+  .sc .load .tl{border-radius:11px}
+  .sc .load .tl:nth-child(2){transform:translate(-12px,-9px) rotate(-8deg)}
+  .sc .load .tl:nth-child(3){transform:translate(12px,-15px) rotate(8deg)}
+  .sc .load .tl:nth-child(4){transform:translate(-2px,-23px) rotate(-3deg)}
+  .sc .srv .lg{display:none}
+  .panel .link{flex-wrap:wrap;padding:8px 16px 16px}.panel .lnk{flex:1 0 100%}.panel .link .btn{flex:1;min-height:52px}
+  .panel .acts .btn{flex:1 1 auto;min-height:52px}
+  #wholist .row{grid-template-columns:40px minmax(0,1fr)} #wholist .meta{grid-column:2;text-align:left;margin-top:-6px}
+  html.recv .stage,body:has(#route) .stage{margin-top:0}
+}
+@media (prefers-reduced-motion:reduce){ .sc .wind{display:none} }
+/* sound button: only where there is something to hear */
+#mute{display:none;gap:8px} html.recv #mute,body:has(#route) #mute{display:inline-flex}
+html.recv #theme,body:has(#route) #theme{margin-left:0}
+/* the link steps back once someone is receiving */
+.fwd>summary{min-height:44px;display:flex;align-items:center;list-style:none;cursor:pointer;color:var(--ink2);font-size:15px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.fwd>summary::-webkit-details-marker{display:none} .panel:not(.live) .fwd>summary{display:none}
+.fwd>div{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}

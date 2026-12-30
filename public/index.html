@@ -27,7 +27,7 @@
 <meta name="google-adsense-account" content="ca-pub-7301948915179677">
 <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0e1311">
-<link rel="stylesheet" href="/site.css?v=20261230b">
+<link rel="stylesheet" href="/site.css?v=20261230c">
 <style>
   /* the tool page: hero, the live route, and the link panel */
   .stage{display:flex;flex-direction:column}
@@ -81,7 +81,6 @@
   @media (max-width:420px){ .qrrow{flex-direction:column;text-align:center;padding:20px 16px} .qrp{width:184px} }
   .note{font-size:14px;color:var(--mut);margin:0;max-width:60ch;text-wrap:pretty}
   .via{font-variant-numeric:tabular-nums}
-  .stn.b .ok{display:none} .route.arrived .stn.b>svg:first-child{display:none} .route.arrived .stn.b .ok{display:grid}
   /* text instead of files, and opening a link by its code */
   .codef{display:grid;gap:8px}
   .codef label{font-weight:600;font-size:15px;line-height:20px}
@@ -104,11 +103,11 @@
 </style>
 </head>
 <body>
-<script src="/home-art.js?v=20261230b"></script>
+<script src="/home-art.js?v=20261230c"></script>
 <a class="skip" href="#main">Skip to the tool</a>
 <header class="band"><div class="in">
   <a class="brand" href="/"><span>Peer <i>2</i> Peer</span></a>
-  <nav class="nav" aria-label="Site"><a class="hide-s" href="/how-it-works">How it works</a><a class="hide-s" href="/privacy">Privacy</a><button class="push" id="theme" type="button" aria-label="Switch between dark and light">Light</button><button class="cta mk" type="button" data-send>Send files</button></nav>
+  <nav class="nav" aria-label="Site"><a class="hide-s" href="/how-it-works">How it works</a><a class="hide-s" href="/privacy">Privacy</a><button class="push" id="mute" type="button"></button><button class="push" id="theme" type="button" aria-label="Switch between dark and light">Light</button><button class="cta mk" type="button" data-send>Send files</button></nav>
 </div></header>
 <main class="app">
   <div class="hero">
@@ -155,7 +154,7 @@
 </section>
 <section class="fsec mk" data-w="Send something" aria-labelledby="s4">
   <div class="tag m"><span>04 / <b>Send something</b></span><span>Free, no account</span></div>
-  <div class="fin"><h2 id="s4">Got something <em>to send?</em></h2><p class="lead">Pick it, share the link, and keep this tab open until they have it.</p><button class="btn go lg" type="button" data-send>Choose files</button>
+  <div class="fin"><h2 id="s4">Got something <em>to send?</em></h2><p class="lead">Pick it, share the link, and keep this tab open until they have it.</p><button class="btn go lg" type="button" data-send>Choose files</button><img class="stand" src="/courier/wave.webp" alt="" width="220" height="220" loading="lazy">
   <p class="note">Some networks block direct connections between browsers. If it won't connect, try Wi-Fi or another network.</p></div>
 </section>
 <div id="edge" class="mk" aria-hidden="true"><div class="ticks"></div><div id="run"><span class="m">0%</span></div></div>
@@ -167,6 +166,7 @@
 <input type="file" id="pick" multiple hidden aria-label="Choose files to send">
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="/courier.js?v=20261230c"></script>
 <script>
 const HOME=document.title;   // the page title search engines see; restored when a link ends
 const $=s=>document.querySelector(s);
@@ -176,11 +176,8 @@ const ICE=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302'
 const POLICY=new URLSearchParams(location.search).has('relay')?'relay':'all';   // ?relay=1 forces the relay, for testing
 const UP='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>';
 const CHECK='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const TAB='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9 6.5h.01"/></svg>';
 const DOWN='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>';
 const TXT='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 10h14M5 14h10M5 18h7"/></svg>';
-const textTile=()=>`<span class="doc">${TXT}<span>TEXT</span></span>`;
-const WIRE='<span class="wire"><span class="booth"><b>Our server</b> introduces the tabs<span class="long">, never sees the contents</span></span></span>';
 const IMG=/^image\/(png|jpe?g|gif|webp|avif|bmp)$/i;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(1)+' GB';
@@ -244,8 +241,6 @@ async function linkInfo(pc){ try{ const st=await pc.getStats(); let pair=null;
 const ms=n=>n<1?'under 1 ms':n+' ms';
 const VIA={lan:'on the same network',net:'over the internet',relay:'through the relay'};
 const pathText=i=>VIA[i.kind]+(i.rtt!=null?` · ${ms(i.rtt)} away`:'');   // the same words on both sides
-const DOC='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
-const tile=n=>`<span class="doc">${DOC}<span>${esc(code(n))}</span></span>`;
 const both=n=>n===2?'both files':`all ${n} files`;
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 // fade the route off the page, then run what comes next
@@ -424,6 +419,7 @@ function sender(){
 
   function setQr(open,first){ const q=$('#qr'), b=$('#qrbtn'); if(first)q.hidden=!open; else fold(q,open); b.setAttribute('aria-expanded',open); b.textContent=open?'Hide QR code':'QR code' }
 
+  const LOST='The connection dropped. They can press Try again.'; let sc=null, lost=null;   // the courier, and why the last attempt ended early
   async function start(fs){
     files=fs.slice(0,100);
     let r; try{ r=await post('room',{src,files:files.map(f=>f.note?{name:f.name,size:f.size,type:f.type,note:true}:{name:f.name,size:f.size,type:f.type})}) }catch{ r=null }
@@ -431,29 +427,25 @@ function sender(){
     room=await r.json(); seq=0; qrTouched=false; src='';
     const url=O+'/t/'+room.id, f=files[0], many=files.length>1, coarse=matchMedia('(pointer:coarse)').matches;
     const photo=files.find(x=>IMG.test(x.type));   // the origin station shows a photo when there is one
-    const pic=f.note?textTile():photo?`<img alt="" src="${URL.createObjectURL(photo)}">`:tile(f.name);
     $('#title').textContent=heading(false);
     $('#sub').textContent='Keep this tab open until they have it.';
     document.title=$('#title').textContent;
-    main.innerHTML=`<div class="route" id="route">
-        <span class="lab a"><b>This tab</b>${cap(many?`${files.length} files`:f.name,fmt(total(files)))}</span>
-        <span class="stn a pic">${pic}</span>
-        <span class="trk" aria-hidden="true"><span class="car">${DOC}</span></span>
-        <span class="lab b"><b>Their tab</b><span id="dest">Waiting for them to open the link</span></span>
-        <span class="stn b" aria-hidden="true">${TAB}<span class="ok">${CHECK}</span></span>
-        ${WIRE}
-      </div>
+    main.innerHTML=`<div id="route"></div>
       <div class="panel" id="panel">
+        <details class="fwd" id="fwd" open><summary>Send this link to someone else</summary><div>
         <div class="card link"><span class="lnk" id="url" title="${esc(url)}"><span class="h">${esc(location.host)}/t/</span><b>${esc(room.id)}</b></span><button class="btn go" id="copy" type="button">Copy link</button></div>
         ${room.code?`<div class="card coderow" id="coderow">${codeRow()}</div>`:''}
         <div class="acts">${navigator.share?'<button class="btn" id="share" type="button">Share…</button>':''}<button class="btn" id="qrbtn" type="button" aria-controls="qr"></button></div>
         <div class="card qrrow" id="qr"><div class="qrp">${qrSvg(url)}</div><div class="qrt"><b>Scan to open on a phone</b><span>Anyone with this code or the link can open it while this tab stays open.</span></div></div>
+        </div></details>
         <p class="status" id="stRow" role="status"><i class="dot wait" id="dot"></i><span id="st">Waiting for someone to open the link</span></p>
         <div id="who" hidden><div class="sh"><h2 id="whoh">Receiving</h2><span class="n" id="whon"></span></div><ul class="rows card" id="wholist"></ul></div>
         <p class="note chai" id="chai" hidden>Saved you an upload? <a href="https://buymeachai.in/namanbisht08" target="_blank" rel="noopener noreferrer">Buy me a chai</a></p>
         ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map(f=>`<li class="row"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
         <button class="quiet" id="stop" type="button">Stop sharing</button>
       </div>`;
+    sc=new Courier($('#route'),{files,all:total(files),size:fmt(total(files)),fmt,name:cap(many?`${files.length} files`:f.name,fmt(total(files))),photo:photo&&URL.createObjectURL(photo)}); lost=null;
+    sc.wait('Ready','Send them the link. I leave when they open it.','Not open yet');
     setQr(!coarse,true);
     $('#copy').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copied. Send it to them, then keep this tab open.'),()=>{getSelection().selectAllChildren($('#url'));toast('Select the link and copy it.')});
     if($('#share')) $('#share').onclick=()=>navigator.share({url}).catch(()=>{});
@@ -491,19 +483,21 @@ function sender(){
       if(r&&r.status===404)return closed();
       clearTimeout(retry); retry=setTimeout(connect,2000) };
   }
-  function closed(){ status('bad','This link has closed. Choose the files again to make a new one.'); end(false); document.title=HOME; const pr=$('#route'); if(pr){pr.classList.remove('run','arrived');pr.classList.add('void')} }
+  function closed(){ status('bad','This link has closed. Choose the files again to make a new one.'); if(sc)sc.fail('Link closed','Choose the files again for a new one.','Closed'); end(false); document.title=HOME }
   const sig=(to,data)=>{ const m=JSON.stringify({to,data}); if(ws&&ws.readyState===1)ws.send(m); else outbox.push(m) };
   function status(k,t){ const d=$('#dot'); if(!d)return; d.className='dot '+k; $('#st').textContent=t }
   function refresh(){
     if(!room)return; const ps=[...peers.values()], n=ps.length, busy=ps.some(p=>p.state==='sending'), done=ps.filter(p=>p.state==='done').length;
     status(busy||done?'ok':'wait', busy?'Sending. Keep this tab open.'
       :done?`${done===1?'They have':done+' people have'} everything. You can close this tab, or keep it open for anyone else with the link.`
-      :n?'Connected. Waiting for them to start':'Waiting for someone to open the link');
-    fold($('#who'),!!n); $('#whon').textContent=n; $('#whoh').textContent=n&&done===n?'Received':'Receiving'; $('#panel').classList.toggle('live',n>0);
-    $('#dest').textContent=done&&!busy?(done===1?'Has everything':done+' people have everything'):busy?'Receiving':n?(n===1?'Connected':n+' people connected'):'Waiting for them to open the link';
-    $('#route').classList.toggle('arrived',done>0&&!busy);
+      :n?'Connected. Waiting for them to start':lost?'The link still works. Waiting for them to try again.':'Waiting for someone to open the link');
+    fold($('#who'),!!n); $('#whon').textContent=n; $('#whoh').textContent=n&&done===n?'Received':'Receiving'; if($('#panel').classList.toggle('live',n>0)===$('#fwd').open) $('#fwd').open=!n;   // the link steps back while someone is here
+    if(!busy){ if(done)sc.done(done===1?'Has everything':done+' people have everything');
+      else if(lost)sc.fail('',lost,'Lost connection');
+      else if(n)sc.wait('Connected','They have opened it. Getting the line ready.',n===1?'Connected':n+' people connected');
+      else sc.wait('Ready','Send them the link. I leave when they open it.','Not open yet') }
     const sent=done&&!busy;
-    $('#title').textContent=heading(sent);
+    const cut=lost&&!busy&&!done; $('#title').textContent=cut?'It stopped part way':heading(sent);
     $('#sub').textContent=sent?'Nothing was kept anywhere along the way.':'Keep this tab open until they have it.';
     fold($('#chai'),!!sent);
     if(n&&!qrTouched) setQr(false);
@@ -511,30 +505,29 @@ function sender(){
   }
   // the route and the tab title follow the furthest download in progress
   function paint(){
-    const pr=$('#route'); if(!pr||!room)return; const ps=[...peers.values()], run=ps.filter(p=>p.state==='sending');
-    if(run.length){ const pct=Math.max(...run.map(p=>p.pct||0)); if(!pr.classList.contains('run')){ pr.style.setProperty('--p',0); pr.classList.add('run') } pr.style.setProperty('--p',pct/100); pr.dataset.pct=pct; document.title=`${pct}% · Sending` }
-    else { pr.dataset.pct=100; if(pr.classList.contains('run')){ pr.style.setProperty('--p',1); setTimeout(()=>{ if(!peers.size||![...peers.values()].some(p=>p.state==='sending'))pr.classList.remove('run') },400) }
-      document.title=$('#title').textContent }
+    if(!sc||!room)return; const run=[...peers.values()].filter(p=>p.state==='sending');
+    if(run.length){ const p=run.reduce((a,b)=>(b.b||0)>(a.b||0)?b:a); sc.move(p.b||0,p.i); document.title=`${sc.pct}% · Sending` }
+    else document.title=$('#title').textContent;
   }
   function row(p){ const li=document.createElement('li'); li.className='row'; li.innerHTML=`<span class="ic">${UP}</span><span><span class="nm">Person ${++seq}</span><span class="sub">Connecting…</span><span class="prog"><i></i></span></span><span class="meta"></span>`; $('#wholist').appendChild(li); p.li=li }
   function show(p,sub,pct,meta){ if(!p.li)return; p.li.querySelector('.sub').textContent=sub; if(pct!=null)p.li.querySelector('.prog i').style.width=pct+'%'; if(meta!=null)p.li.querySelector('.meta').textContent=meta }
-  function finished(p,sub){ p.state='done'; p.pct=100; halt(p); show(p,sub,100,fmt(total(files))); const ic=p.li.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK; refresh() }
+  function finished(p,sub){ p.state='done'; p.pct=100; halt(p); lost=null; Sound.play('sent'); show(p,sub,100,fmt(total(files))); const ic=p.li.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK; refresh() }
 
   async function join(pid){
     drop(pid);
-    const p={state:'new',done:0,sent:0,pct:0,via:'',timer:0,t0:0}; peers.set(pid,p); row(p); refresh();
+    const p={state:'new',done:0,sent:0,pct:0,via:'',timer:0,t0:0}; peers.set(pid,p); row(p); lost=null; if(!sc.load())sc.once('join'); refresh();
     const ice=await getIce('ice/'+room.id+'?key='+encodeURIComponent(room.key)); if(!room||peers.get(pid)!==p)return;
     const pc=new RTCPeerConnection({iceServers:ice,iceTransportPolicy:POLICY}), dc=pc.createDataChannel('f',{ordered:true});
     p.pc=pc; p.dc=dc; dc.binaryType='arraybuffer'; dc.bufferedAmountLowThreshold=LOW;
     pc.onicecandidate=e=>{ if(e.candidate)sig(pid,{c:e.candidate.toJSON()}) };
-    pc.onconnectionstatechange=()=>{ if(pc.connectionState==='failed'&&p.state!=='done'){ show(p,"Couldn't connect. Their network may block it.",null,''); p.state='failed'; refresh() } };
+    pc.onconnectionstatechange=()=>{ if(pc.connectionState==='failed'&&p.state!=='done'){ show(p,"Couldn't connect. Their network may block it.",null,''); p.state='failed'; lost='One of the networks may block it. They can try again.'; refresh() } };
     dc.onopen=()=>{ show(p,'Connected',0,'');
       const tick=()=>linkInfo(pc).then(i=>{ if(!i)return; p.via=pathText(i); if(p.state==='new')show(p,'Connected '+p.via,null,null) }); tick(); p.timer=setInterval(tick,2000);
       dc.send(JSON.stringify({t:'meta',files:files.map(f=>({name:f.name,size:f.size,type:f.type}))})) };
     dc.onmessage=e=>{ let m; try{m=JSON.parse(e.data)}catch{return}
       if(m.t==='get'&&files[m.i]) send(p,m.i);
       else if(m.t==='got'){ p.done++; if(p.done>=files.length&&p.state!=='done') finished(p,files.length>1?`Got ${both(files.length)}`:'Got it') } };
-    dc.onclose=()=>{ halt(p); if(p.state==='sending'){ p.state='stopped'; show(p,'Stopped before the end',null,null); refresh() } };
+    dc.onclose=()=>{ halt(p); if(p.state==='sending'){ p.state='stopped'; lost=LOST; show(p,'Stopped before the end',null,null); refresh() } };
     await pc.setLocalDescription(await pc.createOffer());
     sig(pid,{sdp:pc.localDescription.toJSON()});
   }
@@ -544,6 +537,7 @@ function sender(){
     if(p.state==='done')return refresh();
     // everything went out before they left: keep the row instead of losing a finished transfer
     if(p.sent>=files.length&&p.dc&&p.dc.bufferedAmount===0)return finished(p,'Sent everything, then they left');
+    if(p.state==='sending')lost=LOST;
     if(p.li)p.li.remove(); peers.delete(pid); try{p.pc&&p.pc.close()}catch{} refresh() }
   function drop(pid){ const p=peers.get(pid); if(!p)return; halt(p); try{p.pc&&p.pc.close()}catch{} if(p.li)p.li.remove(); peers.delete(pid) }
 
@@ -563,14 +557,14 @@ function sender(){
     dc.send(JSON.stringify({t:'end',i})); p.sent=Math.max(p.sent,i+1);
   }
 
-  function report(p){ if(p.state!=='sending'||!p.dc)return; const all=total(files), s=Math.max(0,(p.q||0)-p.dc.bufferedAmount); p.pct=Math.floor(s/all*100);
+  function report(p){ if(p.state!=='sending'||!p.dc)return; const all=total(files), s=Math.max(0,(p.q||0)-p.dc.bufferedAmount); p.pct=Math.floor(s/all*100); p.b=s;
     show(p,[files.length>1?`Sending ${p.i+1} of ${files.length}`:'Sending',s>0&&fmt(s/Math.max(.5,(performance.now()-p.t0)/1000))+'/s',p.via].filter(Boolean).join(' · '),p.pct,s>0?`${fmt(s)} of ${fmt(all)}`:''); paint() }
   const halt=p=>{ clearInterval(p.timer); clearInterval(p.tick); p.tick=0 };
   function end(closeRoom){
     if(closeRoom&&room) navigator.sendBeacon(API+'close/'+room.id,new Blob([JSON.stringify({key:room.key})],{type:'text/plain'}));
     clearTimeout(retry); clearTimeout(armT); clearTimeout(codeT); const w=ws; ws=null; if(w){try{w.close()}catch{}}
     for(const p of peers.values()){ halt(p); try{p.pc&&p.pc.close()}catch{} }
-    peers.clear(); outbox=[]; room=null; keepAwake(false);
+    peers.clear(); outbox=[]; room=null; keepAwake(false); if(sc)sc.end(); sc=null;
   }
   function stop(){ end(true); files=[]; document.title=HOME; toast('Stopped sharing. That link no longer works.');
     fadeOut(()=>{ if(room)return; $('#title').innerHTML=H1; $('#sub').textContent=SUB; blank(); refocus() }) }
@@ -583,10 +577,10 @@ function sender(){
 
 /* ---------------- receiver ---------------- */
 async function receiver(id){
-  const main=$('#main'); let BASE='Files for you', files=null;
+  const main=$('#main'); let BASE='Files for you', files=null, sc=null;
   document.title=BASE; $('#title').textContent=BASE; $('#sub').textContent='Sent straight from their browser. Nothing is stored here.';
   function closed(msg){ document.title='Link closed'; $('#title').textContent='This link has closed'; $('#sub').textContent='The sender stopped sharing or closed their tab.';
-    main.innerHTML=`<div class="route void" id="route"><span class="lab a"><b>Sender's tab</b><span>Closed</span></span><span class="stn a" aria-hidden="true">${TAB}</span><span class="trk" aria-hidden="true"></span><span class="lab b"><b>This tab</b><span>Nothing to download</span></span><span class="stn b" aria-hidden="true">${DOWN}</span></div><p class="lede"><b>${msg}</b><br>Ask them to keep their tab open and send you a new link.</p><p class="lede"><a class="btn" href="/?from=r">Send your own files</a></p>` }
+    main.innerHTML=`<div id="route"></div><p class="lede"><b>${msg}</b><br>Ask them to keep their tab open and send you a new link.</p><p class="lede"><a class="btn" href="/?from=r">Send your own files</a></p>`; sc=null; new Courier($('#route'),{recv:true,all:0}).put('fail','Closed','I have nothing to bring you.','sad','Nothing to download') }
   function unreachable(){ document.title="Couldn't load"; $('#title').textContent="Couldn't reach the site"; $('#sub').textContent='Check your connection, then try again.';
     main.innerHTML=`<p class="lede"><button class="btn" type="button" id="reload">Try again</button></p>`; $('#reload').onclick=()=>location.reload() }
   async function check(){ try{ const r=await fetch(API+'room/'+id,{cache:'no-store'}); return r.status===404?'gone':r.ok?await r.json():'error' }catch{ return 'error' } }
@@ -597,14 +591,7 @@ async function receiver(id){
   const f=files[0], many=files.length>1, all=total(files), photo=files.find(x=>IMG.test(x.type)), note=!many&&f.note===true;
   if(note){ BASE='Text for you'; document.title=BASE }
   $('#title').textContent=note?'Text for you':many?`${files.length} files for you`:'A file for you';
-  main.innerHTML=`<div class="route" id="route">
-      <span class="lab a"><b>Sender's tab</b>${cap(many?`${files.length} files`:f.name,fmt(all))}</span>
-      <span class="stn a">${note?textTile():tile((photo||f).name)}</span>
-      <span class="trk" aria-hidden="true"><span class="car">${DOC}</span></span>
-      <span class="lab b"><b>This tab</b><span>${note?'Shown here':'Your downloads'}</span></span>
-      <span class="stn b" id="pic">${DOWN}<span class="ok">${CHECK}</span></span>
-      ${WIRE}
-    </div>
+  main.innerHTML=`<div id="route"></div>
     <div class="panel">
       <div class="acts" id="acts">${note?'<button class="btn go lg" id="get" type="button">Show text</button>':many?`<button class="btn go lg" id="get" type="button" aria-label="Download ${fmt(all)}: ${both(files.length)} in one zip">Download ${fmt(all)} as zip</button><button class="btn" id="sep" type="button">Separate files instead</button>`:`<button class="btn go lg" id="get" type="button" aria-label="Download ${fmt(all)}: ${esc(f.name)}">Download ${fmt(all)}</button>`}</div>
       <p class="status"><i class="dot${online?' ok':' wait'}" id="dot"></i><span id="st">${online?'The sender is online. Their tab must stay open until you have everything.':'The sender seems to be away. Their tab must be open for this to start.'}</span></p>
@@ -615,6 +602,8 @@ async function receiver(id){
       ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map((f,i)=>`<li class="row" id="r${i}"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span><span class="prog"><i></i></span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
       <p class="sr" id="live" aria-live="polite"></p>
     </div>`;
+  sc=new Courier($('#route'),{recv:true,files,all,size:fmt(all),fmt,name:cap(many?`${files.length} files`:f.name,fmt(all))});
+  const ready=()=>online?sc.wait('Ready',note?'Press Show text and I bring it over.':'Press Download and I bring it over.',note?'Shown here':'Your downloads'):sc.wait('Not yet',"The sender's tab looks closed.",note?'Shown here':'Your downloads',true); ready();
   const say=t=>{ $('#live').textContent=t };
   const status=(k,t,announce)=>{ $('#dot').className='dot '+k; $('#st').textContent=t; if(announce)say(t) };
   $('#get').onclick=()=>go(); if($('#sep')) $('#sep').onclick=()=>{ sepChosen=true; go() };
@@ -638,7 +627,7 @@ async function receiver(id){
     wq=Promise.resolve(); zip=null; zparts=null;
     if(zipped){ zparts=[]; zip=zipper(b=>{ if(writer) wq=wq.then(()=>writer.write(b)); else zparts.push(b) }) }
     if($('#sep')) $('#sep').hidden=true; if(!zipped&&$('#multi')) $('#multi').hidden=false;
-    busy(true); $('#get').textContent='Connecting…'; status('wait','Connecting to the sender…',true);
+    busy(true); $('#get').textContent='Connecting…'; status('wait','Connecting to the sender…',true); sc.think('Connecting','Finding their tab.');
     const my=++attempt; ws=new WebSocket(WS+id); const sock=ws;
     sock.onmessage=ev=>{ const m=JSON.parse(ev.data);
       if(m.t==='hello'){ me=m.peer; pkey=m.pkey; setup().catch(()=>fail("Couldn't start the connection. Try again.")) }
@@ -653,7 +642,7 @@ async function receiver(id){
     pc.onicecandidate=e=>{ if(e.candidate)sig({c:e.candidate.toJSON()}) };
     pc.onconnectionstatechange=()=>{ if(pc&&pc.connectionState==='failed'&&got<all) fail(NOCONN) };
     pc.ondatachannel=e=>{ dc=e.channel; dc.binaryType='arraybuffer';
-      dc.onopen=()=>{ opened=true; status('ok','Connected. Receiving…',true); $('#get').textContent='0%'; t0=performance.now(); const pr=$('#route'); pr.style.setProperty('--p',0); pr.dataset.pct=0; pr.classList.add('run'); ask(0); track() };
+      dc.onopen=()=>{ opened=true; status('ok','Connected. Receiving…',true); $('#get').textContent='0%'; t0=performance.now(); sc.move(0,0); ask(0); track() };
       dc.onmessage=onData; dc.onclose=()=>{ if(got<all) fail('The connection dropped before the end.') } };
     for(const d of early.splice(0)) await onSignal(d);
   }
@@ -679,18 +668,17 @@ async function receiver(id){
   }
   function progress(){
     const pct=Math.floor(got/all*100), rate=got/Math.max(.5,(performance.now()-t0)/1000);
-    $('#route').style.setProperty('--p',got/all); $('#route').dataset.pct=pct; $('#get').textContent=`${pct}%`; document.title=`${pct}% · Receiving`;
+    if(started)sc.move(got,cur?cur.i:0); $('#get').textContent=`${pct}%`; document.title=`${pct}% · Receiving`;
     status('ok',`Receiving · ${fmt(got)} of ${fmt(all)} · ${fmt(rate)}/s`);
     const q=Math.floor(pct/25); if(q>said&&q<4){ said=q; say(`${q*25}% received`) }   // screen readers hear milestones, not every update
     if(many&&cur){ const r=$('#r'+cur.i); if(r)r.querySelector('.prog i').style.width=Math.floor(cur.n/Math.max(1,cur.size)*100)+'%' }
   }
   const save=(u,name)=>{ const a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove() };
-  function showPhoto(u){ const pic=$('#pic'), im=new Image(); im.alt=''; im.src=u; pic.replaceChildren(im) }
   async function finish(c){
     const meta=files[c.i]; progress();
     if(meta.note){ text=new TextDecoder().decode(await new Blob(c.chunks).arrayBuffer()); c.chunks=null }   // shown on the page, never saved
     else if(zip){ zip.end();
-      if(c.chunks.length&&IMG.test(meta.type)) showPhoto(URL.createObjectURL(new Blob(c.chunks,{type:meta.type}))); c.chunks=null;
+      if(c.chunks.length&&IMG.test(meta.type)) sc.photo(URL.createObjectURL(new Blob(c.chunks,{type:meta.type}))); c.chunks=null;
       if(c.i+1>=files.length){ zip.finish(); zip=null;
         if(writer){ await wq; await writer.close(); writer=null }
         else{ const u=URL.createObjectURL(new Blob(zparts,{type:'application/zip'})); zparts=null; save(u,ZIPNAME); if(all<SAVE_PICKER_MIN) saved.push({u,name:ZIPNAME}); else setTimeout(()=>URL.revokeObjectURL(u),60000) } } }
@@ -698,7 +686,7 @@ async function receiver(id){
     else{
       const blob=new Blob(c.chunks,{type:meta.type||'application/octet-stream'}); c.chunks=null;
       const u=URL.createObjectURL(blob); save(u,meta.name);
-      const img=IMG.test(meta.type); if(img)showPhoto(u);   // each photo appears in this tab's station as it lands
+      const img=IMG.test(meta.type); if(img)sc.photo(u);   // each photo appears in this tab's station as it lands
       if(all<SAVE_PICKER_MIN) saved.push({u,name:meta.name}); else if(!img) setTimeout(()=>URL.revokeObjectURL(u),60000);
     }
     if(many){ const r=$('#r'+c.i); if(r){ r.querySelector('.prog i').style.width='100%'; const ic=r.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK } }
@@ -707,7 +695,7 @@ async function receiver(id){
   }
   function done(){
     clearInterval(viaTimer); $('#via').hidden=true; if($('#multi'))$('#multi').hidden=true;
-    const pr=$('#route'); pr.style.setProperty('--p',1); pr.dataset.pct=100; setTimeout(()=>{pr.classList.remove('run');pr.classList.add('arrived')},400);
+    sc.done(note?'Shown here':'In your downloads'); Sound.play('got');
     document.title='Done · '+BASE;
     if(note) return showText();
     $('#title').textContent=many?`You have ${both(files.length)}`:'You have it';
@@ -736,7 +724,7 @@ async function receiver(id){
   function fail(msg){ if(got>=all&&all>0)return;
     report('fail',opened||got>0?'drop':msg==='The sender stopped sharing.'?'other':'noconn');
     status('bad',msg,true); busy(false); $('#get').textContent='Try again'; started=false; got=0; said=0; cur=null; document.title=BASE;
-    early=[]; pending=[]; clearInterval(viaTimer); $('#via').hidden=true; const pr=$('#route'); pr.classList.remove('run'); pr.style.setProperty('--p',0);
+    early=[]; pending=[]; clearInterval(viaTimer); $('#via').hidden=true; sc.fail('',msg===NOCONN?'Try Wi-Fi or another network.':'Try again and I start over.','Not finished');
     const w=ws; ws=null; try{w&&w.close()}catch{} try{pc&&pc.close()}catch{} if(writer){try{writer.abort()}catch{} writer=null} pc=dc=null; zip=null; zparts=null; if($('#sep')&&!sepChosen) $('#sep').hidden=false;
     // if the link itself is gone, retrying can't help: show that instead
     check().then(r=>{ if(r==='gone'&&!started) fadeOut(()=>{ closed("The sender stopped sharing, so nothing is available here any more."); refocus() }) });

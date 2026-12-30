@@ -27,6 +27,7 @@ const ORBIT=Object.keys(ART);   // these ten orbit; the two below are only for t
 ART.qr=['#2f4a40',`<g fill="none" stroke="${P}" stroke-width="6"><rect x="20" y="20" width="18" height="18"/><rect x="50" y="20" width="18" height="18"/><rect x="20" y="50" width="18" height="18"/></g><path d="M47 47h9v9h-9zM62 47h9v9h-9zM54 62h9v9h-9z" fill="#5fd38d"/>`];
 ART.people=['#e56aa6',`<circle cx="33" cy="33" r="10" fill="${P}"/><path d="M15 68c0-14 8-20 18-20s18 6 18 20z" fill="${P}"/><circle cx="59" cy="37" r="8" fill="${K}"/><path d="M55 68c0-9-2-14-5-18 12-4 23 3 23 18z" fill="${K}"/>`];
 const svg=k=>`<svg viewBox="0 0 88 88" aria-hidden="true">${ART[k][1]}</svg>`;
+window.ART2={kinds:ORBIT,tile:k=>`<span class="tl" style="--c:${ART[k][0]}">${svg(k)}</span>`};   // the courier carries the same tiles
 
 /* every character of an element with its centre on screen, spaces left out */
 function chars(el){
@@ -86,7 +87,7 @@ function boot(){
   // the app swaps #route in when a link is made and out when sharing stops
   let sending=false;
   new MutationObserver(()=>{ const r=$('#route'); if(!!r===sending)return; sending=!!r;
-    if(r){ scrollTo({top:0,behavior:'instant'}); const b=r.querySelector('.stn.a').getBoundingClientRect(), h=hero.getBoundingClientRect(); aim={x:b.left-h.left+b.width/2,y:b.top-h.top+b.height/2};
+    if(r){ scrollTo({top:0,behavior:'instant'}); const b=r.querySelector('.win.a').getBoundingClientRect(), h=hero.getBoundingClientRect(); aim={x:b.left-h.left+b.width/2,y:b.top-h.top+b.height/2};
       if(RM) hero.classList.add('away'); else gather=performance.now() }
     else{ scrollTo({top:0,behavior:'instant'}); gather=0; hero.classList.remove('away') }
     start(); update() }).observe(main,{childList:true});
