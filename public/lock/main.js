@@ -1,0 +1,15 @@
+// Lock a file: choose it, give a password, save the locked copy. A locked file dropped here is offered the other way round.
+import { $, copy, save, themeButton } from '../shared/ui.js'; import { busy, done } from '../shared/press.js'; import { size, taking, zip } from '../shared/files.js'; import { isLocked, lock, password, unlock } from './box.js';
+const p1 = $('#p1'), p2 = $('#p2'), MAX = 2e9; let file = null, locked = false;
+const say = (t, bad) => { $('#say').textContent = t; $('#say').classList.toggle('bad', !!bad); };
+function show() { $('#work').hidden = !file; $('.drop').classList.toggle('some', !!file); $('#hint').textContent = file ? `${file.name}, ${size(file.size)}` : 'or drop a file here, to lock it or to open a locked one'; $('#pick').textContent = file ? 'Choose another' : 'Choose a file'; $('#go').textContent = locked ? 'Unlock and save' : 'Lock and save'; $('#p1').previousElementSibling.textContent = locked ? 'The password it was locked with' : 'Password'; for (const e of document.querySelectorAll('.only')) e.hidden = locked; }
+taking(async (f) => { say(''); if (f.reduce((n, x) => n + x.size, 0) > MAX) return say('That is too much for one go: 2 GB is the most.', true); await busy($('#pick'), 'Reading', async () => { file = f.length > 1 ? new File([await zip(f.map((x) => ({ name: x.name, blob: x })))], 'files.zip', { type: 'application/zip' }) : f[0]; locked = await isLocked(file); }); p1.value = p2.value = ''; show(); p1.focus(); });
+$('#eye').onclick = (e) => { const on = p1.type === 'password'; p1.type = p2.type = on ? 'text' : 'password'; e.currentTarget.textContent = on ? 'Hide' : 'Show'; };
+$('#make').onclick = async (e) => { const b = e.currentTarget; p1.value = p2.value = password(); if (p1.type === 'password') $('#eye').click(); await copy(p1.value, 'A new password, copied. Keep it somewhere safe.', b); };
+$('#form').onsubmit = async (e) => {
+  e.preventDefault(); if (!file) return; const pass = p1.value; if (!pass) return say('Type the password first.', true);
+  if (!locked && pass.length < 8) return say('Use at least 8 characters. Longer is much harder to guess.', true); if (!locked && pass !== p2.value) return say('The two passwords are not the same.', true);
+  say(''); const b = $('#go'); let ok = false; const step = (n) => { const s = b.querySelector('.spin+span'); if (s && file.size > 2e7) s.textContent = `${locked ? 'Unlocking' : 'Locking'} ${Math.round(n * 100)}%`; };
+  await busy(b, locked ? 'Unlocking' : 'Locking', async () => { try { if (locked) { const o = await unlock(file, pass, step); save(o.blob, o.name); say(`Saved ${o.name}, ${size(o.blob.size)}.`); } else { const o = await lock(file, pass, step); save(o, file.name + '.locked'); say(`Saved ${file.name}.locked. Send the password another way, and keep it: without it nobody can open the file, and we cannot either.`); } ok = true; } catch (x) { say(x.message.length < 140 ? x.message : 'That did not work. The file may be too big for this browser.', true); } }, true); if (ok) done(b, 'Saved');
+};
+themeButton(); show();

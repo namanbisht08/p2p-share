@@ -1,6 +1,8 @@
 // The QR encoder from index.html, which keeps its own copy so the send page needs no extra download. Change both together.
+// This one also knows the larger sizes (up to 40, about 2,300 letters) for the QR code maker; index.html stops at 10.
 const QR=(()=>{
-  const ECC=[0,10,16,26,18,24,16,18,22,22,26], BLK=[0,1,1,1,2,2,4,4,4,5,5];
+  const ECC=[0,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+    BLK=[0,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49];
   const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
   const dataCap=v=>Math.floor(raw(v)/8)-ECC[v]*BLK[v];
   const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&255};
@@ -9,8 +11,8 @@ const QR=(()=>{
   const bit=(x,i)=>((x>>>i)&1)!==0;
   return function(text){
     const bytes=[...new TextEncoder().encode(text)];
-    let v=1; while(v<=10&&(4+(v<10?8:16)+bytes.length*8)>dataCap(v)*8)v++;
-    if(v>10)return null;
+    let v=1; while(v<=40&&(4+(v<10?8:16)+bytes.length*8)>dataCap(v)*8)v++;
+    if(v>40)return null;
     const bits=[]; const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
     put(4,4); put(bytes.length,v<10?8:16); bytes.forEach(b=>put(b,8));
     const cap=dataCap(v)*8; put(0,Math.min(4,cap-bits.length)); put(0,(8-bits.length%8)%8);

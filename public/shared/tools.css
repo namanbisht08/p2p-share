@@ -1,0 +1,23 @@
+/* The file and developer tools: a short heading, then the tool on plain cells, then what to know about it. */
+.tool{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-top:32px;padding-bottom:72px} .tool h1{font-size:clamp(30px,4vw,44px)} .tool .lead{margin-top:10px;font-size:17px;max-width:64ch}
+.nav a[aria-current]{box-shadow:inset 0 -2px var(--line)}
+.cell{border:1px solid var(--rule);background:var(--raise)} .pad{padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .row.low{align-items:flex-end;gap:16px} .row .end{margin-left:auto}
+.say{color:var(--ink2);font-size:15px;line-height:1.45} .say:empty{display:none} .say.bad{color:var(--bad)} .say b{color:var(--ink);font-weight:600} #say{min-height:22px} #say:empty{display:block}
+/* where files go in */
+.drop{display:grid;justify-items:center;gap:12px;padding:36px 20px;border:1px dashed var(--mut);background:var(--raise);text-align:center} .drop p{color:var(--ink2);font-size:15px} .drop.some{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;text-align:left} .over .drop{border-color:var(--line-ink);background:var(--line-tint)}
+/* one of several */
+.seg{display:inline-flex;max-width:100%;border:1px solid var(--mut);overflow-x:auto} .seg button{flex:none;min-height:44px;padding:0 16px;border:0;border-left:1px solid var(--rule);background:var(--bg);color:var(--ink2);font:550 14px/1 var(--sans);cursor:pointer} .seg button:first-child{border-left:0} .seg [aria-pressed=true]{background:var(--line-tint);color:var(--ink)} .seg :focus-visible{outline-offset:-3px}
+/* labelled fields */
+.f{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0} .f>span,.f>label{font-size:14px;color:var(--ink2)} .f.grow{flex:1 1 220px}
+.tool :is(input:not([type=checkbox],[type=range],[type=file]),select){width:100%;min-height:44px;padding:0 12px;border:1px solid var(--mut);border-radius:0;background:var(--sunk);color:var(--ink);font:16px/1.4 var(--sans)} .tool ::placeholder{color:var(--mut);opacity:1} .tool input.code{font-family:var(--mono)!important} .tool input[type=range]{width:100%;min-height:44px;margin:0}
+.chk{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink);cursor:pointer} .chk input{width:20px;height:20px;margin:0;flex:none}
+/* text in, text out */
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--rule)} .side{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0} .side+.side{border-left:1px solid var(--rule)}
+.ph{display:flex;align-items:center;min-height:44px;padding-left:16px;border-bottom:1px solid var(--rule);font:600 14px/1 var(--sans)} .ph>:first-child{margin-right:auto} .ph button{min-height:44px;padding:0 14px;border:0;background:none;color:var(--ink2);font:500 14px/1 var(--sans);cursor:pointer} .ph button:disabled{opacity:.45;cursor:default} @media (hover:hover){ .ph button:not(:disabled):hover{color:var(--ink)} }
+.tool textarea,.out{display:block;width:100%;height:min(420px,52dvh);margin:0;padding:12px 16px;overflow:auto;border:0;border-radius:0;outline:0;resize:none;background:var(--sunk);color:var(--ink);font:16px/22px var(--mono);tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:auto} .out,.tool textarea[readonly]{background:var(--raise);font-size:15px} .tool textarea:focus,.out:focus-visible{box-shadow:inset 0 0 0 1px var(--line-ink)}
+/* what to know */
+.know{display:grid;gap:8px;max-width:68ch;margin-top:16px;padding-top:24px;border-top:1px solid var(--rule)} .know h2{font-size:20px;letter-spacing:-.01em} .know p,.know li{color:var(--ink2);font-size:16px} .know ul{margin:0;padding-left:20px;display:grid;gap:6px}
+#toast{position:fixed;z-index:30;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,8px);width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;background:var(--inv);color:var(--on-inv);font-size:15px;line-height:1.4;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none} #toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media (max-width:760px){ .tool{gap:16px;padding-top:24px;padding-bottom:48px} .tool .lead{font-size:16px} .panes{grid-template-columns:minmax(0,1fr)} .side+.side{border-left:0;border-top:1px solid var(--rule)} .panes textarea,.panes .out{height:min(240px,34dvh)} .pad{padding:16px} .seg button{padding:0 13px} }
+@media (max-width:360px){ .nav a.cta{display:none} }
