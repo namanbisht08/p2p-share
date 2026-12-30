@@ -1,0 +1,35 @@
+body{grid-template-rows:auto minmax(0,1fr)} main{position:relative;min-height:0;display:grid} [hidden]{display:none!important}
+h1{font-size:clamp(40px,6vw,72px);font-weight:680;font-stretch:115%;line-height:1.04;letter-spacing:-.025em} h2{font-size:22px;line-height:1.2;letter-spacing:-.01em} p{color:var(--ink2)} p b,.words b{color:var(--ink)}
+input{min-height:48px;width:100%;padding:0 14px;border:1px solid var(--mut);border-radius:0;background:var(--sunk);color:var(--ink);font:16px var(--sans)} ::placeholder{color:var(--mut);opacity:1} label{font-size:14px;color:var(--ink2)} .err{color:var(--bad)} .err:empty{display:none} .hint{font-size:14px}
+.btn:disabled{opacity:.45;cursor:default} .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select{min-height:44px;padding:0 12px;border:1px solid var(--mut);border-radius:0;background:var(--bg);color:var(--ink);font:500 15px var(--sans)}
+/* the way in */
+#home{overflow:auto;display:grid;grid-template-columns:minmax(0,560px) minmax(0,400px);gap:48px;place-content:center;align-items:center;padding:32px 24px} #home img{width:100%;height:auto;align-self:end}
+.pitch{display:grid;gap:12px} .lead{font-size:19px;line-height:1.5;margin-bottom:12px} .go1{display:flex} .go1 .btn{min-height:48px} .facts{margin:12px 0 0;padding:0;list-style:none;color:var(--ink2);font-size:15px} .facts li{padding:10px 0;border-top:1px solid var(--rule)}
+#join{overflow:auto;place-self:center;width:min(380px,100%);padding:24px;display:grid;gap:12px} #join img{justify-self:center;height:auto} #join h2,#jsub{text-align:center}
+/* the table: paper, players, and the voice bar along the bottom */
+#hall{min-height:0;display:grid;grid-template:"stage side" minmax(0,1fr) "bar bar" auto / minmax(0,1fr) 280px}
+#stage{grid-area:stage;min-height:0;display:flex;flex-direction:column} #side{grid-area:side;min-height:0;overflow:auto;border-left:1px solid var(--rule);padding:12px;display:flex;flex-direction:column;gap:12px}
+#say{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 20px;min-height:76px;border-bottom:1px solid var(--rule)} .words{flex:1 1 200px;min-width:0} .words h2{overflow-wrap:anywhere} #say .acts{flex:1 0 100%;padding-bottom:4px} .face{flex:none;width:64px;height:64px;object-fit:contain}
+#time{flex:none;min-width:2ch;text-align:right;font:600 34px/1 var(--mono);font-variant-numeric:tabular-nums} #time.low{color:var(--bad)}
+#sheet{position:relative;flex:1;min-height:0;margin:16px;touch-action:none;user-select:none;-webkit-user-select:none;align-self:center;width:min(100% - 32px,100dvh - 240px);max-height:100%;aspect-ratio:1;background:#fff;outline:1px solid var(--rule)} #sheet canvas{position:absolute;inset:0;width:100%;height:100%} #sheet.mine{cursor:crosshair;outline:3px solid var(--line);outline-offset:3px}
+#lobby{overflow:auto;padding:28px;display:grid;gap:28px;align-content:start;max-width:720px} #ready{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px} #ready .face{width:96px;height:96px}
+#invite{display:flex;gap:28px;align-items:flex-start} #invite:empty{display:none} #invite>div:first-child{flex:1;min-width:0;display:grid;gap:14px} #invite .qr{flex:none;width:168px}
+#lobby #invite{order:-1}
+#players{list-style:none;margin:0;padding:0;display:grid;gap:4px} #players li,.pick{display:flex;align-items:center;gap:10px} #players li{min-height:52px;padding-left:10px;border:1px solid transparent}
+#players li.now{background:var(--line-tint)} #players li.away{opacity:.5} .dot{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ink)} #players li.talk .dot{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--line)} #players li.ping{border-color:var(--line)}
+.nm{flex:1;min-width:0;display:grid;line-height:1.25} .nm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .nm small{font-size:13px;color:var(--ink2)} .pts{font:600 16px/1 var(--mono);min-width:2ch;text-align:right}
+.mic,.cut{flex:none;display:grid;place-items:center;width:44px;height:44px;color:var(--ink2)} .mic .i,.cut .i,#mic .i{width:20px;height:20px} .mic.off{color:var(--mut)} .cut{border:1px solid var(--rule);background:none;cursor:pointer;color:var(--ink)} .cut[aria-pressed=true]{color:var(--bad);border-color:var(--bad)}
+.pick{flex:1;min-width:0;min-height:48px;margin-left:-10px;padding:0 10px;border:1px solid var(--mut);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer} .pick[aria-pressed=true]{background:var(--line);color:var(--on-line);border-color:var(--line)} .pick[aria-pressed=true] small{color:inherit}
+@media (hover:hover){ .cut:hover,.pick:not([aria-pressed=true]):hover{background:var(--raise);border-color:var(--ink2)} }
+#bar{grid-area:bar;display:flex;min-width:0;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)} #bar>button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 18px;border:0;border-right:1px solid var(--rule);background:none;color:var(--ink);font:600 14px var(--sans);cursor:pointer} #mic{min-width:124px} #mic.on{background:var(--line);color:var(--on-line)} #mic:disabled{color:var(--bad);cursor:default}
+#bar :focus-visible,#players :focus-visible{outline-offset:-3px} #clips{flex:1;min-width:0;border:0} #clips button:first-child{border-left:0!important}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+@media (max-width:760px){
+  #home{grid-template-columns:minmax(0,1fr);gap:20px;place-content:start;padding:24px 20px} #home img{order:-1;width:140px} .lead{font-size:17px}
+  #hall{grid-template:"stage" auto "side" minmax(0,1fr) "bar" auto / minmax(0,1fr)} [data-at=lobby] #hall{grid-template-rows:minmax(0,1fr) auto auto} [data-at=lobby] #side{max-height:34dvh}
+  #side{border-left:0;border-top:1px solid var(--rule);padding:8px 12px} #players li{min-height:48px} #say{padding:8px 16px;min-height:68px} .words h2{font-size:19px} .words p{font-size:15px;line-height:1.35}
+  #sheet{margin:10px auto;flex:none;width:min(100vw - 24px,46dvh)} #lobby{padding:20px 16px;gap:20px} #invite .qr{width:112px} #invite{gap:16px}
+  #bar>button{padding:0 14px} #hall:has(#players.many.vote) #sheet{width:min(100vw - 24px,38dvh)}
+  #players.many{grid-template-columns:repeat(2,minmax(0,1fr))} #players.many .mic,#players.many.vote :is(.cut,.pts){display:none} #players.many li{gap:8px;padding-left:8px} #players.many.vote li{padding-left:0} #players.many .pick{margin:0}
+}

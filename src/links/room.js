@@ -4,7 +4,7 @@ import { claimCode } from "../codes/code.js";
 import { STUN, TURN_API } from "../relay/turn.js";
 import { stats } from "../stats/stats.js";
 
-const MAX_MSG = 64 * 1024, PEERS_PER_LINK = 8, PEERS_PER_ROOM = 50;   // files go to 8 at a time; a whiteboard or code room holds 50
+const MAX_MSG = 64 * 1024, PEERS_PER_LINK = 8, PEERS_PER_ROOM = 50, PEERS_PER_GAME = 9;   // files go to 8 at a time; a whiteboard or code room holds 50, a game 10 with its host
 const SENDER_GRACE = 90e3, ROOM_TTL = 24 * 3600e3;
 export const CODE_TTL = 3600e3; // a short code works for an hour at most
 const TURN_TTL = 3 * 3600, TURN_FRESH = 3600e3;             // relay credentials live 3 h; a new receiver gets fresh ones after 1 h
@@ -37,7 +37,7 @@ export class Room extends DurableObject {
       await this.ctx.storage.setAlarm(meta.created + ROOM_TTL);
     } else {
       const here = this.ctx.getWebSockets("r").filter((w) => w.readyState === 1);
-      if (here.length >= (meta.kind ? PEERS_PER_ROOM : PEERS_PER_LINK)) {
+      if (here.length >= (meta.kind === "faker" ? PEERS_PER_GAME : meta.kind ? PEERS_PER_ROOM : PEERS_PER_LINK)) {
         // people who only opened the page make room for the next one; a download under way never does
         const idle = here.find((w) => !w.deserializeAttachment().go);
         if (!idle) return new Response("full", { status: 429 });

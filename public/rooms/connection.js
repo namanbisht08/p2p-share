@@ -71,6 +71,7 @@ export class Room {
     this.drop(id); const p = { ready: false, name: '', c: '' }; this.peers.set(id, p);
     const servers = await ice('ice/' + this.id + '?key=' + encodeURIComponent(this.key)); if (this.peers.get(id) !== p) return;
     const pc = (p.pc = new RTCPeerConnection({ iceServers: servers, iceTransportPolicy: POLICY })), dc = (p.dc = pc.createDataChannel('room'));
+    this.on.wire?.(pc, id);   // a game adds its voice line here, before the two ends agree on what they carry
     pc.onicecandidate = (e) => { if (e.candidate) this.signal(id, { c: e.candidate.toJSON() }); };
     pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') this.drop(id, p); };
     dc.onclose = () => this.drop(id, p);
@@ -130,7 +131,7 @@ export class Room {
       dc.onmessage = (e) => read(e.data); dc.onclose = lost;
       const hi = () => this.put(dc, pack({ t: 'name', v: this.name })); if (dc.readyState === 'open') hi(); else dc.onopen = hi;
     };
-    await pc.setRemoteDescription(d.sdp); await pc.setLocalDescription(await pc.createAnswer()); this.signal('s', { sdp: pc.localDescription.toJSON() });
+    await pc.setRemoteDescription(d.sdp); this.on.wire?.(pc, 'h'); await pc.setLocalDescription(await pc.createAnswer()); this.signal('s', { sdp: pc.localDescription.toJSON() });
   }
   heard(m, pc) {
     if (this.pc !== pc) return;
