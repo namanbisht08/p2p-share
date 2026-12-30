@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { Game, MAX, TIME } from '../public/faker/game.js'; import { PACKS, groups } from '../public/faker/words.js';
+import { Game, MAX, TIME } from '../public/faker/game.js'; import { Channel, LIMIT } from '../public/walkie/channel.js'; import { PACKS, groups } from '../public/faker/words.js';
 let seed = 5; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 function table(n) {
   let t = 1000; const got = {}, g = new Game({ all: (m, not) => g.seats.forEach((s) => s.id !== not && (got[s.id] ??= []).push(structuredClone(m))), one: (id, m) => (got[id] ??= []).push(structuredClone(m)) }, { now: () => t, rnd });
@@ -28,7 +28,7 @@ test('only the right person at the right time', () => {
   for (const m of [{ t: 'ink' }, { t: 'vote' }, { t: 'guess', word: {} }, { t: 'sit' }, { t: 'clip', k: '../x' }, { t: 'zz' }]) { g.hear('stranger', m); g.hear('g1', m); }
 });
 test('people drop out and come back', () => {
-  const x = table(4), { g } = x; assert.equal(table(2).g.start('mix'), false); g.start('mix'); x.wait(TIME.look);
+  const x = table(4), { g } = x; assert.equal(table(1).g.start('mix'), false); g.start('mix'); x.wait(TIME.look);
   const out = g.seats.find((s) => s.id !== g.r.faker && s.peer !== 'h'), keep = x.all.filter((p) => p !== out.peer); x.people(keep); const n = g.r.order.indexOf(out.id); for (let i = 0; i < 6 && g.ph === 'draw'; i++) { assert.ok(g.r.at % 4 !== n || i === 0); if (g.r.at % 4 === n) x.wait(TIME.draw > 14000 ? 100 : 0), g.done(); else draw(g); }
   g.sit('newpeer', 'secret-key-' + out.peer, 'Back'); assert.equal(g.seats.length, 4); assert.equal(x.last(out.id, 'secret').word, g.r.word);
   x.people([...keep, 'newpeer'].filter((p) => p !== g.seat(g.r.faker).peer)); x.wait(16000); assert.equal(g.ph, 'result'); assert.ok(g.r.result.off); assert.ok(g.seats.every((s) => s.score === 0));
@@ -36,5 +36,16 @@ test('people drop out and come back', () => {
 });
 test('a muted player cannot set off sounds, and nobody can flood them', () => {
   const x = table(3), { g } = x, n = () => x.got.p0.filter((m) => m.t === 'clip').length; g.hear('g1', { t: 'clip', k: 'got' }); g.hear('g1', { t: 'clip', k: 'got' }); assert.equal(n(), 1); g.hush('p1', true); x.wait(5000); g.hear('g1', { t: 'clip', k: 'got' }); assert.equal(n(), 1); g.hush('p0', true); assert.equal(g.seat('p0').hush, false);
+});
+test('two players: one draws, one guesses, and they take turns', () => {
+  const x = table(2), { g } = x; g.start('mix'); const { r } = g, a = r.artist, b = r.faker; assert.equal(x.last(a, 'secret').word, r.word); assert.deepEqual([x.last(b, 'secret').word, x.last(b, 'secret').faker], ['', false]);
+  x.wait(TIME.look); g.ink(b, line); assert.equal(r.lines.length, 0); g.ink(a, line); g.lift(a); assert.equal(g.ph, 'guess'); assert.equal(x.last(b, 'secret').options.length, 8); assert.equal(x.last(a, 'secret').options, null); g.guess(a, r.word); g.more(a); assert.equal(g.ph, 'guess');
+  g.more(b); assert.equal(g.ph, 'draw'); assert.ok(!JSON.stringify(x.got[b].filter((m) => m.t !== 'secret')).includes(`"${r.word}"`)); g.ink(a, line); g.lift(a); g.guess(b, r.word); assert.deepEqual(g.seats.map((s) => s.score), [4, 4]); assert.equal(g.r.result.lines, 2);
+  g.start('mix'); assert.equal(g.r.artist, b); x.wait(TIME.look); for (let i = 0; i < 5; i++) { assert.equal(g.ph, 'draw'); draw({ r: { order: [b], at: 0 }, ink: g.ink.bind(g), lift: g.lift.bind(g) }); g.more(g.r.faker); if (i === 4) assert.equal(g.ph, 'guess'); } x.wait(TIME.pick); assert.equal(g.ph, 'result'); assert.equal(g.r.result.won, false); assert.deepEqual(g.seats.map((s) => s.score), [4, 4]);
+  g.sit('g9', 'secret-key-g9', 'Third'); g.start('mix'); assert.equal(g.r.duo, false); assert.equal(g.r.order.length, 3);
+});
+test('walkie-talkie: one at a time', () => {
+  let t = 0; const c = new Channel(() => {}, () => t); c.hear('a', { t: 'ask' }); assert.equal(c.floor, ''); for (const id of ['h', 'a', 'b']) c.hear(id, { t: 'in' }); c.hear('a', { t: 'ask' }); c.hear('b', { t: 'ask' }); c.hear('b', { t: 'over' }); assert.equal(c.floor, 'a');
+  t = LIMIT - 1; c.tick(); assert.equal(c.floor, 'a'); t++; c.tick(); assert.equal(c.floor, ''); c.hear('b', { t: 'ask' }); c.people(['h', 'a']); assert.equal(c.floor, ''); assert.deepEqual(c.inn, ['h', 'a']);
 });
 test('words: enough in every group, none twice', () => { for (const p of Object.keys(PACKS)) for (const [cat, w] of groups(p)) { assert.ok(w.length >= 8, cat); assert.equal(new Set(w).size, w.length, cat); } const all = groups('mix').flatMap(([, w]) => w); assert.equal(new Set(all).size, all.length); });

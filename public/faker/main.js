@@ -1,12 +1,12 @@
 // The Find the Faker page. The host's tab keeps the rules (game.js); every tab, the host's too, only shows what it is told.
-import { $, copy, el, guardLeave, icon, themeButton, toast, typing } from '../shared/ui.js';
+import { $, el, guardLeave, icon, themeButton, toast, typing } from '../shared/ui.js';
 import { Room } from '../rooms/connection.js';
-import { qrSvg } from '../rooms/qr.js';
-import { Game, MIN } from './game.js';
+import { invite } from '../rooms/invite.js';
+import { Game, LINES, MIN } from './game.js';
 import { sharePicture } from './picture.js';
 import { Sheet } from './sheet.js';
 import { sound } from './sounds.js';
-import { Voice } from './voice.js';
+import { Voice } from '../voice/voice.js';
 import { PACKS } from './words.js';
 
 const MIC = '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>', OFF = MIC + '<path d="M4 3l16 18"/>';
@@ -50,7 +50,7 @@ function take(m) {
   else if (m.t === 'clip') { if (joined) { sound.play(m.k); const li = $(`#players [data-id="${m.by}"]`); li?.classList.add('ping'); setTimeout(() => li?.classList.remove('ping'), 1200); } }
 }
 function moment(was) {
-  if (S.ph !== was.ph) { if (S.ph === 'look') sound.play('join'); if (S.ph === 'vote') sound.play('many'); if (S.ph === 'guess') sound.play('big'); if (S.ph === 'result') sound.play(S.result.off ? 'slow' : S.result.won ? 'got' : 'tada'); }
+  if (S.ph !== was.ph) { if (S.ph === 'look') sound.play('join'); if (S.ph === 'vote') sound.play('many'); if (S.ph === 'guess' && !S.duo) sound.play('big'); if (S.ph === 'result') sound.play(S.result.off ? 'slow' : S.duo ? (S.result.won ? 'tada' : 'trombone') : S.result.won ? 'got' : 'tada'); }
   if (may() && !(was.ph === 'draw' && was.turn === me)) { sound.play('sent'); navigator.vibrate?.(80); }
 }
 setInterval(() => {   // the clock
@@ -71,6 +71,7 @@ const packs = () => { const s = el('select', { id: 'pack', 'aria-label': 'Words'
 function say() {
   const r = S.result, mineNow = S.turn === me, inn = my()?.in, clock = el('b', { id: 'time', 'aria-hidden': 'true' }), t = (title, sub, pose, ...kids) => [pose && face(pose), el('div', { className: 'words' }, el('h2', { textContent: title }), sub && el('p', {}, ...[].concat(sub))), S.left ? clock : null, kids.filter(Boolean).length ? el('div', { className: 'acts' }, ...kids.filter(Boolean)) : null];
   const card = !inn ? 'You are watching this round. You play from the next one.' : mine.faker ? ['You are the faker. Topic: ', el('b', { textContent: S.cat })] : ['Your word: ', el('b', { textContent: mine.word }), ' (' + S.cat + ')'];
+  if (S.duo && S.ph !== 'result') return pair(t, inn, card);
   if (S.ph === 'look') return !inn ? t('A round is starting', card, 'wave') : mine.faker ? t('You are the faker', ['Everyone else knows the word. You only know the topic: ', el('b', { textContent: S.cat }), '. Blend in.'], 'shocked') : t(mine.word, `Everyone knows this word except the faker. Hint at it, but not too clearly. Topic: ${S.cat}`, 'magnify');
   if (S.ph === 'draw') return t(mineNow ? 'Your turn: draw one line' : name(S.turn) + ' is drawing', card);
   if (S.ph === 'vote') return t('Who is the faker?', !inn ? card : voted ? `You picked ${name(voted)}. ${S.players.filter((p) => p.voted).length} of ${S.players.filter((p) => p.in && p.here).length} have voted.` : 'Talk it over, then pick a name.');
@@ -78,7 +79,16 @@ function say() {
   if (S.ph !== 'result') return [];
   const [a, b, pose] = ending(r); return t(a, b, pose, next('Next round') || el('p', { className: 'hint', textContent: 'The host starts the next round.' }), game && packs(), button('pic', 'Save picture', () => sharePicture(sheet.items, [a, b], `/courier/${pose}.webp?v=3`)));
 }
+// two players: one draws, one guesses
+function pair(t, inn, card) {
+  const draws = S.artist === me, artist = name(S.artist), other = S.players.find((p) => p.in && p.id !== S.artist)?.name, topic = ['Topic: ', el('b', { textContent: S.cat })], worth = LINES + 1 - S.lap;
+  if (!inn) return t(artist + ' draws, ' + other + ' guesses', card);
+  if (S.ph === 'look') return draws ? t(mine.word, `Draw this for ${other}, one line at a time. Topic: ${S.cat}`, 'magnify') : t(artist + ' has a word for you', ['You see one line at a time. The fewer you need, the more points you both get. ', ...topic], 'think');
+  if (S.ph === 'draw') return draws ? t(`Your turn: line ${S.lap} of ${LINES}`, card) : t(`${artist} is drawing line ${S.lap} of ${LINES}`, topic);
+  return draws ? t(other + ' is guessing', card) : t('What is it?', `Right now it is worth ${worth} ${worth === 1 ? 'point' : 'points'}. A wrong guess ends the round.`, null, ...(mine.options || []).map((w) => button('w' + w, w, () => tell({ t: 'guess', word: w }))), S.lap < LINES && button('more', 'One more line', () => tell({ t: 'more' }), 'go'));
+}
 function ending(r) {
+  if (r.duo) return r.off ? ['Round stopped', `Someone left. The word was ${r.word}.`, 'sad'] : r.won ? [`Got it in ${r.lines} ${r.lines === 1 ? 'line' : 'lines'}`, `The word was ${r.word}. ${LINES + 1 - r.lines} ${r.lines === LINES ? 'point' : 'points'} each.`, 'celebrate'] : ['Not this time', `The word was ${r.word}` + (r.guess ? `, not ${r.guess}.` : '.'), 'sad'];
   const n = r.faker === me ? 'You' : r.name, was = r.faker === me ? 'were' : 'was'; if (r.off) return ['Round stopped', `Someone left. ${n} ${was} the faker and the word was ${r.word}.`, 'sad'];
   if (!r.caught) return [`${n} got away with it`, `${n} ${was} the faker. The word was ${r.word}.`, r.faker === me ? 'celebrate' : 'shocked'];
   return r.won ? [`Caught, but ${n === 'You' ? 'you' : n} still won`, `${n} ${was} the faker and guessed the word: ${r.word}.`, r.faker === me ? 'celebrate' : 'sad'] : [`${n} got caught`, `The word was ${r.word}.` + (r.guess ? ` ${n} guessed ${r.guess}.` : ''), r.faker === me ? 'sad' : 'celebrate'];
@@ -94,17 +104,13 @@ function row(p) {
   return li;
 }
 let invited = '';
-function invite() {
-  const k = room.code + room.id; if (k === invited) return; invited = k; if (!game) return $('#invite').replaceChildren();
-  const qr = el('div', { className: 'qr' }); qr.innerHTML = qrSvg(room.link); const c = el('button', { type: 'button', id: 'copy', className: 'btn go', textContent: 'Copy link', onclick: () => copy(room.link, 'Link copied') });
-  $('#invite').replaceChildren(el('div', {}, el('h2', { textContent: 'Get your friends in' }), el('span', { className: 'lnk', id: 'url', textContent: room.link.replace(/^https?:\/\//, '') }), el('div', { className: 'acts' }, c, navigator.share && button('share', 'Share…', () => navigator.share({ url: room.link }).catch(() => {}))), room.code && el('p', {}, 'Or type ', el('b', { className: 'cv', textContent: room.code.toUpperCase() }), ' at ' + location.host + ' within the hour.'), el('p', { textContent: 'Keep this tab open: the game and the voices run through it.' })), qr);
-}
+function inviting() { const k = room.code + room.id; if (k === invited) return; invited = k; $('#invite').replaceChildren(...(game ? invite(room, 'Get your friends in', 'Keep this tab open: the game and the voices run through it.') : [])); }
 function draw() {
   const at = !room.role ? 'home' : !joined ? 'join' : S.ph === 'lobby' ? 'lobby' : 'play'; document.body.dataset.at = at; $('#home').hidden = at !== 'home'; $('#join').hidden = at !== 'join'; $('#hall').hidden = at === 'home' || at === 'join'; $('#sheet').hidden = $('#say').hidden = at !== 'play'; $('#lobby').hidden = at !== 'lobby';
   const note = room.note, live = $('#live'); live.textContent = note; live.hidden = !note || at === 'home'; $('#room').hidden = !room.role; $('#room').textContent = game ? 'End game' : 'Leave';
   if (at === 'join') { const n = S.players.filter((p) => p.here).length; $('#jsub').textContent = room.ready ? (n ? S.players.filter((p) => p.here).map((p) => p.name).join(', ') + (n === 1 ? ' is' : ' are') + ' here.' : '') : 'Finding the game.'; for (const b of [$('#talk'), $('#quiet')]) b.disabled = !room.ready; return; }
-  if (at === 'home') return; invite();
-  if (at === 'lobby') { const n = S.players.filter((p) => p.here).length; fill($('#ready'), game ? [el('p', { textContent: enough() ? `${n} players are in.` : `${n} in. You need ${MIN} or more, up to 10.` }), el('div', { className: 'acts' }, next('Start round'), packs())] : [face('wave'), el('div', {}, el('h2', { textContent: 'You are in' }), el('p', { textContent: 'The host starts the round when everyone is here.' }))]); }
+  if (at === 'home') return; inviting();
+  if (at === 'lobby') { const n = S.players.filter((p) => p.here).length; fill($('#ready'), game ? [el('p', { textContent: !enough() ? 'Waiting for someone to join. Best with 4 or more, up to 10.' : n === 2 ? '2 are in: one draws, the other guesses. With 3 or more, one of you is the faker.' : `${n} players are in.` }), el('div', { className: 'acts' }, next('Start round'), packs())] : [face('wave'), el('div', {}, el('h2', { textContent: 'You are in' }), el('p', { textContent: 'The host starts the round when everyone is here.' }))]); }
   else $('#ready').replaceChildren();
   if (at === 'play') { fill($('#say'), say()); $('#sheet').classList.toggle('mine', may()); }
   fill($('#players'), S.players.map(row)); $('#players').className = (S.players.length > 4 ? 'many ' : '') + S.ph; $('#all').hidden = !game || S.players.length < 2; const every = S.players.filter((p) => !p.host); $('#all').textContent = every.length && every.every((p) => p.hush) ? 'Unmute everyone' : 'Mute everyone';
@@ -123,5 +129,6 @@ addEventListener('pointerup', () => { if (joined) voice.wake(); }, true);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { room.awake(); if (joined) voice.wake(); } });
 addEventListener('pagehide', (e) => { if (room.role && !e.persisted) room.close(); }); guardLeave(() => !!game && S.players.length > 1);
 const fromHash = () => { const id = (location.hash.match(/^#([a-z0-9]{6,16})$/) || [])[1]; if (id && id !== room.id) room.role ? location.reload() : room.enter(id); };
+document.readyState === 'complete' ? sound.fetch() : addEventListener('load', () => sound.fetch(), { once: true });
 addEventListener('hashchange', fromHash); themeButton(); draw(); fromHash();
 export { room, voice, sound, sheet, game, S, mine };   // for the browser tests

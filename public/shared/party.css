@@ -1,0 +1,18 @@
+/* The game and the walkie-talkie: the way in, inviting people, and who is here. */
+body{grid-template-rows:auto minmax(0,1fr)} main{position:relative;min-height:0;display:grid} [hidden]{display:none!important}
+h1{font-size:clamp(40px,6vw,72px);font-weight:680;font-stretch:115%;line-height:1.04;letter-spacing:-.025em} h2{font-size:22px;line-height:1.2;letter-spacing:-.01em} p{color:var(--ink2)} p b,.words b{color:var(--ink)}
+input{min-height:48px;width:100%;padding:0 14px;border:1px solid var(--mut);border-radius:0;background:var(--sunk);color:var(--ink);font:16px var(--sans)} ::placeholder{color:var(--mut);opacity:1} label{font-size:14px;color:var(--ink2)} .err{color:var(--bad)} .err:empty{display:none} .hint{font-size:14px}
+.btn:disabled{opacity:.45;cursor:default} .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select{min-height:44px;padding:0 12px;border:1px solid var(--mut);border-radius:0;background:var(--bg);color:var(--ink);font:500 15px var(--sans)}
+/* the way in */
+#home{overflow:auto;display:grid;grid-template-columns:minmax(0,560px) minmax(0,400px);gap:48px;place-content:center;align-items:center;padding:32px 24px} #home img{width:100%;height:auto;align-self:end}
+.pitch{display:grid;gap:12px} .lead{font-size:19px;line-height:1.5;margin-bottom:12px} .go1{display:flex} .go1 .btn{min-height:48px} .facts{margin:12px 0 0;padding:0;list-style:none;color:var(--ink2);font-size:15px} .facts li{padding:10px 0;border-top:1px solid var(--rule)}
+#join{overflow:auto;place-self:center;width:min(380px,100%);padding:24px;display:grid;gap:12px} #join img{justify-self:center;height:auto} #join h2,#jsub{text-align:center}
+#invite{display:flex;gap:28px;align-items:flex-start} #invite:empty{display:none} #invite>div:first-child{flex:1;min-width:0;display:grid;gap:14px} #invite .qr{flex:none;width:168px}
+#players{list-style:none;margin:0;padding:0;display:grid;gap:4px} #players li{display:flex;align-items:center;gap:10px;min-height:52px;padding-left:10px;border:1px solid transparent}
+#players li.now{background:var(--line-tint)} .dot{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ink)} #players li.talk .dot{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--line)}
+.nm{flex:1;min-width:0;display:grid;line-height:1.25} .nm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .nm small{font-size:13px;color:var(--ink2)}
+@media (max-width:760px){
+  #home{grid-template-columns:minmax(0,1fr);gap:20px;place-content:start;padding:24px 20px} #home img{order:-1;width:140px} .lead{font-size:17px}
+  #players li{min-height:48px} #invite .qr{width:112px} #invite{gap:16px}
+}

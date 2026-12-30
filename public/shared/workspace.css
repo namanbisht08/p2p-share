@@ -28,12 +28,4 @@ html,body{height:100%} body{display:grid;grid-template-rows:auto auto minmax(0,1
 #toast{position:fixed;z-index:30;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,8px);width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;background:var(--inv);color:var(--on-inv);font-size:15px;line-height:1.4;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}
 #toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){ #toast{transition:none} }
-/* phones: the other tools are behind one button */
-.nav .menu,#menu{display:none}
-@media (max-width:640px){
-  .nav .hide-s{display:none} .nav .menu{display:inline-flex;justify-content:center;min-width:48px;margin-right:auto;padding:0;border-right:1px solid var(--rule);color:var(--ink)} .nav .menu .i{width:20px;height:20px}
-  .nav .menu~.push{border-left:0}
-  #menu:popover-open{position:fixed;inset:calc(49px + env(safe-area-inset-top)) 0 auto;width:auto;margin:0;padding:0;border:0;border-bottom:1px solid var(--rule);background:var(--raise);color:var(--ink);display:grid}
-  #menu a{display:flex;align-items:center;min-height:52px;padding:0 20px;color:inherit;font-size:17px;font-weight:550;text-decoration:none} #menu a+a{border-top:1px solid var(--rule)} #menu a[aria-current]{background:var(--line-tint)}
-}
-@media (max-width:360px){ .nav .menu{min-width:44px} .brand{font-size:15px} .nav a.cta,#room.on .i{display:none} }   /* Send files is in the menu too */
+@media (max-width:360px){ .nav a.cta,#room.on .i{display:none} }   /* Send files is in the menu too */

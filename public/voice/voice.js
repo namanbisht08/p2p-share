@@ -1,6 +1,6 @@
 // Voice, both ways at once. Everyone's microphone goes to the host's tab, which sends each person a mix of all the
 // others. One line per guest however many play, and a person the host mutes is cut from the mix, whatever their page does.
-import { audio } from './sounds.js';
+import { audio } from './audio.js';
 
 const WANT = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }, LOUD = .015;
 export class Voice {
