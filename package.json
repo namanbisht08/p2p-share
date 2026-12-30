@@ -1,8 +1,10 @@
 {
   "name": "p2p-share",
   "private": true,
+  "type": "module",
   "description": "Send files browser to browser. A Cloudflare Worker introduces the two browsers; it never sees the files.",
   "scripts": {
+    "test": "node --test test/*.test.mjs",
     "css": "node scripts/inline-css.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

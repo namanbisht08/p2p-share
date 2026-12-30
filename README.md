@@ -8,13 +8,24 @@
 - `/7KP4XN`: a short code typed as a path. `404.html` sends it to `/?code=7KP4XN`, and the home page looks it up.
 - `/t/<code>`: the receive page. Several files arrive as one zip (stored, built in the browser as they land; streamed to disk with the File System Access API above 500 MB), or as separate files if the receiver picks that.
 - Installable: `manifest.webmanifest` with a share target. `sw.js` catches the shared files or text (`POST /share`) in the browser, holds them in memory until the page asks, and caches nothing. If a share ever reaches the Worker, it redirects to `/?share=lost` without reading the body.
-- `src/worker.js`:
+- `/board` and `/code`: a whiteboard and a shared code page, alone or in a room (see Rooms below).
+- `src/worker.js` routes requests; each feature has its own folder (`links/`, `codes/`, `guard/`, `relay/`, `stats/`). The Durable Objects:
   - `Room` Durable Object, one per link. Holds the file list (name, size, type), the sender's key, and the WebSockets that pass WebRTC offers, answers and candidates. It ends 90 s after the sender's tab goes away, after 24 h, or on Stop sharing.
   - `Stats` Durable Object, a singleton. Anonymous daily totals, kept 400 days: links made (and whether they came from a receiver's "Send your own" or the share menu), download attempts, and how each ended (finished on the same network, over the internet or through the relay; failed to connect or dropped; left early). Each link keeps its tally and adds it when it ends. The receiver reports its outcome over its WebSocket. Read with `scripts/stats.py [days]`, which sends `.stats-key` (git-ignored) as `Authorization: Bearer` to `GET /api/stats`; the Worker secret `STATS_KEY` must match.
   - `Code` Durable Object, one per short code. Maps the code to a link for up to an hour, and is deleted when the link ends.
   - `Guard` Durable Object, a singleton. Caps new links and code lookups per network per hour (it stores hashed IPs only) and relay credentials per day.
 - `public/`: the tool (`index.html`, with an inline QR encoder), the guide (`how-it-works.html`), `privacy.html`, `404.html`, the shared stylesheet `site.css` (the Express Line system, see DESIGN.md), the Overpass fonts, and security headers in `_headers`.
 - `wrangler.jsonc` runs the worker first for `/t/*` and `/api/*`. This is required: with `not_found_handling: "404-page"`, Cloudflare would otherwise answer browser navigations to receive links with the 404 page.
+
+## Rooms: whiteboard and shared code
+
+The person who starts a room is the host. Every guest connects browser to browser to the host's tab, and the host puts all changes in one order and passes them on. The server only introduces the browsers, with the same `Room` object, codes and relay as file links, so contents never reach it. Up to 8 guests. The room ends with the host's tab; guests keep their copy.
+
+- `public/rooms/`: `connection.js` (host and guest, reconnecting, view only), `panel.js` (the Share panel), `wire.js` (cuts long messages up), `qr.js`.
+- `public/board/`: `store.js` (every change, sending, undo), `items.js` (what an item is, limits, checks on what others send), `geometry.js` (picking, exact erasing), `tools.js`, `paint.js`, `view.js`, `toolbar.js`, `files.js`, `main.js`.
+- `public/code/`: `ot.js` (edits as data: apply, combine, rebase), `doc.js` (one person's copy and undo), `session.js` (ties it to the room), `editor.js`, `languages.js`, `main.js`.
+- `public/shared/`: helpers and the full-screen layout both pages use.
+- `npm test` runs the logic tests. The browser tests with several people are in the workspace's `qa/rooms-*.mjs`.
 
 ## Ads on guide pages
 
@@ -30,7 +41,7 @@ AdSense publisher `ca-pub-7301948915179677` (applied 2026-12-10). Ads load only 
 
 | Route | |
 |---|---|
-| `POST /api/room` `{files:[{name,size,type,note?}]}` | Returns `{id, key, code, codeExp}`. `note:true` on a single file marks it as text. |
+| `POST /api/room` `{files:[{name,size,type,note?}]}` | Returns `{id, key, code, codeExp}`. `note:true` on a single file marks it as text. `{kind:"board"}` or `{kind:"code"}` instead of files starts a room. |
 | `GET /api/stats?days=30` | Daily totals and rates. Needs `Authorization: Bearer <STATS_KEY>`; 404 otherwise. |
 | `GET /api/code/:code` | Returns `{id}`, 404 for an unknown code, or 429 after 30 lookups an hour from one network. |
 | `POST /api/newcode/:id` `{key}` | Issues a fresh short code for the link. Returns `{code, codeExp}`. |

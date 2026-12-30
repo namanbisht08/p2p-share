@@ -61,4 +61,4 @@ Nothing is stored. Files are not uploaded and the server never sees their conten
 1. **Nothing stored, ever.** Every feature works without file contents reaching a server. A feature that needs uploads or server-side storage does not belong here.
 2. **The receiver is a stranger.** The receive page must earn trust and get to Download in seconds, without explaining WebRTC.
 3. **Say what is happening.** Connection state, speed, path and the keep-this-tab-open rule are stated plainly, so a slow or failed transfer is never a mystery.
-4. **One job.** The product is sending files, not collecting people. Nothing gets in the way of pick, link, download.
+4. **One job.** The product is sending files, not collecting people. Nothing gets in the way of pick, link, download. The whiteboard and the shared code page are separate pages on the same browser-to-browser connection, and stay off the send and receive screens apart from a menu link.

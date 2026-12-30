@@ -1,0 +1,23 @@
+// Small page helpers shared by the whiteboard and the code page.
+export const $ = (s, el = document) => el.querySelector(s);
+export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// builds an element; text always goes in as text, never as markup
+export function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) if (k in e && k !== 'list') e[k] = v; else if (v !== false && v != null) e.setAttribute(k, v);
+  e.append(...kids.filter((x) => x != null && x !== false)); return e;
+}
+export const icon = (d) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+let timer;
+export function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('on'), 4000); }
+export async function copy(text, done = 'Copied') { try { await navigator.clipboard.writeText(text); toast(done); return true; } catch { toast('Could not copy. Select it and copy it yourself.'); return false; } }
+export function save(blob, name) { const a = el('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+export const typing = (e) => /^(input|textarea|select)$/i.test(e.target.tagName);
+export const mac = /mac|iphone|ipad/i.test(navigator.platform);
+// dark or light, for this visit only: the site keeps nothing in the browser
+export function themeButton(changed) {
+  const b = $('#theme'), root = document.documentElement;
+  b.onclick = () => { const light = root.dataset.theme !== 'light'; if (light) root.dataset.theme = 'light'; else delete root.dataset.theme; b.textContent = light ? 'Dark' : 'Light'; $('meta[name=theme-color]').content = light ? '#f7f3e8' : '#0e1311'; changed?.(); };
+}
+// nothing is stored, so closing the tab loses the work: ask first
+export function guardLeave(needed) { addEventListener('beforeunload', (e) => { if (needed()) { e.preventDefault(); e.returnValue = ''; } }); }

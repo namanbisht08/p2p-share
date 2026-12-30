@@ -1,0 +1,29 @@
+/* The full-screen pages: the bar on top, a strip of options, the work itself, and the room panel over it. */
+html,body{height:100%} body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100dvh;overflow:hidden;overscroll-behavior:none}
+.nav a[aria-current]{box-shadow:inset 0 -2px var(--line)}
+#room{display:inline-flex;gap:8px} #room .i{width:18px;height:18px} #room.on{background:var(--line);color:var(--on-line);border-color:var(--line)}
+/* options strip */
+.strip{display:flex;align-items:stretch;min-height:48px;border-bottom:1px solid var(--rule);background:var(--bg);overflow-x:auto;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip .end{margin-left:auto;display:flex;flex:none}
+.strip button:not(.sw):not(.sz),.strip select{flex:none;min-width:48px;min-height:48px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-left:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink2);font:500 13px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.strip button:disabled{color:var(--rule2);cursor:default}
+.strip button[aria-pressed=true]:not(.sw):not(.sz){background:var(--line-tint);color:var(--ink)}
+@media (hover:hover){ .strip button:not(:disabled):not(.sw):not(.sz):hover,.strip select:hover{color:var(--ink);background:var(--raise)} }
+.strip :focus-visible,.nav :focus-visible{outline-offset:-3px}
+/* who is here, or what is wrong */
+#live{position:absolute;z-index:4;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:9px 14px;background:var(--inv);color:var(--on-inv);font-size:14px;line-height:1.35;pointer-events:none}
+/* room panel */
+#panel{position:fixed;z-index:20;right:0;top:calc(49px + env(safe-area-inset-top));width:min(360px,100vw);max-height:calc(100dvh - 49px);overflow:auto;padding:20px;background:var(--raise);border:1px solid var(--rule);display:grid;gap:16px;overscroll-behavior:contain}
+#panel h2{font-size:21px;letter-spacing:-.01em} #panel p{color:var(--ink2);font-size:15px} #panel .err{color:var(--bad)} #panel .err:empty{display:none}
+#panel .fld{display:grid;gap:6px} #panel label{font-size:14px;color:var(--ink2)} #panel .fld input{min-height:44px;padding:0 12px;border:1px solid var(--mut);border-radius:0;background:var(--sunk);color:var(--ink);font:16px var(--sans)}
+#panel ::placeholder{color:var(--mut);opacity:1}
+.lrow{display:grid;gap:10px} .lnk{font:14px/1.5 var(--mono);overflow-wrap:anywhere;user-select:all}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:12px} .cv{font:600 22px/1 var(--mono);letter-spacing:.08em}
+.qr{width:148px;justify-self:center} .qr svg{width:100%}
+#people{list-style:none;margin:0;padding:12px 0;border-block:1px solid var(--rule);display:grid;gap:8px;font-size:15px} #people li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere} #people i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ink)}
+#panel .chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-block:-8px;font-size:15px;color:var(--ink);cursor:pointer} .chk input{width:20px;height:20px}
+#toast{position:fixed;z-index:30;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,8px);width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;background:var(--inv);color:var(--on-inv);font-size:15px;line-height:1.4;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){ #toast{transition:none} }
+@media (max-width:640px){ .nav .hide-s{display:none} }

@@ -59,6 +59,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;str
 .nav .push,.nav a.btn.go{margin-left:auto}
 .nav .cta,.nav a.btn.go{background:var(--inv);color:var(--on-inv);border-color:var(--inv);font-weight:600}
 @media (hover:hover){ .nav>:hover{color:var(--ink)} .nav .cta:hover,.nav a.btn.go:hover{background:var(--line);color:var(--on-line);border-color:var(--line)} }
+@media (max-width:900px){ .nav .hide-m{display:none} }
 @media (max-width:640px){ .nav .hide-s{display:none} .nav>*{padding:0 14px} }
 @media (max-width:360px){ .nav>*{padding:0 9px;letter-spacing:.04em} .brand{padding-right:8px} }
 

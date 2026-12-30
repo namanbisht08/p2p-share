@@ -66,7 +66,7 @@
       <tr><th scope="row">A random link code and sender key</th><td data-label="Why">To find the link and prove which tab is the sender</td><td data-label="Kept until">The link ends</td></tr>
       <tr><th scope="row">A six-character short code</th><td data-label="Why">So someone can type the code instead of the link</td><td data-label="Kept until">An hour, or sooner if the link ends</td></tr>
       <tr><th scope="row">Connection messages between the two browsers, which include network addresses</th><td data-label="Why">To introduce the browsers so they can connect directly. This starts when the link is opened, so the download can begin at once</td><td data-label="Kept until">Passed through, not stored</td></tr>
-      <tr><th scope="row">Daily counts: links made, download attempts, whether each finished or failed, and whether it connected directly or through the relay</th><td data-label="Why">To see whether the service works, and where it fails</td><td data-label="Kept until">400 days, as daily totals only. No IP address, link, file name or anything else that could identify you is kept with them</td></tr>
+      <tr><th scope="row">Daily counts: links and rooms made, download attempts, how many people joined rooms, whether each finished or failed, and whether it connected directly or through the relay</th><td data-label="Why">To see whether the service works, and where it fails</td><td data-label="Kept until">400 days, as daily totals only. No IP address, link, file name or anything else that could identify you is kept with them</td></tr>
       <tr><th scope="row">A SHA-256 hash of your IP address</th><td data-label="Why">To allow 20 new links and 30 code lookups an hour from one network and stop abuse</td><td data-label="Kept until">About an hour</td></tr>
     </tbody>
   </table>
@@ -85,6 +85,7 @@
   <p><b>Cloudflare</b> hosts the site and runs the server that introduces the browsers. Like any host, it processes your IP address and request details to deliver the pages, and keeps short-lived request logs for running the service.</p>
   <p><b>STUN servers</b> run by Cloudflare and Google tell each browser its own public network address, so the two can find a direct path. They see your IP address, never your files.</p>
   <p><b>A backup relay</b> run by Cloudflare passes the data along when a network blocks the direct path. The data stays encrypted between the two browsers, so the relay cannot read it, and it is not stored. Cloudflare sees both network addresses and how much was sent.</p>
+  <p><b>Whiteboard and code rooms</b> work the same way as files. What you draw or type stays in your tab until you share a room, and then goes straight between the browsers in it, through the tab of the person who started it. The server only learns that a room exists and which browsers to introduce. Names, drawings and code never reach it. Everyone in the room can see and keep a copy of what is there.</p>
   <p><b>Our button on other websites.</b> A site that adds the Send with Peer 2 Peer button loads it from simplep2p.com, so Cloudflare processes the visitor's IP address and request details to deliver it. The button sets no cookies and does no tracking.</p>
 
   <h2>Ads</h2>
