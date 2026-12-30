@@ -35,6 +35,7 @@ export class Voice {
   }
   cut(id) { const l = this.lines.get(id); if (!l) return; this.lines.delete(id); l.src.disconnect(); l.gate.disconnect(); l.el.srcObject = null; for (const o of [...this.lines.values(), this.mine]) try { o?.gate.disconnect(l.to); } catch {} }
   keep(peers) { for (const [id, l] of this.lines) if (peers.get(id)?.pc !== l.pc) this.cut(id); }
+  listen(id, may) { const l = this.lines.get(id); if (l) l.to.stream.getAudioTracks()[0].enabled = may; }   // only people at the table hear it
   gate(id, open) { const l = this.lines.get(id); if (l) l.gate.gain.value = open ? 1 : 0; }
   talking() {   // who can be heard right now
     const buf = new Float32Array(1024), loud = (v) => { v.ear.getFloatTimeDomainData(buf); let n = 0; for (const x of buf) n += x * x; return Math.sqrt(n / buf.length) > LOUD; };
