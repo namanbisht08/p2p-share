@@ -67,6 +67,8 @@ For local testing, `DEV_TURN_API`, `DEV_GRAPHQL_URL` and `DEV_WATCH_MS` in `.dev
 
 ## Develop and deploy
 
+Every push to `main` deploys to the live site through Cloudflare Workers Builds. Work on a branch and merge once the local tests pass. `npm run deploy` still works by hand, but the next push replaces it with what is on `main`.
+
 ```
 npm install
 npm run dev      # http://localhost:8787 (Durable Objects run locally)
