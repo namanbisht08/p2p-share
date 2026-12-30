@@ -16,7 +16,7 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Guard"] }, { "tag": "v2", "new_sqlite_classes": ["Code"] }, { "tag": "v3", "new_sqlite_classes": ["Stats"] }],
   "vars": {
-    "ROOMS_PER_IP_HOUR": "20",
+    "ROOMS_PER_IP_HOUR": "60",
     "CODE_TRIES_PER_HOUR": "30",     // short-code lookups per network (IPv6 counted per /64)
     "TURN_DAILY_CAP": "300",
     // the relay stops (and live relay credentials are revoked) when the account's TURN egress over 31 days reaches this;

@@ -21,7 +21,7 @@ export async function api(req, env, url, ctx) {
     const files = kind ? [] : cleanFiles(body?.files);
     if (!files) return json({ error: "bad files" }, 400);
     const ip = req.headers.get("cf-connecting-ip") || "local";
-    if (!(await guard().allowRoom(await sha(ip), Number(env.ROOMS_PER_IP_HOUR) || 20))) return json({ error: "too many links" }, 429);
+    if (!(await guard().allowRoom(await sha(ip), Number(env.ROOMS_PER_IP_HOUR) || 60))) return json({ error: "too many links" }, 429);
     const rid = roomId(), key = token(24), exp = Date.now() + CODE_TTL;
     const code = await claimCode(env, rid, exp);
     await room(rid).init(files, key, code, rid, SRC.has(body?.src) ? body.src : "", kind);
