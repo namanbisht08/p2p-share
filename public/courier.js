@@ -43,6 +43,7 @@ class Courier{
   put(s,head,say,pose,dest){ const el=this.el, was=el.dataset.s; el.dataset.s=s; const b=this.q('.big');
     b.textContent=head||this.pct+'%'; b.classList.toggle('w',!!head); this.q('.say').textContent=say; if(dest!=null)this.q('.dest').textContent=dest; this.pose(pose);
     if(s!=='go'&&was==='go'||s!==was)clearTimeout(this.t); if(s!=='go'){ clearInterval(this.tick); this.tick=0; this.walk.cancel(); el.classList.remove('fast','slow') }
+    if(s!=='done'){ el.classList.remove('dance'); this.q('.mj')?.remove() }
     return was!==s }
   // nobody there yet; after a minute he nods off
   wait(head,say,dest,asleep){ const key=head+say; if(this.el.dataset.s==='wait'&&this.key===key)return; this.key=key; this.at(0); this.put('wait',head,say,asleep?'sleep':this.sign?'hold':'wave',dest); clearTimeout(this.t);
@@ -69,19 +70,21 @@ class Courier{
     if(this.el.dataset.s==='done'){ this.q('.dest').textContent=dest; return }
     this.at(1); this.put('done',this.o.recv?'Got it':'Delivered',say,'thumbs_up',dest); clearTimeout(this.t);
     if(!this.q('.k img'))this.q('.k').innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
-    if(!this.calm)this.cheer(); }
+    this.el.classList.add('dance'); new Image().src='/courier/moonwalk.webp?v=1'; this.calm?this.dance():this.cheer() }
+  // then he moonwalks between the tabs with the home page's bubble, until something else happens
+  dance(){ const a=document.querySelector('.hero>.mj'); if(!a||this.el.dataset.s!=='done'||this.q('.mj'))return; const c=a.cloneNode(true); c.classList.remove('mk'); this.q('.st').append(c) }
   fail(head,say,dest){ const moved=this.el.dataset.s==='go'; if(!this.put('fail',head||(this.pct?`Stopped at ${this.pct}%`:"Couldn't connect"),say,'sad',dest))return; Sound.play('fail');
     if(moved&&!this.calm)this.fell=this.q('.load').animate([{transform:'none'},{transform:'translateY(-14px) rotate(-8deg)',offset:.25},{transform:'translateY(130px) rotate(38deg)'}],{duration:700,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}) }
   photo(u){ const im=new Image(); im.alt=''; im.src=u; this.q('.k').replaceChildren(im) }
   // it arrived: he grows out of the scene with a thumbs up, winks, and settles back where he stood. Nothing here can be clicked, and it clears itself
   async cheer(){ document.getElementById('cheer')?.remove(); const box=document.createElement('div'), me=this.me; box.id='cheer'; box.setAttribute('aria-hidden','true');
     const pic=n=>{ const m=new Image(); m.alt=''; m.src=`/courier/${n}.webp${V}`; return m }, up=pic('thumbs_up'), wink=pic('wink'), him=document.createElement('div'); him.append(up,wink); box.append(him);
-    try{ await Promise.all([up.decode(),wink.decode()]) }catch{ return } if(!me.isConnected||this.el.dataset.s!=='done')return;
+    try{ await Promise.all([up.decode(),wink.decode()]) }catch{ return this.dance() } if(!me.isConnected||this.el.dataset.s!=='done')return;
     document.body.append(box); const W=innerWidth, H=innerHeight, big=Math.min(H*.86,W*1.25), T=3000, at=()=>{ const r=me.getBoundingClientRect(); return `translate(${r.left+r.width/2-big/2}px,${r.bottom-H}px) scale(${r.width/big})` }, full=`translate(${W/2-big/2}px,${big*.02}px) scale(1)`;
     him.style.width=him.style.height=big+'px'; me.style.visibility='hidden'; const ease='cubic-bezier(.3,1.35,.5,1)', back='cubic-bezier(.6,0,.2,1)';
     box.animate([{backgroundColor:'rgb(0 0 0/0)'},{backgroundColor:'rgb(0 0 0/.5)',offset:.2},{backgroundColor:'rgb(0 0 0/.5)',offset:.72},{backgroundColor:'rgb(0 0 0/0)'}],T);
     wink.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1,offset:.401},{opacity:1,offset:.6},{opacity:0,offset:.601},{opacity:0}],T);
-    const rest=()=>{ box.remove(); me.style.visibility='' };
+    const rest=()=>{ box.remove(); me.style.visibility=''; this.dance() };
     him.animate([{transform:at()},{transform:full}],{duration:T*.24,easing:ease,fill:'forwards'});
     setTimeout(()=>{ him.animate([{transform:full},{transform:at()}],{duration:T*.27,easing:back,fill:'forwards'}).finished.then(rest,rest) },T*.72) }
   end(){ clearTimeout(this.t); clearInterval(this.tick); this.tick=0; this.walk.cancel(); this.ro.disconnect() }
