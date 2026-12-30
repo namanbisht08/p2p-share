@@ -173,13 +173,18 @@ export class Room extends DurableObject {
       for (const ws of this.ctx.getWebSockets("r")) server.send(JSON.stringify({ t: "join", peer: ws.deserializeAttachment().peer }));
       await this.ctx.storage.setAlarm(meta.created + ROOM_TTL);
     } else {
-      if (this.ctx.getWebSockets("r").length >= PEERS_PER_ROOM) return new Response("full", { status: 429 });
+      const here = this.ctx.getWebSockets("r").filter((w) => w.readyState === 1);
+      if (here.length >= PEERS_PER_ROOM) {
+        // people who only opened the page make room for the next one; a download under way never does
+        const idle = here.find((w) => !w.deserializeAttachment().go);
+        if (!idle) return new Response("full", { status: 429 });
+        await this.gone(idle); try { idle.close(4009, "idle"); } catch {}
+      }
       const peer = hex(6), pkey = token(18);
       this.ctx.acceptWebSocket(server, ["r", "p:" + peer]);
       server.serializeAttachment({ role: "r", peer, pkey });
       server.send(JSON.stringify({ t: "hello", peer, pkey }));
       this.toSender({ t: "join", peer });
-      await this.tally((st) => { st.tries++; });   // a receiver socket opens only when they press Download
     }
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -190,6 +195,12 @@ export class Room extends DurableObject {
     if (typeof msg !== "string" || msg.length > MAX_MSG) return;
     let m; try { m = JSON.parse(msg); } catch { return; }
     const a = ws.deserializeAttachment();
+    // a receiver connects when the page opens; "go" says they pressed Download. A reconnect after a drop is not a new attempt.
+    if (a.role === "r" && m.go) {
+      if (a.go) return;
+      a.go = true; ws.serializeAttachment(a);
+      return m.again ? undefined : this.tally((st) => { st.tries++; });
+    }
     if (a.role === "r" && m.st) return this.outcome(a.peer, m.st, m.via);
     if (a.role === "s") {
       for (const p of this.ctx.getWebSockets("p:" + String(m.to))) { try { p.send(JSON.stringify({ t: "signal", from: "s", data: m.data })); } catch {} }
@@ -203,7 +214,7 @@ export class Room extends DurableObject {
     const a = ws.deserializeAttachment(); if (!a) return;
     if (a.role === "s") {
       if (!this.ctx.getWebSockets("s").some((w) => w !== ws)) await this.ctx.storage.setAlarm(Date.now() + SENDER_GRACE);
-    } else { this.toSender({ t: "leave", peer: a.peer }); await this.outcome(a.peer, "left"); }
+    } else { this.toSender({ t: "leave", peer: a.peer }); if (a.go) await this.outcome(a.peer, "left"); }
   }
 
   // Counting. Each receiver attempt ends once: done (and how it connected), fail (and why), or left.

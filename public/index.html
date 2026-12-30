@@ -874,7 +874,7 @@ function sender(){
     else{ sc.hold(null); if(q.parentNode!==$('#qrslot')){ $('#qrslot').append(q); q.hidden=!open } else if(first)q.hidden=!open; else if(q.hidden===open)fold(q,open) } }
   const ready=()=>sc.wait('Ready',qrOpen?'Scan my board with a phone, or send them the link.':'Send them the link. I leave when they open it.','Not open yet');
 
-  const LOST='The connection dropped. They can press Try again.'; let sc=null, lost=null;   // the courier, and why the last attempt ended early
+  const LOST='The connection dropped. It carries on from here when they are back.'; let sc=null, lost=null;   // the courier, and why the last attempt ended early
   async function start(fs){
     files=fs.slice(0,100);
     let r; try{ r=await post('room',{src,files:files.map(f=>f.note?{name:f.name,size:f.size,type:f.type,note:true}:{name:f.name,size:f.size,type:f.type})}) }catch{ r=null }
@@ -963,13 +963,15 @@ function sender(){
     if(run.length){ const p=run.reduce((a,b)=>(b.b||0)>(a.b||0)?b:a); sc.move(p.b||0,p.i); document.title=`${p.pct}% · Sending` }
     else document.title=$('#title').textContent;
   }
-  function row(p){ const li=document.createElement('li'); li.className='row'; li.innerHTML=`<span class="ic">${UP}</span><span><span class="nm">Person ${++seq}</span><span class="sub">Connecting…</span><span class="prog"><i></i></span></span><span class="meta"></span>`; $('#wholist').appendChild(li); p.li=li }
+  const names=new Map();   // which number each connection has in the list
+  function row(p,pid){ names.set(pid,++seq); const li=document.createElement('li'); li.className='row'; li.innerHTML=`<span class="ic">${UP}</span><span><span class="nm">Person ${seq}</span><span class="sub">Connecting…</span><span class="prog"><i></i></span></span><span class="meta"></span>`; $('#wholist').appendChild(li); p.li=li }
   function show(p,sub,pct,meta){ if(!p.li)return; p.li.querySelector('.sub').textContent=sub; if(pct!=null)p.li.querySelector('.prog i').style.width=pct+'%'; if(meta!=null)p.li.querySelector('.meta').textContent=meta }
   function finished(p,sub){ p.state='done'; p.pct=100; halt(p); lost=null; play('sent'); show(p,sub,100,fmt(total(files))); const ic=p.li.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK; refresh() }
 
   async function join(pid){
+    const had=peers.get(pid); if(had&&had.pc&&had.pc.connectionState==='connected'&&had.dc.readyState==='open')return;   // only our line to the server blinked: the files are still moving
     drop(pid);
-    const p={state:'new',done:0,sent:0,pct:0,via:'',timer:0,t0:0}; peers.set(pid,p); row(p); lost=null; if(!sc.load())sc.once('join'); refresh();
+    const p={state:'new',done:0,sent:0,pct:0,via:'',timer:0,t0:0}; peers.set(pid,p); row(p,pid); lost=null; if(!sc.load())sc.once('join'); refresh();
     const ice=await getIce('ice/'+room.id+'?key='+encodeURIComponent(room.key)); if(!room||peers.get(pid)!==p)return;
     const pc=new RTCPeerConnection({iceServers:ice,iceTransportPolicy:POLICY}), dc=pc.createDataChannel('f',{ordered:true});
     p.pc=pc; p.dc=dc; dc.binaryType='arraybuffer'; dc.bufferedAmountLowThreshold=LOW;
@@ -977,15 +979,19 @@ function sender(){
     pc.onconnectionstatechange=()=>{ if(pc.connectionState==='failed'&&p.state!=='done'){ show(p,"Couldn't connect. Their network may block it.",null,''); p.state='failed'; lost='One of the networks may block it. They can try again.'; refresh() } };
     dc.onopen=()=>{ show(p,'Connected',0,'');
       const tick=()=>linkInfo(pc).then(i=>{ if(!i)return; p.via=pathText(i); if(p.state==='new')show(p,'Connected '+p.via,null,null) }); tick(); p.timer=setInterval(tick,2000);
-      dc.send(JSON.stringify({t:'meta',files:files.map(f=>({name:f.name,size:f.size,type:f.type}))})) };
+      dc.send(JSON.stringify({t:'meta',files:files.map(f=>({name:f.name,size:f.size,type:f.type})),stream:true})) };
     dc.onmessage=e=>{ let m; try{m=JSON.parse(e.data)}catch{return}
-      if(m.t==='get'&&files[m.i]) send(p,m.i);
+      if(m.t==='get'&&files[m.i]){ p.done=Math.max(p.done,m.i); send(p,m.i,m.o,m.all===true) }   // files before this one already arrived on an earlier connection
       else if(m.t==='got'){ p.done++; if(p.done>=files.length&&p.state!=='done') finished(p,files.length>1?`Got ${both(files.length)}`:'Got it') } };
     dc.onclose=()=>{ halt(p); if(p.state==='sending'){ p.state='stopped'; lost=LOST; show(p,'Stopped before the end',null,null); refresh() } };
     await pc.setLocalDescription(await pc.createOffer());
     sig(pid,{sdp:pc.localDescription.toJSON()});
   }
-  async function signal(pid,d){ const p=peers.get(pid); if(!p||!p.pc||!d)return;
+  async function signal(pid,d){ const p=peers.get(pid); if(!p||!d)return;
+    if(typeof d.was==='string'&&names.has(d.was)&&d.was!==pid){   // the same person on a new connection: keep their number, and let go of the dead one
+      if(names.get(pid)===seq)seq--; names.set(pid,names.get(d.was)); p.li.querySelector('.nm').textContent='Person '+names.get(pid);
+      const old=peers.get(d.was); if(old&&old.state!=='done'){ drop(d.was); refresh() } return }
+    if(!p.pc)return;
     try{ if(d.sdp) await p.pc.setRemoteDescription(d.sdp); else if(d.c) await p.pc.addIceCandidate(d.c) }catch{} }
   function left(pid){ const p=peers.get(pid); if(!p)return; halt(p);
     if(p.state==='done')return refresh();
@@ -995,24 +1001,28 @@ function sender(){
     if(p.li)p.li.remove(); peers.delete(pid); try{p.pc&&p.pc.close()}catch{} refresh() }
   function drop(pid){ const p=peers.get(pid); if(!p)return; halt(p); try{p.pc&&p.pc.close()}catch{} if(p.li)p.li.remove(); peers.delete(pid) }
 
-  async function send(p,i){
-    const f=files[i], dc=p.dc, sent0=files.slice(0,i).reduce((a,f)=>a+f.size,0), all=total(files);
-    p.state='sending'; p.i=i; if(!p.t0)p.t0=performance.now(); refresh();
-    // progress keeps moving while queued bytes drain, long after the loop has handed them over
-    if(!p.tick)p.tick=setInterval(()=>report(p),250);
-    dc.send(JSON.stringify({t:'file',i,size:f.size}));
-    let o=0;
-    while(o<f.size){
-      if(dc.readyState!=='open')return;
-      if(dc.bufferedAmount>HIGH) await new Promise(r=>{dc.onbufferedamountlow=()=>{dc.onbufferedamountlow=null;r()}});
-      const buf=await f.slice(o,o+CH).arrayBuffer(); if(dc.readyState!=='open')return;
-      dc.send(buf); o+=buf.byteLength; p.q=sent0+o;
+  // from file i, starting at byte o; with "all", every file after it too, so they never wait for the next request
+  async function send(p,i,o,all){
+    const dc=p.dc; o=Number.isInteger(o)&&o>0&&o<=files[i].size?o:0;
+    if(!p.t0){ p.t0=performance.now(); p.from=files.slice(0,i).reduce((a,f)=>a+f.size,0)+o }
+    for(;i<files.length;i++,o=0){
+      const f=files[i], sent0=files.slice(0,i).reduce((a,f)=>a+f.size,0); p.state='sending'; p.i=i; refresh();
+      // progress keeps moving while queued bytes drain, long after the loop has handed them over
+      if(!p.tick)p.tick=setInterval(()=>report(p),250);
+      dc.send(JSON.stringify({t:'file',i,size:f.size,o}));
+      while(o<f.size){
+        if(dc.readyState!=='open')return;
+        if(dc.bufferedAmount>HIGH) await new Promise(r=>{dc.onbufferedamountlow=()=>{dc.onbufferedamountlow=null;r()}});
+        const buf=await f.slice(o,o+CH).arrayBuffer(); if(dc.readyState!=='open')return;
+        dc.send(buf); o+=buf.byteLength; p.q=sent0+o;
+      }
+      dc.send(JSON.stringify({t:'end',i})); p.sent=Math.max(p.sent,i+1);
+      if(!all)return;
     }
-    dc.send(JSON.stringify({t:'end',i})); p.sent=Math.max(p.sent,i+1);
   }
 
   function report(p){ if(p.state!=='sending'||!p.dc)return; const all=total(files), s=Math.max(0,(p.q||0)-p.dc.bufferedAmount); p.pct=Math.floor(s/all*100); p.b=s;
-    show(p,[files.length>1?`Sending ${p.i+1} of ${files.length}`:'Sending',s>0&&fmt(s/Math.max(.5,(performance.now()-p.t0)/1000))+'/s',p.via].filter(Boolean).join(' · '),p.pct,s>0?`${fmt(s)} of ${fmt(all)}`:''); paint() }
+    show(p,[files.length>1?`Sending ${p.i+1} of ${files.length}`:'Sending',s>p.from&&fmt((s-p.from)/Math.max(.5,(performance.now()-p.t0)/1000))+'/s',p.via].filter(Boolean).join(' · '),p.pct,s>0?`${fmt(s)} of ${fmt(all)}`:''); paint() }
   const halt=p=>{ clearInterval(p.timer); clearInterval(p.tick); p.tick=0 };
   function end(closeRoom){
     if(closeRoom&&room) navigator.sendBeacon(API+'close/'+room.id,new Blob([JSON.stringify({key:room.key})],{type:'text/plain'}));
@@ -1041,7 +1051,7 @@ async function receiver(id){
   const info=await check();
   if(info==='gone')return closed("These files aren't available any more.");
   if(info==='error')return unreachable();
-  files=info.files; const online=info.online!==false;
+  files=info.files; let online=info.online!==false;
   const f=files[0], many=files.length>1, all=total(files), photo=files.find(x=>IMG.test(x.type)), note=!many&&f.note===true;
   if(note){ BASE='Text for you'; document.title=BASE }
   $('#title').textContent=note?'Text for you':many?`${files.length} files for you`:'A file for you';
@@ -1062,7 +1072,9 @@ async function receiver(id){
   const status=(k,t,announce)=>{ $('#dot').className='dot '+k; $('#st').textContent=t; if(announce)say(t) };
   $('#get').onclick=()=>go(); if($('#sep')) $('#sep').onclick=()=>{ sepChosen=true; go() };
 
-  let ws, pc, dc, me, pkey, pending=[], early=[], cur=null, got=0, t0=0, writer=null, wq=Promise.resolve(), started=false, attempt=0, viaTimer=0, said=0, saved=[], text='', opened=false, lastKind='';
+  // started: they pressed Download. want: and we may receive now. fin: the last file is complete.
+  // A drop keeps cur (the file under way), nf (files finished), got and the zip, so the next connection carries on from there.
+  let ws, pc, dc, me, pkey, pending=[], early=[], cur=null, nf=0, skip=0, got=0, got0=0, t0=0, writer=null, wq=Promise.resolve(), started=false, want=false, fin=false, begun=false, stream=false, tries=0, slowT=0, againT=0, idleT=0, viaTimer=0, said=0, saved=[], text='', opened=false, lastKind='';
   // the outcome of this attempt, for the anonymous daily totals: done (and how it connected) or fail (and why)
   const report=(st,via)=>{ try{ if(ws&&ws.readyState===1) ws.send(JSON.stringify({st,via})) }catch{} };
   const reportDone=()=>{ const conn=pc; if(!conn)return report('done',lastKind); linkInfo(conn).then(i=>report('done',(i&&i.kind)||lastKind),()=>report('done',lastKind)) };
@@ -1070,34 +1082,49 @@ async function receiver(id){
   let zip=null, zparts=null, sepChosen=false; const ZIPNAME=`peer2peer-${id}.zip`;
   const sig=data=>{ if(ws&&ws.readyState===1)ws.send(JSON.stringify({to:'s',data})) };
   const NOCONN="Couldn't connect. One of your networks may block it; try Wi-Fi or another network.";
+  const DROPPED='The connection dropped before the end.', WAITS=[500,2000,4000,8000,15000,30000];   // how long to wait before each new try
   const busy=on=>{ const b=$('#get'); b.disabled=on; b.classList.toggle('busy',on) };
 
   async function go(){
-    if(started)return; started=true; const zipped=many&&!sepChosen;
-    // big downloads stream to a file on disk where the browser allows it, instead of filling memory
-    if((zipped||!many)&&(zipped?all:f.size)>=SAVE_PICKER_MIN&&window.showSaveFilePicker){
-      try{ const h=await showSaveFilePicker(zipped?{suggestedName:ZIPNAME,types:[{description:'Zip archive',accept:{'application/zip':['.zip']}}]}:{suggestedName:f.name}); writer=await h.createWritable() }catch{ started=false; return }
+    if(started)return; started=true; clearTimeout(idleT); const zipped=many&&!sepChosen, resume=got>0||nf>0||!!cur;
+    if(!resume){
+      // big downloads stream to a file on disk where the browser allows it, instead of filling memory
+      if((zipped||!many)&&(zipped?all:f.size)>=SAVE_PICKER_MIN&&window.showSaveFilePicker&&!writer){
+        try{ const h=await showSaveFilePicker(zipped?{suggestedName:ZIPNAME,types:[{description:'Zip archive',accept:{'application/zip':['.zip']}}]}:{suggestedName:f.name}); writer=await h.createWritable() }catch{ started=false; return }
+      }
+      wq=Promise.resolve(); zip=null; zparts=null;
+      if(zipped){ zparts=[]; zip=zipper(b=>{ if(writer) wq=wq.then(()=>writer.write(b)); else zparts.push(b) }) }
     }
-    wq=Promise.resolve(); zip=null; zparts=null;
-    if(zipped){ zparts=[]; zip=zipper(b=>{ if(writer) wq=wq.then(()=>writer.write(b)); else zparts.push(b) }) }
     if($('#sep')) $('#sep').hidden=true; if(!zipped&&$('#multi')) $('#multi').hidden=false;
-    busy(true); $('#get').textContent='Connecting…'; status('wait','Connecting to the sender…',true); sc.think('Connecting','Finding their tab.');
-    const my=++attempt; ws=new WebSocket(WS+id); const sock=ws;
-    sock.onmessage=ev=>{ const m=JSON.parse(ev.data);
-      if(m.t==='hello'){ me=m.peer; pkey=m.pkey; setup().catch(()=>fail("Couldn't start the connection. Try again.")) }
-      else if(m.t==='signal') onSignal(m.data);
-      else if(m.t==='closed'){ if(got<all) fail('The sender stopped sharing.') } };
-    sock.onclose=()=>{ if(sock===ws&&got<all&&(!dc||dc.readyState!=='open')) fail("Couldn't reach the sender. They may have closed their tab.") };
-    setTimeout(()=>{ if(my===attempt&&started&&got===0&&(!dc||dc.readyState!=='open')) fail(NOCONN) },30000);
+    busy(true); want=true; tries=0;
+    if(dc&&dc.readyState==='open'&&pc.connectionState==='connected'){ press(); return begin() }
+    $('#get').textContent='Connecting…'; status('wait','Connecting to the sender…',true); sc.think('Connecting','Finding their tab.');
+    if(dc||!pc||!ws||ws.readyState>1){ hang(); link() } else{ press(); watch() }
   }
+  // tell the server this is a real download and not only someone looking; it keeps the place and counts the attempt once
+  const press=()=>{ try{ if(ws&&ws.readyState===1) ws.send(JSON.stringify({go:1,again:tries>0})) }catch{} };
+  const watch=()=>{ clearTimeout(slowT); slowT=setTimeout(()=>{ if(want&&(!dc||dc.readyState!=='open')) fail(NOCONN) },30000) };
+  // the way to the sender: opened as soon as the page is, so pressing Download starts at once
+  function link(){
+    clearTimeout(againT); againT=0; const sock=ws=new WebSocket(WS+id), was=me; if(want)watch();
+    sock.onmessage=ev=>{ if(sock!==ws)return; const m=JSON.parse(ev.data);
+      if(m.t==='hello'){ me=m.peer; pkey=m.pkey; if(want)press(); if(was)sig({was}); setup().catch(()=>fail("Couldn't start the connection. Try again.")) }
+      else if(m.t==='signal') onSignal(m.data);
+      else if(m.t==='closed') fail('The sender stopped sharing.',true) };
+    sock.onclose=()=>{ if(sock===ws&&(!dc||dc.readyState!=='open')) fail("Couldn't reach the sender. They may have closed their tab.") };
+  }
+  function hang(){ const w=ws, c=pc; ws=pc=dc=null; early=[]; pending=[]; stream=false; clearTimeout(slowT); clearTimeout(idleT); clearInterval(viaTimer); try{w&&w.close()}catch{} try{c&&c.close()}catch{} }
+  function begin(){ begun=opened=true; clearTimeout(slowT); status('ok','Connected. Receiving…',true); $('#get').textContent=Math.floor(got/Math.max(1,all)*100)+'%'; t0=performance.now(); got0=got; sc.move(got,cur?cur.i:nf); ask(cur?cur.i:nf,cur?cur.n:0); track() }
   async function setup(){
-    const ice=await getIce('ice/'+id+'?peer='+encodeURIComponent(me)+'&pkey='+encodeURIComponent(pkey));
-    pc=new RTCPeerConnection({iceServers:ice,iceTransportPolicy:POLICY});
-    pc.onicecandidate=e=>{ if(e.candidate)sig({c:e.candidate.toJSON()}) };
-    pc.onconnectionstatechange=()=>{ if(pc&&pc.connectionState==='failed'&&got<all) fail(NOCONN) };
-    pc.ondatachannel=e=>{ dc=e.channel; dc.binaryType='arraybuffer';
-      dc.onopen=()=>{ opened=true; status('ok','Connected. Receiving…',true); $('#get').textContent='0%'; t0=performance.now(); sc.move(0,0); ask(0); track() };
-      dc.onmessage=onData; dc.onclose=()=>{ if(got<all) fail('The connection dropped before the end.') } };
+    const sock=ws, ice=await getIce('ice/'+id+'?peer='+encodeURIComponent(me)+'&pkey='+encodeURIComponent(pkey)); if(sock!==ws)return;
+    const conn=pc=new RTCPeerConnection({iceServers:ice,iceTransportPolicy:POLICY});
+    conn.onicecandidate=e=>{ if(e.candidate&&conn===pc)sig({c:e.candidate.toJSON()}) };
+    // "disconnected" can heal by itself, but carrying on over a new connection is quicker than waiting it out
+    let sick=0; conn.onconnectionstatechange=()=>{ clearTimeout(sick); if(conn!==pc)return; const s=conn.connectionState, dead=()=>{ if(conn===pc)fail(opened&&dc?DROPPED:NOCONN) };
+      if(s==='failed')dead(); else if(s==='disconnected')sick=setTimeout(dead,5000) };
+    conn.ondatachannel=e=>{ if(conn!==pc)return; const ch=dc=e.channel; ch.binaryType='arraybuffer';
+      ch.onopen=()=>{ if(ch!==dc)return; if(want)return begin(); if(!online){ online=true; ready(); status('ok','The sender is online. Their tab must stay open until you have everything.') } };
+      ch.onmessage=e=>{ if(ch===dc)onData(e) }; ch.onclose=()=>{ if(ch===dc)fail(DROPPED) } };
     for(const d of early.splice(0)) await onSignal(d);
   }
   async function onSignal(d){
@@ -1105,31 +1132,36 @@ async function receiver(id){
     try{ if(d.sdp){ await pc.setRemoteDescription(d.sdp); await pc.setLocalDescription(await pc.createAnswer()); sig({sdp:pc.localDescription.toJSON()}); for(const c of pending.splice(0))await pc.addIceCandidate(c) }
       else if(d.c){ if(pc.remoteDescription)await pc.addIceCandidate(d.c); else pending.push(d.c) } }catch{}
   }
-  const ask=i=>dc.send(JSON.stringify({t:'get',i}));
+  const tell=m=>{ try{ dc.send(JSON.stringify(m)) }catch{} };   // the line may be gone already; what arrived still counts
+  const ask=(i,o)=>tell({t:'get',i,o:o||0,all:true});
   function track(){ clearInterval(viaTimer); const conn=pc;
     const tick=()=>linkInfo(conn).then(i=>{ if(!i||conn!==pc)return; lastKind=i.kind; const v=$('#via'); v.textContent='Connected '+pathText(i); v.hidden=false });
     tick(); viaTimer=setInterval(tick,2000) }
   let last=0;
   function onData(e){
     if(typeof e.data==='string'){ const m=JSON.parse(e.data);
-      if(m.t==='file'){ cur={i:m.i,size:m.size,n:0,chunks:[]}; if(zip) zip.begin(files[m.i].name,files[m.i].size) }
+      if(m.t==='meta') stream=m.stream===true;   // a sender's tab from before this release waits to be asked for each file
+      else if(m.t==='file'&&m.i===(cur?cur.i:nf)){
+        if(cur) skip=Math.max(0,cur.n-(m.o||0));   // carrying on: drop anything an older sender sends twice
+        else{ skip=0; cur={i:m.i,size:m.size,n:0,chunks:[]}; if(zip) zip.begin(files[m.i].name,files[m.i].size) } }
       else if(m.t==='end'&&cur&&cur.i===m.i) finish(cur);
       return }
-    if(!cur)return; const b=e.data; cur.n+=b.byteLength; got+=b.byteLength;
+    if(!cur)return; let b=e.data; if(skip){ const k=Math.min(skip,b.byteLength); skip-=k; if(k===b.byteLength)return; b=b.slice(k) } tries=0; cur.n+=b.byteLength; got+=b.byteLength;
     if(zip){ zip.data(b); if(!writer&&IMG.test(files[cur.i].type)) cur.chunks.push(b) }   // photos are kept too, to show them here
     else if(writer){ wq=wq.then(()=>writer.write(b)) } else cur.chunks.push(b);
     const now=performance.now(); if(now-last>200){ last=now; progress() }
   }
   function progress(){
-    const pct=Math.floor(got/all*100), rate=got/Math.max(.5,(performance.now()-t0)/1000);
-    if(started)sc.move(got,cur?cur.i:0); $('#get').textContent=`${pct}%`; document.title=`${pct}% · Receiving`;
+    const pct=Math.floor(got/all*100), rate=(got-got0)/Math.max(.5,(performance.now()-t0)/1000);
+    if(started)sc.move(got,cur?cur.i:nf); $('#get').textContent=`${pct}%`; document.title=`${pct}% · Receiving`;
     status('ok',`Receiving · ${fmt(got)} of ${fmt(all)} · ${fmt(rate)}/s`);
     const q=Math.floor(pct/25); if(q>said&&q<4){ said=q; say(`${q*25}% received`) }   // screen readers hear milestones, not every update
     if(many&&cur){ const r=$('#r'+cur.i); if(r)r.querySelector('.prog i').style.width=Math.floor(cur.n/Math.max(1,cur.size)*100)+'%' }
   }
-  const save=(u,name)=>{ const a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove() };
+  // Chrome drops all but ten downloads that start in the same second, so they leave one by one
+  let saveAt=0; const save=(u,name)=>{ const now=performance.now(); saveAt=Math.max(now,saveAt+150); setTimeout(()=>{ const a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove() },saveAt-now) };
   async function finish(c){
-    const meta=files[c.i]; progress();
+    const meta=files[c.i]; progress(); cur=null; nf=c.i+1; if(nf>=files.length)fin=true;
     if(meta.note){ text=new TextDecoder().decode(await new Blob(c.chunks).arrayBuffer()); c.chunks=null }   // shown on the page, never saved
     else if(zip){ zip.end();
       if(c.chunks.length&&IMG.test(meta.type)) sc.photo(URL.createObjectURL(new Blob(c.chunks,{type:meta.type}))); c.chunks=null;
@@ -1144,8 +1176,8 @@ async function receiver(id){
       if(all<SAVE_PICKER_MIN) saved.push({u,name:meta.name}); else if(!img) setTimeout(()=>URL.revokeObjectURL(u),60000);
     }
     if(many){ const r=$('#r'+c.i); if(r){ r.querySelector('.prog i').style.width='100%'; const ic=r.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK } }
-    dc.send(JSON.stringify({t:'got',i:c.i})); cur=null;
-    if(c.i+1<files.length) ask(c.i+1); else done();
+    tell({t:'got',i:c.i});
+    if(fin) done(); else if(!stream) ask(nf);
   }
   function done(){
     clearInterval(viaTimer); $('#via').hidden=true; if($('#multi'))$('#multi').hidden=true;
@@ -1175,14 +1207,23 @@ async function receiver(id){
     setTimeout(()=>{ const w=ws; ws=null; try{w&&w.close()}catch{} },1500);
     setTimeout(()=>{ try{pc.close()}catch{} },3000);
   }
-  function fail(msg){ if(got>=all&&all>0)return;
-    report('fail',opened||got>0?'drop':msg==='The sender stopped sharing.'?'other':'noconn');
-    status('bad',msg,true); busy(false); $('#get').textContent='Try again'; started=false; got=0; said=0; cur=null; document.title=BASE;
-    early=[]; pending=[]; clearInterval(viaTimer); $('#via').hidden=true; sc.fail('',msg===NOCONN?'Try Wi-Fi or another network.':'Try again and I start over.','Not finished');
-    const w=ws; ws=null; try{w&&w.close()}catch{} try{pc&&pc.close()}catch{} if(writer){try{writer.abort()}catch{} writer=null} pc=dc=null; zip=null; zparts=null; if($('#sep')&&!sepChosen) $('#sep').hidden=false;
+  function fail(msg,over){ if(fin)return;
+    if(!started){   // the early connection didn't work out: pressing Download tries again. The server line stays, to hear if the sender stops
+      if(over)gone(); else if(ws&&ws.readyState===1){ const c=pc; pc=dc=null; try{c&&c.close()}catch{} } else hang(); return }
+    const at=Math.floor(got/Math.max(1,all)*100), kept=got>0||nf>0, retry=!over&&begun&&tries<WAITS.length;
+    if(!tries)report('fail',begun?'drop':over?'other':'noconn');
+    hang(); $('#via').hidden=true;
+    if(retry){ status('wait',`The connection dropped. Reconnecting, then carrying on from ${at}%.`,!tries); $('#get').textContent='Reconnecting…'; sc.think('Reconnecting','I keep what I already carried.'); againT=setTimeout(link,WAITS[tries++]) }
+    else{ status('bad',msg,true); busy(false); $('#get').textContent='Try again'; started=want=false; tries=0; document.title=BASE;
+      sc.fail(at?`Stopped at ${at}%`:'',msg===NOCONN?'Try Wi-Fi or another network.':kept?'Try again and I carry on from here.':'Try again and I start over.','Not finished');
+      if(!kept){ cur=null; said=0; begun=false; zip=null; zparts=null; if(writer){try{writer.abort()}catch{} writer=null} if($('#sep')&&!sepChosen) $('#sep').hidden=false } }
     // if the link itself is gone, retrying can't help: show that instead
-    check().then(r=>{ if(r==='gone'&&!started) fadeOut(()=>{ closed("The sender stopped sharing, so nothing is available here any more."); refocus() }) });
+    if(over)setTimeout(gone,1200); else check().then(r=>{ if(r==='gone'&&!fin&&(!started||againT||!dc)) started&&begun?fail('The sender stopped sharing.',true):gone() });
   }
+  function gone(){ started=want=false; hang(); clearTimeout(againT); againT=0; if(writer){try{writer.abort()}catch{} writer=null} fin=true; fadeOut(()=>{ closed("The sender stopped sharing, so nothing is available here any more."); refocus() }) }
+  // back on a network: don't sit out the rest of the wait
+  addEventListener('online',()=>{ if(againT)link() });
+  link(); idleT=setTimeout(()=>{ if(!started)hang() },120000);   // someone only looking doesn't hold a line for long
 }
 </script>
 </body>
