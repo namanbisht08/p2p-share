@@ -9,7 +9,7 @@ export function paper(c, items, size) { c.save(); c.scale(size / SIZE, size / SI
 // parts: a drawing { items } or a line of words { by, text }, from top to bottom
 export async function sharePicture({ title, sub, src, foot, file: name, parts }) {
   const W = SIZE + PAD * 2, H = HEAD + parts.reduce((a, p) => a + (p.items ? SIZE + (parts.length > 1 ? PAD : 0) : NOTE), 0) + FOOT, can = document.createElement('canvas'), c = can.getContext('2d'); can.width = W; can.height = H;
-  c.fillStyle = '#0e1311'; c.fillRect(0, 0, W, H); const i = await load(src), left = i ? 250 : PAD; if (i) c.drawImage(i, 20, HEAD - 220, 220, 220);
+  c.fillStyle = '#0e1311'; c.fillRect(0, 0, W, H); const i = await load(src), left = i ? 250 : PAD; if (i) c.drawImage(i, 44, HEAD - 230, 172, 230);
   c.textBaseline = 'middle'; c.fillStyle = '#5fd38d'; fit(c, title, 52, W - left - PAD); c.fillText(title, left, 100); c.fillStyle = '#f3f5ef'; fit(c, sub, 34, W - left - PAD); c.fillText(sub, left, 165);
   let y = HEAD; for (const p of parts) if (p.items) { c.save(); c.translate(PAD, y); paper(c, p.items, SIZE); c.restore(); y += SIZE + PAD; } else { c.fillStyle = '#a9b3ac'; c.font = font(24); c.fillText(p.by, PAD, y + 18); c.fillStyle = '#f3f5ef'; fit(c, p.text, 40, SIZE); c.fillText(p.text, PAD, y + 62); y += NOTE; }
   c.fillStyle = '#a9b3ac'; c.font = font(26); c.fillText(foot, PAD, H - FOOT / 2);

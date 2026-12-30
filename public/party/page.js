@@ -4,7 +4,7 @@ import { $, el, guardLeave, icon, themeButton, toast, typing } from '../shared/u
 import { Room } from '../rooms/connection.js';
 import { invite } from '../rooms/invite.js';
 import { Voice } from '../voice/voice.js';
-import { face, move, react } from './buddy.js';
+import { dress, face, finish, move, pack, react } from './buddy.js';
 import { faces } from './faces.js';
 import { sound } from './sounds.js';
 import { CAMS } from './table.js';
@@ -22,9 +22,10 @@ function fill(at, kids) { const k = at.contains(document.activeElement) && docum
 // o: kind, make(out) the rules, min, lobby(n) and say() the words, begin() what start() gets, extra() a choice for the host,
 // and if needed: message(m), snapshot(), load(d), before(was), moment(was), show(at), state(p), pick(p), over(), ticks(), points, solo, pose(p): the cartoon for someone with no camera on
 export function party(o) {
+  dress(o.kind); document.body.dataset.game = o.kind;
   const voice = new Voice(), T = { S: blank, me: '', mine: {}, game: null, alone: false, voice, sound, button };
   let end = 0, ticked = '', joined = false, talk = new Set(), timers = [], seen = '', invited = '', removing = false;
-  const video = (T.video = new Video({ send: (to, d) => tell({ t: 'vid', to, d }), changed: () => draw(), lost: () => { tell({ t: 'cam', on: false }); draw(); } })), wall = faces($('#faces'), { video, cut: (id) => T.game?.blind(id, true), pose: (p) => o.pose?.(p) || (T.S.ph === 'lobby' ? 'wave' : T.S.ph === 'result' ? 'celebrate' : T.S.turn === p.id ? 'magnify' : p.did ? 'thumbs_up' : 'think') });
+  const video = (T.video = new Video({ send: (to, d) => tell({ t: 'vid', to, d }), changed: () => draw(), lost: () => { tell({ t: 'cam', on: false }); draw(); } })), wall = faces($('#faces'), { video, cut: (id) => T.game?.blind(id, true), pose: (p) => o.pose?.(p) || (T.S.ph === 'lobby' ? 'wave' : T.S.ph === 'result' ? 'celebrate' : T.S.turn === p.id ? 'act' : p.did ? 'thumbs_up' : 'think') });
   const who = (T.who = (id) => T.S.players.find((p) => p.id === id)), my = (T.my = () => who(T.me)); T.name = (id) => who(id)?.name || 'Someone'; T.clock = () => Math.max(0, end - performance.now());
   const here = () => T.S.players.filter((p) => p.here), enough = () => T.alone || here().length >= o.min;
 
@@ -44,7 +45,7 @@ export function party(o) {
     all(m, not, soft) { const g = T.game; for (const s of g.seats) if (s.id !== not && s.peer !== 'h' && s.here) room.send1(s.peer, m, soft); for (const id of room.peers.keys()) if (!g.of(id)) room.send1(id, m, soft); if (not !== g.of('h')?.id) take(m); },
     one(id, m) { const p = T.game.seat(id)?.peer; if (p === 'h') take(m); else if (p) room.send1(p, m); },
   }));
-  const begin = () => { joined = true; sit(); timers = [setInterval(() => T.game.tick(), 250)]; };
+  const begin = () => { joined = true; pack(); sit(); timers = [setInterval(() => T.game.tick(), 250)]; };
   async function start() {
     const b = $('#start'); b.disabled = true; $('#err').textContent = ''; room.name = $('#hname').value.trim(); voice.host = true; voice.wake(); sound.ready(); table();
     try { await room.start(); } catch (e) { T.game = null; voice.host = false; b.disabled = false; $('#err').textContent = e.message; return; }
@@ -53,7 +54,7 @@ export function party(o) {
   // on your own: the same rules, with no room and no connection
   function solo() { room.name = $('#hname').value.trim() || 'You'; sound.ready(); T.alone = true; table(); begin(); T.game.start(...(o.begin?.() || [])); }
   function hearing() { const now = voice.talking().map((p) => T.game.of(p)?.id).filter(Boolean); if (now.join() === [...talk].join()) return; const m = { t: 'talk', ids: now }; room.send(m, { soft: true }); take(m); }
-  async function join(mic) { room.rename($('#gname').value.trim()); joined = true; voice.wake(); sound.ready(); sit(); draw(); if (mic) await setMic(true); }
+  async function join(mic) { room.rename($('#gname').value.trim()); joined = true; pack(); voice.wake(); sound.ready(); sit(); draw(); if (mic) await setMic(true); }
   async function setMic(on) { const bad = await voice.mic(on); if (bad) toast(bad); tell({ t: 'mic', on: !!voice.track }); draw(); }
   async function setCam(on) {
     if (on && T.S.players.filter((p) => p.cam).length >= CAMS) return toast('Four cameras are on already. Someone has to turn theirs off first.');
@@ -68,7 +69,8 @@ export function party(o) {
       const was = T.S; T.S = m; end = performance.now() + m.left;
       if (T.game) for (const s of T.game.seats) if (s.peer !== 'h') voice.gate(s.peer, !s.hush); if (T.game) for (const id of voice.lines.keys()) voice.listen(id, !!T.game.of(id)); const hush = !!my()?.hush; if (!T.game && hush !== voice.hushed) { voice.hush(hush); toast(hush ? 'The host muted you.' : 'The host unmuted you.'); }
       if (my()?.cut && video.track) { video.camera(false); toast('The host turned your camera off.'); } if (joined) video.sync(m.players, T.me);
-      o.before?.(was); if (joined && was.players.length) o.moment?.(was); draw();
+      o.before?.(was); const live = joined && was.players.length; if (live) o.moment?.(was); draw();
+      if (m.ph !== 'result') $('#finish')?.remove(); const last = $('#say .face'); if (live && m.ph === 'result' && was.ph !== 'result' && last) finish(last.dataset.pose);
     } else if (m.t === 'secret') { T.mine = m; draw(); } else if (m.t === 'you') { T.me = m.id; draw(); }
     else if (m.t === 'vid') { if (joined) video.hear(m.from, m.d); } else if (m.t === 'nocam') { video.camera(false); toast('Your camera could not be turned on. Four are on already.'); draw(); } else if (m.t === 'out') { if (!T.game) room.stop('out'); }
     else if (m.t === 'talk') { talk = new Set(m.ids); for (const li of $('#players').children) li.classList.toggle('talk', talk.has(li.dataset.id)); for (const x of $('#faces').children) x.classList.toggle('now', talk.has(x.dataset.id)); }
@@ -77,14 +79,15 @@ export function party(o) {
   }
   setInterval(() => {   // the clock
     const left = T.clock(), t = $('#time'); if (!t) return; t.textContent = Math.ceil(left / 1000); t.classList.toggle('low', left < 5000);
-    const now = T.S.round + T.S.ph + (T.S.turn || '') + (T.S.lap || ''); if (left < 5000 && left > 3000 && ticked !== now && o.ticks?.()) { ticked = now; sound.play('tick'); }
+    const now = T.S.round + T.S.ph + (T.S.turn || '') + (T.S.lap || ''); if (left < 5000 && left > 3000 && ticked !== now && o.ticks?.()) { ticked = now; sound.play('tick'); draw(); }
   }, 200);
 
   // ---------- the page ----------
   // the line of words above the game: a face, a title, a sentence, the clock and any buttons
-  T.t = (title, sub, pose, ...kids) => [pose && face(pose), el('div', { className: 'words' }, el('h2', { textContent: title }), sub && el('p', {}, ...[].concat(sub))), T.S.left ? el('b', { id: 'time', 'aria-hidden': 'true', textContent: Math.ceil(T.clock() / 1000) }) : null, kids.filter(Boolean).length ? el('div', { className: 'acts' }, ...kids.filter(Boolean)) : null];
+  const late = () => T.S.left && T.clock() < 5000 && o.ticks?.();   // your time is nearly up
+  T.t = (title, sub, pose, ...kids) => [pose && face(late() ? 'shocked' : pose), el('div', { className: 'words' }, el('h2', { textContent: title }), sub && el('p', {}, ...[].concat(sub))), T.S.left ? el('b', { id: 'time', 'aria-hidden': 'true', textContent: Math.ceil(T.clock() / 1000) }) : null, kids.filter(Boolean).length ? el('div', { className: 'acts' }, ...kids.filter(Boolean)) : null];
   T.next = (text) => { if (!T.game) return null; const b = button('go', text, () => T.game.start(...(o.begin?.() || [])), 'go'); b.disabled = !enough(); return b; };
-  T.again = (text = 'Next round') => T.next(text) || el('p', { className: 'hint', textContent: 'The host starts the next round.' });
+  T.again = (text = 'Play again') => T.next(text) || el('p', { className: 'hint', textContent: 'The host starts the next round.' });
   function row(p) {
     const { S, me, game } = T, dot = el('i', { className: 'dot' }); dot.style.background = p.c; const state = !p.here ? 'Away' : p.hush ? 'Muted by host' : o.state?.(p) || (p.host ? 'Host' : ''), pick = o.pick?.(p);
     const kids = [dot, el('span', { className: 'nm' }, el('b', { textContent: p.name + (p.id === me ? ' (you)' : '') }), state && el('small', { textContent: state })), o.points !== false && el('span', { className: 'pts', title: 'Points', textContent: p.score })].filter(Boolean);
@@ -104,7 +107,7 @@ export function party(o) {
     if (at === 'home') return; inviting();
     if (at === 'lobby') fill($('#ready'), game ? [el('p', { textContent: o.lobby(here().length) }), el('div', { className: 'acts' }, T.next('Start round'), o.extra?.())] : [face('wave'), el('div', {}, el('h2', { textContent: 'You are in' }), el('p', { textContent: 'The host starts the round when everyone is here.' }))]);
     else $('#ready').replaceChildren();
-    if (at === 'play') { fill($('#say'), o.say()); const f = $('#say .face'), k = S.round + S.ph + (S.turn || '') + (S.lap || '') + f?.src; if (f && k !== seen) move(f, f.src.match(/courier\/(\w+)/)[1]); seen = k; }
+    if (at === 'play') { fill($('#say'), o.say()); const f = $('#say .face'), k = S.round + S.ph + (S.turn || '') + (S.lap || '') + f?.src; if (f && k !== seen) move(f, f.dataset.pose); seen = k; }
     o.show?.(at); fill($('#players'), S.players.map(row)); $('#players').className = (S.players.length > 4 ? 'many ' : '') + S.ph; $('#all').hidden = !game || S.players.length < 2; const every = S.players.filter((p) => !p.host); $('#all').textContent = every.length && every.every((p) => p.hush) ? 'Unmute everyone' : 'Mute everyone';
     const m = $('#mic'), mic = !!voice.track, hush = !!my()?.hush; m.innerHTML = icon(mic && !hush ? MIC : OFF) + `<span>${hush ? 'Muted by host' : mic ? 'Mic on' : 'Mic off'}</span>`; m.setAttribute('aria-pressed', String(mic)); m.classList.toggle('on', mic && !hush); m.disabled = hush;
     const c = $('#cam'), lit = !!video.track, cut = !!my()?.cut, says = cut ? 'Camera off by host' : lit ? 'Camera on' : 'Camera off'; c.innerHTML = icon(lit ? CAM : NOCAM) + `<span>${says}</span>`; c.setAttribute('aria-label', says); c.setAttribute('aria-pressed', String(lit)); c.classList.toggle('on', lit); c.disabled = cut;

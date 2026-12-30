@@ -1,6 +1,5 @@
 // The Moonwalk run page. On a phone less of the road is shown, so he is big enough to see. You run on your own screen; the others show as faint runners, as high as they really are.
 import { $, copy, typing } from '../shared/ui.js';
-import { src } from '../party/buddy.js';
 import { party } from '../party/page.js';
 import { sound } from '../party/sounds.js';
 import { Game } from './game.js';
@@ -15,7 +14,7 @@ export const T = party({
   before() { const { S } = T, k = S.round + S.ph; if (S.ph === 'ready' && k !== key) { run = new Runner(S.seed); at = new Map(); } if (S.ph === 'run' && k !== key) { zero = performance.now() - S.gone; run ??= new Runner(S.seed); if (S.gone > 3000) run.down = true; } if (S.ph !== 'ready') { const m = mineM(); if (m !== undefined) best = Math.max(best, m); } key = k; },
   moment(was) { const { S } = T; if (S.ph === was.ph) return; if (S.ph === 'ready') sound.play('join'); if (S.ph === 'run') sound.play('sent'); if (S.ph === 'result' && !T.alone) sound.play(res().won.includes(T.me) ? 'tada' : 'trombone'); },
   say() {
-    const { S, t } = { S: T.S, t: T.t }, how = 'Tap or press space to jump. Hold for a higher one.'; if (S.ph === 'ready') return t('Get ready', how, 'wave'); if (S.ph === 'run') return !T.my()?.in ? t('A race is on', 'You are in the next one.', 'wave') : mineM() !== undefined ? t(`You fell at ${mineM()} m`, 'Watch the others.', 'sad') : t('Moonwalk!', beat ? `Get past ${beat} m.` : how); if (S.ph !== 'result') return [];
+    const { S, t } = { S: T.S, t: T.t }, how = 'Tap or press space to jump. Hold for a higher one.'; if (S.ph === 'ready') return t('Get ready', how, 'wave'); if (S.ph === 'run') return !T.my()?.in ? t('A race is on', 'You are in the next one.', 'wave') : mineM() !== undefined ? t(`You fell at ${mineM()} m`, 'Watch the others.', 'sad') : t('Moonwalk!', beat ? `Get past ${beat} m.` : how, 'explain'); if (S.ph !== 'result') return [];
     const r = res(), m = mineM() ?? r.all.find((x) => x.id === T.me)?.m ?? 0, dare = m > 0 && T.button('dare', 'Dare a friend', () => share(m)); if (T.alone) return t(`${m} m`, beat && m > beat ? `You beat ${beat} m. Send it back.` : beat ? `${beat} m is still standing.` : best > m ? `Your best so far is ${best} m.` : 'Your best so far.', beat ? (m > beat ? 'celebrate' : 'sad') : m >= best ? 'celebrate' : 'thumbs_up', T.again('Run again'), dare);
     const won = r.won.includes(T.me); return t(won ? 'You win' : r.won.map((id) => T.name(id)).join(' and ') + (r.won.length > 1 ? ' win' : ' wins'), r.all.slice(0, 3).map((x) => `${x.name} ${x.m} m`).join(', '), won ? 'celebrate' : 'sad', T.again(), dare);
   },
@@ -23,12 +22,13 @@ export const T = party({
 async function share(m) { const url = `${location.origin}/moonwalk?beat=${m}`, text = `I moonwalked ${m} m. Can you beat that?`; if (matchMedia('(pointer:coarse)').matches && navigator.share) { try { await navigator.share({ text, url }); } catch {} } else copy(text + ' ' + url, 'Dare copied. Paste it to a friend.'); }
 if (beat) { $('.lead').textContent = `A friend moonwalked ${beat} m. Can you beat that?`; $('#solo').classList.add('go'); $('#start').classList.remove('go'); }
 
-const jump = () => { if (T.S.ph === 'run' && run && T.my()?.in) run.jump(); }, let1 = () => run?.let(), road = $('#road'), c = road.getContext('2d'), pic = (s) => { const i = new Image(); i.src = src(s).replace('?v=3', ''); return i; }, body = pic('dance-body'), legs = pic('dance-legs');
+const jump = () => { if (T.S.ph === 'run' && run && T.my()?.in) run.jump(); }, let1 = () => run?.let(), road = $('#road'), c = road.getContext('2d'), pic = (s) => { const i = new Image(); i.src = `/courier/moonwalk/${s}.webp`; return i; }, body = pic('body'), legs = pic('legs'), fall = pic('act');
 road.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); jump(); }); addEventListener('pointerup', let1); addEventListener('pointercancel', let1); addEventListener('blur', let1);
 addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'ArrowUp') return; if (typing(e) || T.S.ph !== 'run' || e.target.closest?.('button')) return; e.preventDefault(); if (!e.repeat) jump(); }); addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'ArrowUp') let1(); });
 new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio || 1), w = road.clientWidth; view = w < 600 ? 600 : W; at0 = w < 600 ? 90 : X; road.width = Math.round(w * d); road.height = Math.round((w * H * d) / view); }).observe(road);
 
 // he faces the way he came from, as a moonwalker should
+const fell = (x) => { if (fall.complete) c.drawImage(fall, x - 14, GROUND + 6 - 128, 96, 128); };
 function man(x, y, step, up, fade = 1) { const w = 74, h = 106, top = GROUND + 4 - h - y; if (!body.complete || !legs.complete) return; c.save(); c.globalAlpha = fade; c.translate(x + w / 2, 0); c.scale(-1, 1); if (up) c.drawImage(body, 264, 0, 264, 378, -w / 2, top, w, h); else { c.drawImage(body, 0, 0, 264, 378, -w / 2, top, w, h); c.drawImage(legs, (step % 16) * 264, 0, 264, 184, -w / 2, top + h * .51323, w, h * .48677); } c.restore(); }
 const box = (x, y, w, h) => { c.fillStyle = '#c79a5b'; c.fillRect(x, y, w, h); c.fillStyle = '#a87c40'; c.fillRect(x + w / 2 - 4, y, 8, h); c.strokeStyle = '#0e1311'; c.lineWidth = 2; c.strokeRect(x, y, w, h); };
 const DRAW = { box: (x, o) => box(x, GROUND - o.h, o.w, o.h), boxes(x, o) { box(x, GROUND - o.h, o.w / 2, o.h); box(x + o.w / 2, GROUND - o.h, o.w / 2, o.h); }, cone(x, o) { c.fillStyle = '#e0662b'; c.beginPath(); c.moveTo(x + o.w / 2, GROUND - o.h); c.lineTo(x + o.w - 3, GROUND - 5); c.lineTo(x + 3, GROUND - 5); c.fill(); c.fillRect(x, GROUND - 5, o.w, 5); c.fillStyle = '#fffbe9'; c.fillRect(x + 8, GROUND - 24, o.w - 16, 7); }, cup(x, o) { c.fillStyle = '#d9e6df'; c.beginPath(); c.moveTo(x, GROUND - o.h); c.lineTo(x + o.w, GROUND - o.h); c.lineTo(x + o.w - 5, GROUND); c.lineTo(x + 5, GROUND); c.fill(); c.fillStyle = '#a8642c'; c.beginPath(); c.moveTo(x + 2, GROUND - o.h + 8); c.lineTo(x + o.w - 2, GROUND - o.h + 8); c.lineTo(x + o.w - 7, GROUND - 3); c.lineTo(x + 7, GROUND - 3); c.fill(); } };
@@ -38,7 +38,7 @@ function paint() {
   for (const o of run.things(d + W)) { const x = o.x - d + at0; if (x > -90 && x < W) DRAW[o.k](x, o); }
   if (beat) { const x = beat * 50 - d + at0; if (x > -10 && x < W) { c.fillStyle = '#ffd34d'; c.fillRect(x, 60, 3, GROUND - 60); c.font = '600 16px sans-serif'; c.fillText(beat + ' m', x + 8, 76); } }
   let i = 0; for (const [id, y] of at) if (id !== T.me) { const x = at0 - 20 - 46 * (++i % 4); man(x, y, Math.floor(d / 14), y > 0, .4); c.fillStyle = T.who(id)?.c || '#fff'; c.fillRect(x + 20, GROUND - 118 - y, 34, 4); }
-  if (T.my()?.in) man(at0 - 24, run.y, Math.floor(d / 14), run.y > 0, run.down ? .35 : 1); c.fillStyle = '#f3f5ef'; c.font = '700 26px ui-monospace,monospace'; c.textAlign = 'right'; c.fillText(run.metres + ' m', view - 20, 40); c.textAlign = 'left';
+  if (T.my()?.in) run.down ? fell(at0 - 24) : man(at0 - 24, run.y, Math.floor(d / 14), run.y > 0); c.fillStyle = '#f3f5ef'; c.font = '700 26px ui-monospace,monospace'; c.textAlign = 'right'; c.fillText(run.metres + ' m', view - 20, 40); c.textAlign = 'left';
 }
 (function frame() {
   requestAnimationFrame(frame); if (document.body.dataset.at !== 'play') return; const now = performance.now();

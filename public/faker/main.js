@@ -30,10 +30,10 @@ function say() {
   const { S, me, mine } = T, r = S.result, mineNow = S.turn === me, inn = T.my()?.in;
   const card = !inn ? 'You are watching this round. You play from the next one.' : mine.faker ? ['You are the faker. Topic: ', el('b', { textContent: S.cat })] : ['Your word: ', el('b', { textContent: mine.word }), ' (' + S.cat + ')'];
   if (S.duo && S.ph !== 'result') return pair(t, inn, card);
-  if (S.ph === 'look') return !inn ? t('A round is starting', card, 'wave') : mine.faker ? t('You are the faker', ['Everyone else knows the word. You only know the topic: ', el('b', { textContent: S.cat }), '. Blend in.'], 'shocked') : t(mine.word, `Everyone knows this word except the faker. Hint at it, but not too clearly. Topic: ${S.cat}`, 'magnify');
-  if (S.ph === 'draw') return t(mineNow ? 'Your turn: draw one line' : name(S.turn) + ' is drawing', card);
-  if (S.ph === 'vote') return t('Who is the faker?', !inn ? card : voted ? `You picked ${name(voted)}. ${S.players.filter((p) => p.did).length} of ${S.players.filter((p) => p.in && p.here).length} have voted.` : 'Talk it over, then pick a name.');
-  if (S.ph === 'guess') return S.caught === me ? t('Caught! What was the word?', 'Get it right and you still win.', 'shocked', ...(mine.options || []).map((w) => button('w' + w, w, () => tell({ t: 'guess', word: w })))) : t(name(S.caught) + ' was the faker', 'One last chance: guessing the word still wins it.', 'magnify');
+  if (S.ph === 'look') return !inn ? t('A round is starting', card, 'wave') : mine.faker ? t('You are the faker', ['Everyone else knows the word. You only know the topic: ', el('b', { textContent: S.cat }), '. Blend in.'], 'shocked') : t(mine.word, `Everyone knows this word except the faker. Hint at it, but not too clearly. Topic: ${S.cat}`, 'act');
+  if (S.ph === 'draw') return t(mineNow ? 'Your turn: draw one line' : name(S.turn) + ' is drawing', card, mineNow ? 'act' : 'think');
+  if (S.ph === 'vote') return t('Who is the faker?', !inn ? card : voted ? `You picked ${name(voted)}. ${S.players.filter((p) => p.did).length} of ${S.players.filter((p) => p.in && p.here).length} have voted.` : 'Talk it over, then pick a name.', 'explain');
+  if (S.ph === 'guess') return S.caught === me ? t('Caught! What was the word?', 'Get it right and you still win.', 'shocked', ...(mine.options || []).map((w) => button('w' + w, w, () => tell({ t: 'guess', word: w })))) : t(name(S.caught) + ' was the faker', 'One last chance: guessing the word still wins it.', 'act');
   if (S.ph !== 'result') return [];
   const [a, b, pose] = ending(r); return t(a, b, pose, T.again(), T.game && packs(), button('pic', 'Save picture', () => sharePicture({ title: a, sub: b, src: src(pose), foot: 'Find the Faker, free at simplep2p.com/faker', file: 'find-the-faker.png', parts: [{ items: sheet.items }] })));
 }
@@ -42,7 +42,7 @@ function pair(t, inn, card) {
   const { S, me, mine } = T;
   const draws = S.artist === me, artist = name(S.artist), other = S.players.find((p) => p.in && p.id !== S.artist)?.name, topic = ['Topic: ', el('b', { textContent: S.cat })], worth = LINES + 1 - S.lap;
   if (!inn) return t(artist + ' draws, ' + other + ' guesses', card);
-  if (S.ph === 'look') return draws ? t(mine.word, `Draw this for ${other}, one line at a time. Topic: ${S.cat}`, 'magnify') : t(artist + ' has a word for you', ['You see one line at a time. The fewer you need, the more points you both get. ', ...topic], 'think');
+  if (S.ph === 'look') return draws ? t(mine.word, `Draw this for ${other}, one line at a time. Topic: ${S.cat}`, 'act') : t(artist + ' has a word for you', ['You see one line at a time. The fewer you need, the more points you both get. ', ...topic], 'think');
   if (S.ph === 'draw') return draws ? t(`Your turn: line ${S.lap} of ${LINES}`, card) : t(`${artist} is drawing line ${S.lap} of ${LINES}`, topic);
   return draws ? t(other + ' is guessing', card) : t('What is it?', `Right now it is worth ${worth} ${worth === 1 ? 'point' : 'points'}. A wrong guess ends the round.`, null, ...(mine.options || []).map((w) => button('w' + w, w, () => tell({ t: 'guess', word: w }))), S.lap < LINES && button('more', 'One more line', () => tell({ t: 'more' }), 'go'));
 }

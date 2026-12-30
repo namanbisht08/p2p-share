@@ -11,7 +11,7 @@ export const T = party({
   state: (p) => (T.S.turn === p.id ? 'Playing ' + mark(p.id) : T.S.ph === 'play' && !mark(p.id) ? 'Up next' : mark(p.id) && T.S.ph === 'play' ? 'Playing ' + mark(p.id) : ''),
   moment(was) { const { S } = T; if (S.ph === 'result' && was.ph !== 'result') { const { won, off } = S.result; sound.play(off ? 'slow' : !won ? 'wait' : won === T.me ? 'tada' : won === BOT ? 'big' : mark(T.me) ? 'trombone' : 'got'); } else if (S.ph === 'play' && was.ph !== 'play') sound.play('join'); else if (S.turn === T.me && was.turn !== T.me) { sound.play('sent'); navigator.vibrate?.(40); } },
   say() {
-    const { S, t } = { S: T.S, t: T.t }, m = mark(T.me); if (S.ph === 'play') return S.turn === T.me ? t('Your turn', `You are ${m}. Get three in a row.`) : t(called(S.turn) + ' is thinking', m ? `You are ${m}.` : 'You are watching this one.', S.turn === BOT ? 'think' : null); if (S.ph !== 'result') return [];
+    const { S, t } = { S: T.S, t: T.t }, m = mark(T.me); if (S.ph === 'play') return S.turn === T.me ? t('Your turn', `You are ${m}. Get three in a row.`, 'act') : t(called(S.turn) + ' is thinking', m ? `You are ${m}.` : 'You are watching this one.', 'think'); if (S.ph !== 'result') return [];
     const { won, off } = S.result, title = off ? 'Game stopped' : !won ? 'A draw' : won === T.me ? 'You win' : called(won) + ' wins'; return t(title, off ? 'Someone left.' : S.players.length > 2 ? 'The winner stays on. Next in line comes in.' : won === BOT ? 'Naman saw that coming. Again?' : null, off ? 'sad' : !won ? 'think' : won === T.me ? 'celebrate' : won === BOT ? 'thumbs_up' : m ? 'sad' : 'celebrate', T.again('Play again'));
   },
   show() {
