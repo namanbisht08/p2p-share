@@ -94,4 +94,4 @@ npm run tail     # live logs
 
 `www.simplep2p.com` and `p2p.namanbisht.com` 301-redirect to `https://simplep2p.com` (same path and query) via Cloudflare Redirect Rules on each zone; `/api/*` on p2p.namanbisht.com is not redirected, so tabs opened on the old address keep working. Until 2026-12-13 the app lived at the root of namanbisht.com, which is the owner's portfolio again: the portfolio Worker sends old Peer 2 Peer paths there (`/t/*`, `/how-it-works`, short codes) to simplep2p.com and passes `/api/*` to this Worker through a service binding.
 
-Limits are set in `wrangler.jsonc` vars: `ROOMS_PER_IP_HOUR` (20) and `TURN_DAILY_CAP` (300). The site runs within the Workers Free plan. It uses SQLite-backed Durable Objects with WebSocket hibernation, so idle links cost no duration.
+Limits are set in `wrangler.jsonc` vars: `ROOMS_PER_IP_HOUR` (60) and `TURN_DAILY_CAP` (300). The site runs within the Workers Free plan. It uses SQLite-backed Durable Objects with WebSocket hibernation, so idle links cost no duration.
