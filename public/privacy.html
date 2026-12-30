@@ -55,7 +55,7 @@
   <p class="lead">Peer 2 Peer moves files from one browser to another without keeping them. This notice lists the little the service does handle, why, and when it is deleted.</p>
   <p class="upd">Last updated 13 December 2026</p>
 
-  <div class="never panel-g"><p><b>The contents of your files and text never reach our server.</b> They travel only between the sender's and the receiver's browsers, over a connection the browsers encrypt. Nothing is uploaded, so there is no copy to keep, sell or hand over.</p></div>
+  <div class="never panel-g"><p><b>The contents of your files and text never reach our server. If the backup relay is needed, it only passes along encrypted data it cannot read.</b> They travel only between the sender's and the receiver's browsers, over a connection the browsers encrypt. Nothing is uploaded, so there is no copy to keep, sell or hand over.</p></div>
 
   <h2>What the service handles</h2>
   <div class="scroll">
@@ -84,6 +84,7 @@
   <h2>Other services involved</h2>
   <p><b>Cloudflare</b> hosts the site and runs the server that introduces the browsers. Like any host, it processes your IP address and request details to deliver the pages, and keeps short-lived request logs for running the service.</p>
   <p><b>STUN servers</b> run by Cloudflare and Google tell each browser its own public network address, so the two can find a direct path. They see your IP address, never your files.</p>
+  <p><b>A backup relay</b> run by Cloudflare passes the data along when a network blocks the direct path. The data stays encrypted between the two browsers, so the relay cannot read it, and it is not stored. Cloudflare sees both network addresses and how much was sent.</p>
 
   <h2>Ads</h2>
   <p>Guide pages such as <a href="/how-it-works">How it works</a> load Google AdSense, which may show ads there and may use cookies to measure and personalise them. Ads never appear on the send or receive screens, and AdSense never sees your files. Visitors in the EEA, the UK and Switzerland are asked for consent through Google's consent message before personalised ads. You can manage Google's ad personalisation at <a href="https://adssettings.google.com" rel="noopener">adssettings.google.com</a>.</p>

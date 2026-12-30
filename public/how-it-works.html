@@ -40,7 +40,7 @@
 {"@type":"Question","name":"Is there a file size limit?","acceptedAnswer":{"@type":"Answer","text":"There is no fixed size limit, and a link can carry up to 100 files. In Chrome and Edge, a single file of 500 MB or more is saved straight to disk as it arrives. Other browsers hold the file in memory first, so files over 2 GB may fail, especially on phones."}},
 {"@type":"Question","name":"How many people can download from one link?","acceptedAnswer":{"@type":"Answer","text":"Up to 8 people can be connected to one link at the same time."}},
 {"@type":"Question","name":"How long does a link last?","acceptedAnswer":{"@type":"Answer","text":"Until you stop sharing, about 90 seconds after your tab closes, or 24 hours after it was made, whichever comes first."}},
-{"@type":"Question","name":"Why did the connection fail?","acceptedAnswer":{"@type":"Answer","text":"Some office, school and mobile networks block direct connections between devices. Peer 2 Peer does not run a relay yet, so in that case try Wi-Fi or another network on either side."}},
+{"@type":"Question","name":"Why did the connection fail?","acceptedAnswer":{"@type":"Answer","text":"Some office, school and mobile networks block direct connections between devices. Peer 2 Peer then passes the data through a backup relay run by Cloudflare. It stays encrypted between the two browsers, so the relay cannot read it, and nothing is stored. If it still will not connect, try Wi-Fi or another network on either side."}},
 {"@type":"Question","name":"Does it work on phones?","acceptedAnswer":{"@type":"Answer","text":"Yes. It runs in any modern browser on a phone, tablet or computer, with nothing to install. The sender can show a QR code for a phone to scan."}}
 ]}
 ]}</script>
@@ -255,12 +255,12 @@
         <div class="path">
           <div class="route far" aria-hidden="true"><span class="stn a"></span><span class="trk"></span><span class="stn b"></span><span class="wire"><span class="booth">STUN</span></span></div>
           <h3>Across the internet: the usual path</h3>
-          <p>With the addresses from the STUN server, the browsers open a direct path through both home routers. The file still goes only between the two of you.</p>
+          <p>With the addresses from the STUN server, the browsers open a direct path through both home routers. The file still goes only between the two of you. If a network blocks that path, a backup relay passes the encrypted data along.</p>
         </div>
         <div class="path blocked">
           <div class="route void" aria-hidden="true"><span class="stn a"></span><span class="trk"></span><span class="gap"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="stn b"></span><span class="wire"></span></div>
           <h3>Strict networks: this can fail</h3>
-          <p>Some office, school and mobile networks block direct connections. Peer 2 Peer does not run a relay yet, so the tab says it could not connect. Try Wi-Fi or another network on either side.</p>
+          <p>Some office, school and mobile networks block direct connections. Peer 2 Peer then passes the data through a backup relay run by Cloudflare. It stays encrypted between the two browsers, so the relay cannot read it, and nothing is stored. If it still will not connect, try Wi-Fi or another network on either side.</p>
         </div>
       </div>
     </section>
@@ -316,7 +316,7 @@
         <details><summary>Is there a file size limit?</summary><p>There is no fixed size limit, and a link can carry up to 100 files. In Chrome and Edge, a single file of 500 MB or more is saved straight to disk as it arrives. Other browsers hold the file in memory first, so files over 2 GB may fail, especially on phones.</p></details>
         <details><summary>How many people can download from one link?</summary><p>Up to 8 people can be connected to one link at the same time.</p></details>
         <details><summary>How long does a link last?</summary><p>Until you stop sharing, about 90 seconds after your tab closes, or 24 hours after it was made, whichever comes first.</p></details>
-        <details><summary>Why did the connection fail?</summary><p>Some office, school and mobile networks block direct connections between devices. Peer 2 Peer does not run a relay yet, so in that case try Wi-Fi or another network on either side.</p></details>
+        <details><summary>Why did the connection fail?</summary><p>Some office, school and mobile networks block direct connections between devices. Peer 2 Peer then passes the data through a backup relay run by Cloudflare. It stays encrypted between the two browsers, so the relay cannot read it, and nothing is stored. If it still will not connect, try Wi-Fi or another network on either side.</p></details>
         <details><summary>Does it work on phones?</summary><p>Yes. It runs in any modern browser on a phone, tablet or computer, with nothing to install. The sender can show a QR code for a phone to scan.</p></details>
       </div>
     </section>

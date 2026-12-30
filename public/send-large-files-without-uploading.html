@@ -45,7 +45,7 @@
 {"@type":"Question","name":"Do I have to keep my tab open?","acceptedAnswer":{"@type":"Answer","text":"Yes. The file comes from your tab, so it has to stay open until they finish. If you close it, the link stops working about 90 seconds later."}},
 {"@type":"Question","name":"Is the file stored anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The file goes between the two browsers over an encrypted connection. Our server only passes the short messages that introduce them and sees file names, sizes and types."}},
 {"@type":"Question","name":"Why is my transfer slow?","acceptedAnswer":{"@type":"Answer","text":"Speed depends on the path between the two devices, usually the sender's upload speed. The receive page shows whether the path is the same network or over the internet, and the round-trip time."}},
-{"@type":"Question","name":"Why did the connection fail?","acceptedAnswer":{"@type":"Answer","text":"Some office, school and mobile networks block direct connections between devices. Peer 2 Peer does not run a relay yet, so try Wi-Fi or another network on either side."}}
+{"@type":"Question","name":"Why did the connection fail?","acceptedAnswer":{"@type":"Answer","text":"Some office, school and mobile networks block direct connections between devices. Peer 2 Peer then passes the data through a backup relay run by Cloudflare. It stays encrypted between the two browsers, so the relay cannot read it, and nothing is stored. If it still will not connect, try Wi-Fi or another network on either side."}}
 ]}
 ]}</script>
 <style>
@@ -251,7 +251,7 @@
       <h2 id="tips-h">Tips for a smooth transfer</h2>
       <ul class="tips">
         <li>Keep the sender's tab open and the device awake until the receiver finishes.</li>
-        <li>Same Wi-Fi is usually fastest. Different networks work too, but some office, school and mobile networks block direct connections. If it fails, try Wi-Fi or another network on either side.</li>
+        <li>Same Wi-Fi is usually fastest. Different networks work too, but some office, school and mobile networks block direct connections, and a backup relay steps in. If it still fails, try Wi-Fi or another network on either side.</li>
         <li>The receive page shows the path (same network, over the internet) and the round-trip time, so a slow transfer is explained.</li>
         <li>Up to 8 people can download from one link at the same time. The sender sees each one's progress.</li>
         <li>A link ends 90 seconds after your tab goes away, after 24 hours, or when you press Stop sharing.</li>
@@ -286,7 +286,7 @@
         <details><summary>Do I have to keep my tab open?</summary><p>Yes. The file comes from your tab, so it has to stay open until they finish. If you close it, the link stops working about 90 seconds later.</p></details>
         <details><summary>Is the file stored anywhere?</summary><p>No. The file goes between the two browsers over an encrypted connection. Our server only passes the short messages that introduce them and sees file names, sizes and types.</p></details>
         <details><summary>Why is my transfer slow?</summary><p>Speed depends on the path between the two devices, usually the sender's upload speed. The receive page shows whether the path is the same network or over the internet, and the round-trip time.</p></details>
-        <details><summary>Why did the connection fail?</summary><p>Some office, school and mobile networks block direct connections between devices. Peer 2 Peer does not run a relay yet, so try Wi-Fi or another network on either side.</p></details>
+        <details><summary>Why did the connection fail?</summary><p>Some office, school and mobile networks block direct connections between devices. Peer 2 Peer then passes the data through a backup relay run by Cloudflare. It stays encrypted between the two browsers, so the relay cannot read it, and nothing is stored. If it still will not connect, try Wi-Fi or another network on either side.</p></details>
       </div>
     </section>
   </article>
