@@ -20,7 +20,7 @@ const button = (k, text, run, cls = '') => { const b = el('button', { type: 'but
 // swaps the contents and leaves the keyboard where it was
 function fill(at, kids) { const k = at.contains(document.activeElement) && document.activeElement.dataset.k; at.replaceChildren(...kids.filter(Boolean)); if (k) at.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); }
 
-// o: kind, make(out) the rules, min, lobby(n) and say() the words, begin() what start() gets, extra() a choice for the host,
+// o: kind, make(out) the rules, min, lobby(n) and say() the words, invite its title, begin() what start() gets, extra() a choice for the host,
 // and if needed: message(m), snapshot(), load(d), before(was), moment(was), show(at), state(p), pick(p), over(), ticks(), points, solo, pose(p): the cartoon for someone with no camera on
 export function party(o) {
   dress(o.kind); document.body.dataset.game = o.kind;
@@ -102,11 +102,11 @@ export function party(o) {
     else if (game && !p.host && p.here) { const b = el('button', { type: 'button', className: 'cut', 'aria-pressed': String(p.hush), 'aria-label': (p.hush ? 'Unmute ' : 'Mute ') + p.name, title: (p.hush ? 'Unmute ' : 'Mute ') + p.name, onclick: () => game.hush(p.id, !p.hush) }); b.innerHTML = icon(p.hush || !p.mic ? OFF : MIC); b.dataset.k = 'm' + p.id; li.append(b); } else if (!T.alone) li.append(mic);
     return li;
   }
-  function inviting() { const k = room.code + room.id; if (k === invited) return; invited = k; $('#invite').replaceChildren(...(T.game && !T.alone ? invite(room, 'Get your friends in', 'Keep this tab open: the game and the voices run through it.') : [])); }
+  function inviting() { const k = room.code + room.id; if (k === invited) return; invited = k; $('#invite').replaceChildren(...(T.game && !T.alone ? invite(room, o.invite || 'Get your friends in', 'Keep this tab open: the game and the voices run through it.') : [])); }
   function draw() {
     const { S, game } = T, on = !!room.role || T.alone, at = !on ? 'home' : !joined ? 'join' : S.ph === 'lobby' ? 'lobby' : 'play', live = $('#live'); document.body.dataset.at = at; document.body.dataset.ph = S.ph; document.body.classList.toggle('alone', T.alone);
     $('#home').hidden = at !== 'home'; $('#join').hidden = at !== 'join'; $('#hall').hidden = at === 'home' || at === 'join'; $('#lobby').hidden = at !== 'lobby'; for (const x of document.querySelectorAll('.play')) x.hidden = at !== 'play'; live.textContent = room.note; live.hidden = !room.note || at === 'home'; $('#room').hidden = !on; if (!held($('#room'))) $('#room').textContent = game ? 'End game' : 'Leave';
-    if (at === 'join') { const n = here(); $('#jsub').textContent = room.ready ? (n.length ? n.map((p) => p.name).join(', ') + (n.length === 1 ? ' is' : ' are') + ' here.' : '') : 'Finding the game.'; for (const b of [$('#talk'), $('#quiet')]) b.disabled = !room.ready || !!S.shut; if (S.shut && room.ready) $('#jsub').textContent = 'The host is not letting new people in right now.'; return; }
+    if (at === 'join') { const n = here(); $('#jsub').textContent = room.ready ? (n.length ? n.map((p) => p.name).join(', ') + (n.length === 1 ? ' is' : ' are') + ' here.' : '') : 'Finding the game.'; for (const b of [$('#talk'), $('#quiet')]) b.disabled = !room.ready || !!S.shut || !!S.full; if (S.shut && room.ready) $('#jsub').textContent = 'The host is not letting new people in right now.'; else if (S.full && room.ready) $('#jsub').textContent = 'Two people are playing already. Start a game of your own.'; return; }
     if (at === 'home') return; inviting();
     if (at === 'lobby') fill($('#ready'), game ? [el('p', { textContent: o.lobby(here().length) }), el('div', { className: 'acts' }, T.next('Start round'), o.extra?.())] : [face('wave'), el('div', {}, el('h2', { textContent: 'You are in' }), el('p', { textContent: 'The host starts the round when everyone is here.' }))]);
     else $('#ready').replaceChildren();
