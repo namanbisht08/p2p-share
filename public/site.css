@@ -416,27 +416,24 @@ html:not(.recv) body:not(:has(#route)) .foot .in{max-width:1080px;padding-inline
   html.recv .stage,body:has(#route) .stage{margin-top:0}
 }
 @media (prefers-reduced-motion:reduce){ .sc .wind{display:none} }
-/* he holds the QR code up like a sign: head over the top edge, fingers on it */
-.sc{--qr:152px}
+/* he holds a board with the QR code on it. The fractions are where the board is in hold.webp */
+.sc.sign{--n:390px}
 .sc .st{transition:height .4s var(--ease)}
-.sc.sign .st{height:calc(var(--qr) + 156px)}
-.sc.sign .cr{width:220px;margin-left:-110px;height:100%}
-.sc.sign .body{height:220px;bottom:calc(var(--qr) - 62px)}
-.sc #qr{position:absolute;z-index:4;left:50%;bottom:4px;transform:translateX(-50%);display:block;width:calc(var(--qr) + 20px);padding:10px 10px 0;border:2px solid #0d1311;border-bottom:0;border-radius:12px 12px 0 0;background:#fff;color:#0d1311;text-align:center;box-shadow:none}
+.sc.sign .st{height:calc(var(--n)*.92 + 4px)}
+.sc.sign .cr{height:var(--n);z-index:3}
+.sc.sign .me{bottom:0}
+.sc.sign .ground{z-index:4}
+.sc #qr{position:absolute;z-index:4;left:50%;bottom:calc(4px + var(--n)*.055);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:calc(var(--n)*.43);height:calc(var(--n)*.435);padding:0;border:0;background:none;color:#0d1311;text-align:center;box-shadow:none}
 .sc #qr[hidden]{display:none}
-.sc #qr .qrp{width:var(--qr);padding:0;border:0}
-.sc #qr .qrt b{height:34px;font-size:12px;line-height:34px;font-weight:650;white-space:nowrap} .sc #qr .qrt span{display:none}
-.fing{display:none}
-.sc .fing{display:block;position:absolute;top:-9px;left:12px;width:36px;height:22px;background:no-repeat center/100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 22'%3E%3Cg fill='%23dc9a68' stroke='%23201a17' stroke-width='1.8'%3E%3Crect x='1' y='3' width='9' height='16' rx='4.500'/%3E%3Crect x='9.500' y='1' width='9' height='19' rx='4.500'/%3E%3Crect x='18' y='1.500' width='9' height='18' rx='4.500'/%3E%3Crect x='26.500' y='4' width='8.500' height='14' rx='4.250'/%3E%3C/g%3E%3C/svg%3E")}
-.sc .fing.r{left:auto;right:12px;transform:scaleX(-1)}
-@media (max-width:360px){ .sc{--w:74px;--qr:132px} .sc #qr{padding-inline:6px;width:calc(var(--qr) + 12px)} .sc #qr .qrt b{font-size:11px;letter-spacing:-.01em} }
-/* the party when a file has arrived */
-#party{position:fixed;inset:0;z-index:60;overflow:hidden;pointer-events:none}
-#party canvas{position:absolute;inset:0;width:100%;height:100%}
-#party div{--s:clamp(120px,17vw,230px);position:absolute;left:-10px;bottom:0;width:var(--s);height:var(--s);translate:0 110%}
-#party div+div{left:auto;right:-10px;scale:-1 1}
-#party img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-#party svg{position:absolute;left:64%;top:2%;width:36%;rotate:8deg}
+.sc #qr .qrp{width:calc(var(--n)*.322);height:calc(var(--n)*.322);padding:0;border:0;border-radius:0;overflow:hidden;background:none;display:grid;place-items:center}
+.sc #qr svg{display:block;width:calc(100%*var(--q));height:auto;max-width:none}
+.sc #qr .qrt b{font-size:calc(var(--n)*.034);line-height:1;margin-top:calc(var(--n)*.028);font-weight:680;white-space:nowrap} .sc #qr .qrt span{display:none}
+@media (max-width:600px){ .sc.sign{--n:350px} }
+/* the thumbs up when a file has arrived */
+#cheer{position:fixed;inset:0;z-index:60;overflow:hidden;pointer-events:none}
+#cheer div{position:absolute;left:0;bottom:0;transform-origin:50% 100%}
+#cheer img{position:absolute;inset:0;width:100%;height:100%}
+#cheer img+img{opacity:0}
 /* sound button: only where there is something to hear */
 #mute{display:none;gap:8px} html.recv #mute,body:has(#route) #mute{display:inline-flex}
 html.recv #theme,body:has(#route) #theme{margin-left:0}

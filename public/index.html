@@ -309,7 +309,7 @@ function qrSvg(text){
   const M=QR(text); if(!M)return'';
   const n=M.length,q=4; let d='';
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*q} ${n+2*q}" shape-rendering="crispEdges" role="img" aria-label="QR code for the link"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#18191c"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" style="--q:${(n+2*q)/n}" viewBox="0 0 ${n+2*q} ${n+2*q}" shape-rendering="crispEdges" role="img" aria-label="QR code for the link"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#18191c"/></svg>`;
 }
 
 const linkId=(location.pathname.match(/^\/t\/([a-z0-9]{6,16})$/)||[])[1];
@@ -424,7 +424,7 @@ function sender(){
   function setQr(open,first){ const q=$('#qr'), b=$('#qrbtn'), held=artOk&&!peers.size&&!lost; qrOpen=open; b.setAttribute('aria-expanded',open); b.textContent=open?'Hide QR code':'Show QR code';
     if(held){ q.hidden=!open; sc.hold(open?q:null) }
     else{ sc.hold(null); if(q.parentNode!==$('#qrslot')){ $('#qrslot').append(q); q.hidden=!open } else if(first)q.hidden=!open; else if(q.hidden===open)fold(q,open) } }
-  const ready=()=>sc.wait('Ready',qrOpen?'Scan my sign with a phone, or send them the link.':'Send them the link. I leave when they open it.','Not open yet');
+  const ready=()=>sc.wait('Ready',qrOpen?'Scan my board with a phone, or send them the link.':'Send them the link. I leave when they open it.','Not open yet');
 
   const LOST='The connection dropped. They can press Try again.'; let sc=null, lost=null;   // the courier, and why the last attempt ended early
   async function start(fs){
@@ -443,7 +443,7 @@ function sender(){
         <div class="card link"><span class="lnk" id="url" title="${esc(url)}"><span class="h">${esc(location.host)}/t/</span><b>${esc(room.id)}</b></span><button class="btn go" id="copy" type="button">Copy link</button></div>
         ${room.code?`<div class="card coderow" id="coderow">${codeRow()}</div>`:''}
         <div class="acts">${navigator.share?'<button class="btn" id="share" type="button">Share…</button>':''}<button class="btn" id="qrbtn" type="button" aria-controls="qr"></button></div>
-        <div id="qrslot"><div class="card qrrow" id="qr"><i class="fing" aria-hidden="true"></i><i class="fing r" aria-hidden="true"></i><div class="qrp">${qrSvg(url)}</div><div class="qrt"><b>Scan to open on a phone</b><span>Anyone with this code or the link can open it while this tab stays open.</span></div></div></div>
+        <div id="qrslot"><div class="card qrrow" id="qr"><div class="qrp">${qrSvg(url)}</div><div class="qrt"><b>Scan to open on a phone</b><span>Anyone with this code or the link can open it while this tab stays open.</span></div></div></div>
         </div></details>
         <p class="status" id="stRow" role="status"><i class="dot wait" id="dot"></i><span id="st">Waiting for someone to open the link</span></p>
         <div id="who" hidden><div class="sh"><h2 id="whoh">Receiving</h2><span class="n" id="whon"></span></div><ul class="rows card" id="wholist"></ul></div>
