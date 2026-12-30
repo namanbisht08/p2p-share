@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Share code live and edit it together | Peer 2 Peer</title>
-<meta name="description" content="Free online code editor to write alone or share a link and edit together live. Colours for 16 languages. No account, and your code is never uploaded.">
+<title>Share code live, check JSON and YAML, preview Markdown | Peer 2 Peer</title>
+<meta name="description" content="Free online code editor to use alone or together live. Finds the language, checks JSON and YAML, previews Markdown and HTML, runs JavaScript. Never uploaded.">
 <link rel="canonical" href="https://simplep2p.com/code">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Peer 2 Peer">
-<meta property="og:title" content="Share code live and edit it together | Peer 2 Peer">
-<meta property="og:description" content="Free online code editor to write alone or share a link and edit together live. Colours for 16 languages. No account, and your code is never uploaded.">
+<meta property="og:title" content="Share code live, check JSON and YAML, preview Markdown | Peer 2 Peer">
+<meta property="og:description" content="Free online code editor to use alone or together live. Finds the language, checks JSON and YAML, previews Markdown and HTML, runs JavaScript. Never uploaded.">
 <meta property="og:url" content="https://simplep2p.com/code">
 <meta property="og:image" content="https://simplep2p.com/og.png">
 <meta property="og:image:width" content="1200">
@@ -25,20 +25,23 @@
 <link rel="stylesheet" href="/site.css?v=20261230i">
 <link rel="stylesheet" href="/shared/workspace.css">
 <link rel="stylesheet" href="/code/code.css">
+<link rel="stylesheet" href="/code/looks.css">
 <link rel="modulepreload" href="/shared/ui.js"><link rel="modulepreload" href="/rooms/panel.js"><link rel="modulepreload" href="/rooms/connection.js"><link rel="modulepreload" href="/rooms/wire.js"><link rel="modulepreload" href="/rooms/qr.js"><link rel="modulepreload" href="/code/main.js"><link rel="modulepreload" href="/code/editor.js"><link rel="modulepreload" href="/code/session.js"><link rel="modulepreload" href="/code/doc.js"><link rel="modulepreload" href="/code/languages.js"><link rel="modulepreload" href="/code/ot.js">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Peer 2 Peer code","url":"https://simplep2p.com/code","description":"Free online code editor to write alone or share a link and edit together live. Colours for 16 languages. No account, and your code is never uploaded.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebRTC","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://namanbisht.com/#person"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Peer 2 Peer code","url":"https://simplep2p.com/code","description":"Free online code editor to use alone or together live. Finds the language, checks JSON and YAML, previews Markdown and HTML, runs JavaScript. Never uploaded.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebRTC","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://namanbisht.com/#person"}}</script>
 </head>
 <body>
 <header class="band"><div class="in">
   <a class="brand" href="/"><span>Peer <i>2</i> Peer</span></a>
-  <nav class="nav" aria-label="Site"><a class="hide-s" href="/board">Whiteboard</a><a class="hide-s" href="/code" aria-current="page">Code</a><button class="push" id="theme" type="button" aria-label="Switch between dark and light">Light</button><button class="cta" id="room" type="button" aria-expanded="false" aria-controls="panel">Share</button></nav>
+  <nav class="nav" aria-label="Site"><a class="hide-s" href="/board">Whiteboard</a><a class="hide-s" href="/code" aria-current="page">Code</a><a class="hide-s" href="/compare">Compare</a><button class="push" id="theme" type="button" aria-label="Switch between dark and light">Light</button><button class="cta" id="room" type="button" aria-expanded="false" aria-controls="panel">Share</button></nav>
 </div></header>
 <h1 class="sr">Shared code</h1>
-<div class="strip"><select id="lang" aria-label="Language"></select><span id="where"></span>
+<div class="strip"><select id="lang" aria-label="Language"></select><select id="look" aria-label="Colours"><option value="">Match the site</option><option value="dracula">Dracula</option><option value="monokai">Monokai</option><option value="nord">Nord</option><option value="solar">Solarized dark</option><option value="sand">Solarized light</option><option value="white">White</option><option value="contrast">High contrast</option></select><span id="acts"></span><span id="where"></span>
   <div class="end"><button id="undo" type="button" title="Undo" aria-label="Undo" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -3)"/></svg></button><button id="redo" type="button" title="Redo" aria-label="Redo" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12" transform="translate(0 -3)"/></svg></button>
   <button id="copy" type="button">Copy all</button><button id="down" type="button">Download</button><button id="open" type="button">Open file</button></div></div>
 <main id="editor"><div id="nums" aria-hidden="true"><div></div></div>
   <div id="code"><div id="hl" aria-hidden="true"></div><textarea id="text" aria-label="Code. Press Escape, then Tab, to leave the editor" placeholder="Type or paste code. Press Share to edit it together." spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off"></textarea><p id="live" role="status" hidden></p></div>
+  <section id="pane" aria-label="Preview" hidden><div class="ph"><b id="ptitle">Preview</b><button id="prun" type="button">Run again</button><button id="pshut" type="button">Close</button></div><div id="pview"></div></section>
+  <button id="check" type="button" aria-live="polite" hidden></button>
 </main>
 <input id="file" type="file" hidden>
 <aside id="panel" aria-label="Room" tabindex="-1" hidden></aside>

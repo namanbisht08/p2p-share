@@ -149,7 +149,7 @@ export class Tools {
   glow(id, x, y, now) { const t = this.trails.get(id) || []; t.push([x, y, now]); if (t.length > 200) t.shift(); this.trails.set(id, t); this.view.redraw1(); }
   hear(m, from) {
     const host = this.room.role === 'host', id = host ? from : m.by; if (typeof id !== 'string' && host) return; if (![m.x, m.y].every((n) => typeof n === 'number' && Math.abs(n) < 1e6)) return;
-    if (host) this.room.send({ t: 'cur', x: m.x, y: m.y, l: m.l ? 1 : 0, by: id }, { except: from, soft: true });
+    if (host && this.room.calm(from)) this.room.send({ t: 'cur', x: m.x, y: m.y, l: m.l ? 1 : 0, by: id }, { except: from, soft: true });
     const who = id || 'h', now = performance.now(); this.cursors.set(who, [m.x, m.y, now]); if (m.l) this.glow(who, m.x, m.y, now); this.view.redraw1();
   }
   overlay(t, now) {

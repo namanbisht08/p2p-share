@@ -36,6 +36,8 @@ export class Room {
     const lines = this.role === 'host' ? [...this.peers].filter(([id, p]) => p.ready && id !== except).map(([, p]) => p.dc) : this.ready ? [this.dc] : [];
     if (lines.length) { const parts = pack(m); for (const dc of lines) this.put(dc, parts, soft); }
   }
+  // cursors in a big room: everyone's go to everyone, so each is passed on less often as the room fills up
+  calm(id) { const p = this.peers.get(id), now = performance.now(); if (!p || now - (p.cur || 0) < this.peers.size * 6) return false; p.cur = now; return true; }
   send1(id, m) { const p = this.peers.get(id); if (p?.ready) this.put(p.dc, pack(m)); }
   put(dc, parts, soft) { if (dc.readyState !== 'open' || (soft && dc.bufferedAmount > 65536)) return; try { for (const x of parts) dc.send(x); } catch { dc.close(); } }   // a line that is full is dropped and comes back with a fresh copy
   rename(v) { this.name = cleanName(v); if (this.role === 'host') this.roster(); else this.send({ t: 'name', v: this.name }); }
@@ -44,11 +46,11 @@ export class Room {
   stop(why) { const role = this.role; const { ws, pc, peers } = this; this.reset(); try { ws?.close(); pc?.close(); for (const p of peers.values()) p.pc?.close(); } catch {} if (role) this.on.ended(why, role); }
 
   // ---------- host ----------
-  async start() {
+  async start(lock = false) {
     const r = await post('room', { kind: this.kind }).catch(() => null);
     if (!r?.ok) throw new Error(r?.status === 429 ? 'Too many rooms and links from your network in the last hour. Try again later.' : 'Could not reach the site. Check your connection and try again.');
     const d = await r.json(); this.reset();
-    Object.assign(this, { role: 'host', id: d.id, key: d.key, code: d.code, codeExp: d.codeExp, me: 'h', ready: true });
+    Object.assign(this, { role: 'host', id: d.id, key: d.key, code: d.code, codeExp: d.codeExp, me: 'h', ready: true, lock });
     this.connectHost(); this.roster(); this.awake();
   }
   connectHost() {
@@ -76,7 +78,7 @@ export class Room {
       if (m.t === 'name') {
         p.name = cleanName(m.v);
         if (!p.ready) {   // their first message: hand over everything so far, then they are in
-          const used = new Set([...this.peers.values()].map((x) => x.c)); p.c = COLORS.slice(1).find((c) => !used.has(c)) || COLORS[8]; p.n = (this.count = (this.count || 0) + 1);
+          const used = new Set([...this.peers.values()].map((x) => x.c)); p.n = (this.count = (this.count || 0) + 1); p.c = COLORS.slice(1).find((c) => !used.has(c)) || COLORS[1 + (p.n % 8)];
           this.put(dc, pack({ t: 'state', you: id, lock: this.lock, data: this.on.snapshot() })); p.ready = true;
         }
         this.roster();
@@ -136,7 +138,7 @@ export class Room {
       if (first && !this.met) pathKind(pc).then((via) => { try { this.ws?.send(JSON.stringify({ st: 'done', via })); } catch {} });   // for the anonymous daily totals
       this.met = true; this.note = ''; this.on.changed();
     } else if (m.t === 'people' && Array.isArray(m.list)) {
-      this.people = m.list.slice(0, 12).filter((p) => p && typeof p.id === 'string').map((p) => ({ id: p.id, name: cleanName(p.name) || 'Guest', c: COLORS.includes(p.c) ? p.c : COLORS[8], host: p.host === true })); this.lock = m.lock === true; this.on.changed();
+      this.people = m.list.slice(0, 60).filter((p) => p && typeof p.id === 'string').map((p) => ({ id: p.id, name: cleanName(p.name) || 'Guest', c: COLORS.includes(p.c) ? p.c : COLORS[8], host: p.host === true })); this.lock = m.lock === true; this.on.changed();
     } else if (this.ready) this.on.message(m, 'h');
   }
   again(note) {

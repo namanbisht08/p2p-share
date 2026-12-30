@@ -28,15 +28,15 @@ export function setupRoom(kind, words, on) {
   };
   function body() {
     if (!room.role) {
-      const go = btn(words.together, async () => { room.name = $('#rname').value.trim(); go.disabled = true; try { await room.start(); history.replaceState(null, '', '#' + room.id); } catch (e) { go.disabled = false; $('#rerr').textContent = e.message; } }, 'go');
-      return [el('h2', { textContent: words.together }), el('p', { textContent: 'Get a link for up to 8 other people. It goes straight between your browsers, and nothing is uploaded.' }), nameField(), go, el('p', { id: 'rerr', className: 'err', role: 'alert' })];
+      const go = btn(words.together, async () => { room.name = $('#rname').value.trim(); go.disabled = true; try { await room.start(!$('#ropen').checked); history.replaceState(null, '', '#' + room.id); } catch (e) { go.disabled = false; $('#rerr').textContent = e.message; } }, 'go');
+      return [el('h2', { textContent: words.together }), el('p', { textContent: 'Anyone with the link or the code can join, up to 50 people. It goes straight between your browsers, and nothing is uploaded.' }), nameField(), el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'ropen', checked: true }), 'Everyone can edit'), go, el('p', { id: 'rerr', className: 'err', role: 'alert' })];
     }
     const who = el('ul', { id: 'people' });
     if (room.role === 'guest') return [el('h2', { textContent: 'In a room' }), who, nameField(), btn('Leave the room', () => room.close())];
     const qr = el('div', { className: 'qr' }); qr.innerHTML = qrSvg(room.link);
     const lock = el('input', { type: 'checkbox', id: 'rlock', checked: !room.lock }); lock.onchange = () => room.setLock(!lock.checked);
     return [el('h2', { textContent: 'Invite people' }), el('div', { className: 'lrow' }, el('span', { className: 'lnk', id: 'url', textContent: room.link.replace(/^https?:\/\//, '') }), btn('Copy link', () => copy(room.link, 'Link copied'), 'go')), codeRow(), qr,
-      el('p', { textContent: 'Keep this tab open: the room runs from it.' }), who, el('label', { className: 'chk' }, lock, 'Others can edit'), nameField(), btn('End the room', () => room.close())];
+      el('p', { textContent: 'Keep this tab open: the room runs from it.' }), who, el('label', { className: 'chk' }, lock, 'Everyone can edit'), nameField(), btn('End the room', () => room.close())];
   }
   function draw() {
     const key = room.role + room.id + room.code + room.codeExp; if (key !== shown) { shown = key; panel.replaceChildren(...body()); }   // rebuilt only when the room changes, so typing in the name field is never interrupted

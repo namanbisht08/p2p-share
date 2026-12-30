@@ -8,6 +8,7 @@ const WATCH = 5 * 60e3, USAGE_MAX_AGE = 5 * 60e3, USAGE_STALE = 30 * 60e3; // bu
 export class Guard extends DurableObject {
   allowRoom(ipHash, perHour) { return this.allow("ip:", ipHash, perHour); }
   allowLookup(netHash, perHour) { return this.allow("lk:", netHash, perHour); }  // short-code tries, per network
+  async rightCode(netHash) { const k = "lk:" + netHash, a = await this.ctx.storage.get(k); if (a?.length) { a.pop(); await this.ctx.storage.put(k, a); } }  // only wrong codes count, so a whole class on one network can join
   async allow(prefix, hash, perHour) {
     const now = Date.now(), k = prefix + hash;
     const a = ((await this.ctx.storage.get(k)) || []).filter((t) => now - t < 3600e3);

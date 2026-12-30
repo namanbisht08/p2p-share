@@ -11,13 +11,15 @@ export async function claimCode(env, rid, exp) {
   }
   return null;
 }
-// Looks a code up, counting the try against the caller's network. Returns the link id, null, or "limited".
+// Looks a code up, counting a wrong one against the caller's network. Returns the link id, null, or "limited".
 export async function lookupCode(req, env, raw) {
   const code = String(raw || "").toLowerCase();
   if (!CODE_RE.test(code)) return null;
   const guard = env.GUARD.get(env.GUARD.idFromName("guard"));
-  if (!(await guard.allowLookup(await sha(net(req.headers.get("cf-connecting-ip") || "local")), Number(env.CODE_TRIES_PER_HOUR) || 30))) return "limited";
-  return env.CODE.get(env.CODE.idFromName(code)).get();
+  const who = await sha(net(req.headers.get("cf-connecting-ip") || "local"));
+  if (!(await guard.allowLookup(who, Number(env.CODE_TRIES_PER_HOUR) || 30))) return "limited";
+  const id = await env.CODE.get(env.CODE.idFromName(code)).get(); if (id) await guard.rightCode(who);
+  return id;
 }
 
 // One per short code: which link it opens and until when. Deleted when it runs out or its link ends.

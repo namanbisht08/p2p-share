@@ -19,13 +19,15 @@
 
 ## Rooms: whiteboard and shared code
 
-The person who starts a room is the host. Every guest connects browser to browser to the host's tab, and the host puts all changes in one order and passes them on. The server only introduces the browsers, with the same `Room` object, codes and relay as file links, so contents never reach it. Up to 8 guests. The room ends with the host's tab; guests keep their copy.
+The person who starts a room is the host. Every guest connects browser to browser to the host's tab, and the host puts all changes in one order and passes them on. The server only introduces the browsers, with the same `Room` object, codes and relay as file links, so contents never reach it. Up to 50 guests (file links: 8 at a time); the host uploads every change once per guest, so their connection is the real limit. The host chooses whether everyone can edit, before sharing and at any time after. The room ends with the host's tab; guests keep their copy.
 
 - `public/rooms/`: `connection.js` (host and guest, reconnecting, view only), `panel.js` (the Share panel), `wire.js` (cuts long messages up), `qr.js`.
 - `public/board/`: `store.js` (every change, sending, undo), `items.js` (what an item is, limits, checks on what others send), `geometry.js` (picking, exact erasing), `tools.js`, `paint.js`, `view.js`, `toolbar.js`, `files.js`, `main.js`.
+- `public/compare/` (`/compare`): two texts side by side. `diff.js` finds the fewest changes, by line and then by word.
+- `public/code/` extras: `detect.js` (guesses the language), `json.js` (checks and lays out JSON), `yaml.js` with `vendor/js-yaml.min.js` 4.3.3 (MIT, fetched only for YAML), `markdown.js`, `preview.js` (the sealed frame: never both `allow-scripts` and `allow-same-origin`), `helpers.js` (buttons and the bar for each language), `looks.css` (colour themes).
 - `public/code/`: `ot.js` (edits as data: apply, combine, rebase), `doc.js` (one person's copy and undo), `session.js` (ties it to the room), `editor.js`, `languages.js`, `main.js`.
 - `public/shared/`: helpers and the full-screen layout both pages use.
-- `npm test` runs the logic tests. The browser tests with several people are in the workspace's `qa/rooms-*.mjs`.
+- `npm test` runs the logic tests. The browser tests with several people are in the workspace's `qa/rooms-*.mjs` and `qa/tools-*.mjs`.
 
 ## Ads on guide pages
 
@@ -43,7 +45,7 @@ AdSense publisher `ca-pub-7301948915179677` (applied 2026-12-10). Ads load only 
 |---|---|
 | `POST /api/room` `{files:[{name,size,type,note?}]}` | Returns `{id, key, code, codeExp}`. `note:true` on a single file marks it as text. `{kind:"board"}` or `{kind:"code"}` instead of files starts a room. |
 | `GET /api/stats?days=30` | Daily totals and rates. Needs `Authorization: Bearer <STATS_KEY>`; 404 otherwise. |
-| `GET /api/code/:code` | Returns `{id}`, 404 for an unknown code, or 429 after 30 lookups an hour from one network. |
+| `GET /api/code/:code` | Returns `{id}`, 404 for an unknown code, or 429 after 30 wrong codes an hour from one network. |
 | `POST /api/newcode/:id` `{key}` | Issues a fresh short code for the link. Returns `{code, codeExp}`. |
 | `GET /api/room/:id` | Returns `{files, online}` (`online`: the sender's tab is connected), or 404 once closed. |
 | `GET /api/ws/:id?key=K` | Sender WebSocket. |

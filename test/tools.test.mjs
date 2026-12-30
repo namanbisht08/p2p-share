@@ -1,0 +1,48 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import { checkJson, layJson } from '../public/code/json.js'; import { guess } from '../public/code/detect.js'; import { markdown } from '../public/code/markdown.js'; import { diff, rows } from '../public/compare/diff.js';
+let n = 7; const rnd = (k) => (n = (n * 48271) % 2147483647) % k;
+const DOC = '{"a": [1, -2.5e3, true, null, {"b": "x\\n\\u00e9 \\"q\\""}], "long": 12345678901234567890, "e": {}, "f": [], "s": "{[,:]}"}';
+test('JSON: agrees with the browser on 20,000 damaged documents, and layout changes no value', () => {
+  const bits = '{}[],:"\\ 0123.eE-+truefalsn\n\t/\'';
+  for (let i = 0; i < 20000; i++) { let t = DOC; for (let k = rnd(3); k >= 0; k--) { const at = rnd(t.length); t = t.slice(0, at) + (rnd(2) ? bits[rnd(bits.length)] : '') + t.slice(at + rnd(3)); }
+    let ok = true; try { JSON.parse(t); } catch { ok = false; } const r = checkJson(t); assert.equal(!r || !!r.fine, ok, t); if (r) assert.ok(r.at >= 0 && r.at <= t.length); if (ok) for (const u of ['  ', '']) assert.deepEqual(JSON.parse(layJson(t, u)), JSON.parse(t)); }
+  assert.ok(layJson(DOC).includes('12345678901234567890')); assert.equal(layJson('{"a":[],"b":[1]}'), '{\n  "a": [],\n  "b": [\n    1\n  ]\n}');
+  for (const [t, at, say] of [['{"a":1,}', 6, /comma before }/], ["{'a':1}", 1, /double quotes/], ['{"a" 1}', 5, /colon/], ['[1 2]', 3, /comma is missing/], ['{"a":True}', 5, /small letters/], ['{"a":1', 0, /never closed/], ['', 0, /missing/], ['1 // x', 2, /comments/]]) { const r = checkJson(t); assert.equal(r.at, at, t); assert.match(r.text, say); }
+  assert.ok(checkJson('{"a":1,"a":2}').fine); assert.match(checkJson('['.repeat(5000)).text, /too deep/);
+});
+const S = {
+  js: ["const a = [1,2];\na.map((x) => x + 1);\nconsole.log(a);", "import React from 'react';\nexport default function App() {\n  return <div className=\"x\">Hi</div>;\n}", "function add(a, b) { return a + b; }\nvar c = add(1, 2);"],
+  ts: ["interface User {\n  name: string;\n  age: number;\n}\nconst u: User = { name: 'a', age: 1 };", "export type Id = string | number;\nfunction get(id: string): Promise<void> { return fetch(id) as any; }"],
+  python: ["def add(a, b):\n    # sum\n    return a + b\n\nprint(add(1, 2))", "import os\nfrom sys import argv\n\nfor x in argv:\n    print(x)", "class A:\n    def __init__(self):\n        self.x = None"],
+  java: ["public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"hi\");\n  }\n}"], cs: ["using System;\nnamespace App {\n  public class P { public string Name { get; set; }\n  static void Main() { Console.WriteLine(\"x\"); } }\n}"],
+  c: ["#include <stdio.h>\nint main() {\n  printf(\"hi\");\n  return 0;\n}", "#include <iostream>\nint main() { std::cout << 1; }"], go: ["package main\n\nimport \"fmt\"\n\nfunc main() {\n  x := 1\n  fmt.Println(x)\n}"], rust: ["fn main() {\n  let mut x = 5;\n  println!(\"{}\", x);\n}"],
+  php: ["<?php\n$a = 1;\necho $a;"], ruby: ["def hi(name)\n  puts \"hi #{name}\"\nend\n\n[1,2].each do |x|\n  puts x\nend"], sql: ["SELECT id, name FROM users WHERE id = 1 ORDER BY name;", "create table t (id int primary key, name varchar(20));"],
+  bash: ["#!/bin/bash\nset -e\necho \"hi $USER\"", "cd app\nnpm install\ngit pull\n", "if [ -f x ]; then\n  echo yes\nfi"], yaml: ["version: 3\nservices:\n  web:\n    image: nginx\n    ports:\n      - 80:80", "# k8s\napiVersion: v1\nkind: Pod\nmetadata:\n  name: x"],
+  json: ['{"a": 1, "b": [1,2]}', '[1, 2, 3]', '{\n  "a": 1,\n  "b": \n'], css: [".a { color: red; }\n.b:hover {\n  margin: 0 auto;\n}", "@media (max-width: 600px) { body { padding: 0; } }"], html: ["<!DOCTYPE html>\n<html><body><p>x</p><script>const a = 1;</script></body></html>", "<div class=\"a\"><span>x</span></div>", "<!doctype html><script>" + 'const a = () => { console.log(1); };'.repeat(9) + "</script>"],
+  md: ["# Title\n\nSome **bold** text.\n\n- one\n- two\n", "# App\n\n## Install\n\n```bash\nnpm install\ncd app\n```\n\nSee [docs](https://x.y).", "## Use\n\n```js\nconst a = 1; console.log(a);\nconst b = 2; console.log(b);\n```\n\n- a\n"], text: ["Hello there, this is a note to myself about lunch.", "Meet at 5 pm.\nBring the cake: chocolate.", ""],
+};
+test('the language is guessed right for every sample, and stays put on a tie', () => { for (const id in S) for (const t of S[id]) assert.equal(guess(t), id, t); assert.equal(guess('x = 1', 'python'), 'text'); assert.equal(guess(S.js[0], 'js'), 'js'); const t = performance.now(); guess('a {'.repeat(60000)); guess('['.repeat(200000)); guess('<'.repeat(200000)); guess('$x '.repeat(60000)); assert.ok(performance.now() - t < 1500); });
+test('readme to HTML', () => {
+  const h = (t) => markdown(t);
+  assert.equal(h('# A *b*'), '<h1 id="a-b">A <em>b</em></h1>'); assert.equal(h('a\nb'), '<p>a\nb</p>'); assert.equal(h('- a\n  - b\n- [x] c'), '<ul><li>a<ul><li>b</li></ul></li><li class="task"><input type="checkbox" disabled checked> c</li></ul>');
+  assert.equal(h('1. a\n2. b'), '<ol><li>a</li><li>b</li></ol>'); assert.equal(h('```js\na < b\n```'), '<pre><code>a &lt; b</code></pre>'); assert.equal(h('`a*b*` \\*x\\*'), '<p><code>a*b*</code> *x*</p>'); assert.equal(h('> q\n> r'), '<blockquote><p>q\nr</p></blockquote>');
+  assert.equal(h('|a|b|\n|-|:-:|\n|1|2|'), '<div class="tb"><table><thead><tr><th>a</th><th align="center">b</th></tr></thead><tbody><tr><td>1</td><td align="center">2</td></tr></tbody></table></div>');
+  assert.match(h('[x](https://a.b/?q=1&r=2)'), /href="https:\/\/a\.b\/\?q=1&amp;r=2"/); assert.match(h('see https://a.b/c.'), /<\/a>\.<\/p>/); assert.equal(h('a<br/>b'), '<p>a<br>b</p>'); assert.equal(h('snake_case_name'), '<p>snake_case_name</p>'); assert.equal(h('Title\n==='), '<h1 id="title">Title</h1>');
+});
+test('readme: nothing dangerous gets through', () => {
+  const BAD = ['<script>alert(1)</script>', '<img src=x onerror=alert(1)>', '[x](javascript:alert(1))', '[x](https://a" onclick="alert(1))', '![x](data:text/html,<script>)', '<p onclick="alert(1)">x</p>', '<iframe src=x>', '[a](https://b "c" onx=1)', '`<img onerror=1>`', '<details open ontoggle=alert(1)>', '![" onerror="x](data:image/png;base64,AAAA)', '\u00010\u0002', '<br/onclick=alert(1)>', '# x" onclick="y'];
+  const seen = (t) => { for (const m of markdown(t).matchAll(/<([a-z0-9]+)((?:\s+[a-z]+(?:="[^"]*")?)*)\s*>|<\/[a-z0-9]+>|<[^>]*>?/gi)) { if (m[0].startsWith('</') && m[0].endsWith('>')) continue; assert.ok(m[1], t + ' -> ' + m[0]); assert.ok(!/^(script|iframe|style|object|svg)$/i.test(m[1]), t); for (const a of m[2].matchAll(/([a-z]+)(?:="([^"]*)")?/gi)) { assert.ok(/^(id|href|target|rel|class|align|start|src|alt|type|disabled|checked)$/.test(a[1]) || m[2].includes('="' ) && !/^on/i.test(a[1]), t + ' -> ' + m[0]); if (a[1] === 'href') assert.match(a[2], /^(https?:|mailto:|#)/i); } } };
+  BAD.forEach(seen); const bits = ['<', '>', '"', '[', ']', '(', ')', '`', '*', '_', '\n', '- ', '| ', '-|', '# ', '> ', '!', 'a', ' ', 'https://x', 'onx=1', '<p ', '&lt;', '\\', '~~', '\u0001']; for (let i = 0; i < 20000; i++) markdown(Array.from({ length: 1 + rnd(20) }, () => bits[rnd(bits.length)]).join(''));
+  const t = performance.now(); for (const x of ['**a', '[', '`', '<p ', '- ', '> ', '![', '*', '_a', '|', 'https://']) markdown(x.repeat(100000 / x.length)); assert.ok(performance.now() - t < 4000, 'slow: ' + (performance.now() - t));
+});
+test('compare: 5,000 random pairs rebuild both sides, and the edits are the fewest', () => {
+  const lcs = (a, b) => { const p = Array(b.length + 1).fill(0); for (const x of a) { let d = 0; for (let j = 1; j <= b.length; j++) { const t = p[j]; p[j] = x === b[j - 1] ? d + 1 : Math.max(p[j], p[j - 1]); d = t; } } return p[b.length]; };
+  for (let i = 0; i < 5000; i++) { const mk = () => Array.from({ length: rnd(14) }, () => 'abc'[rnd(3)]), a = mk(), b = mk(), d = diff(a, b), A = [], B = []; let same = 0; for (const [k, f, t] of d) { if (k <= 0) A.push(...a.slice(f, t)); if (k === 0) { B.push(...a.slice(f, t)); same += t - f; } if (k > 0) B.push(...b.slice(f, t)); } assert.deepEqual(A, a); assert.deepEqual(B, b); assert.equal(same, lcs(a, b));
+    const r = rows(a, b); assert.deepEqual(r.filter((x) => x[1] >= 0).map((x) => x[1]), a.map((_, i) => i)); assert.deepEqual(r.filter((x) => x[2] >= 0).map((x) => x[2]), b.map((_, i) => i)); for (const [k, x, y] of r) if (k === 0) assert.equal(a[x], b[y]); }
+  assert.deepEqual(rows(['A  b'], ['a b'], { space: true, letters: true }).map((x) => x[0]), [0]);
+  const t = performance.now(), big = Array.from({ length: 20000 }, (_, i) => 'l' + i), other = big.map((x, i) => (i % 40 ? x : x + '!')); assert.equal(rows(big, other).filter((r) => r[0]).length, 500); assert.ok(rows(big, big.map((x) => x + '?')).rough); assert.ok(performance.now() - t < 1500);
+});
+test('every colour theme is readable', () => {
+  const css = fs.readFileSync(new URL('../public/code/looks.css', import.meta.url), 'utf8'), lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const L = [...css.matchAll(/\[data-look=(\w+)\]\{([^}]*)\}/g)]; assert.ok(L.length >= 6); for (const [, name, body] of L) { const v = Object.fromEntries([...body.matchAll(/--([\w-]+):(#[\da-f]{6})/g)].map((m) => [m[1], m[2]])); for (const k of ['ink', 'mut', 'c-com', 'c-str', 'c-num', 'c-kw', 'c-fn']) for (const on of k === 'mut' ? ['bg', 'sunk'] : ['sunk']) { const a = lum(v[k]), b = lum(v[on]), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); assert.ok(r >= 4.5, `${name} ${k}: ${r.toFixed(2)}`); } }
+});

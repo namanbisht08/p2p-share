@@ -1,0 +1,8 @@
+/* Colour themes for the editor. Without one it matches the site, dark or light. Well-known palettes, with the faint colours made strong enough to read. */
+[data-look=dracula]{color-scheme:dark;--sunk:#282a36;--bg:#21222c;--ink:#f8f8f2;--mut:#9aa5d1;--rule:#44475a;--c-com:#9aa5d1;--c-str:#f1fa8c;--c-num:#bd93f9;--c-kw:#ff79c6;--c-fn:#50fa7b}
+[data-look=monokai]{color-scheme:dark;--sunk:#272822;--bg:#1f201b;--ink:#f8f8f2;--mut:#a8a38d;--rule:#49483e;--c-com:#a8a38d;--c-str:#e6db74;--c-num:#bb94ff;--c-kw:#ff6b9d;--c-fn:#a6e22e}
+[data-look=nord]{color-scheme:dark;--sunk:#2e3440;--bg:#272c36;--ink:#e5e9f0;--mut:#a3afc6;--rule:#434c5e;--c-com:#a3afc6;--c-str:#a3be8c;--c-num:#d6a9cf;--c-kw:#93b7de;--c-fn:#88c0d0}
+[data-look=solar]{color-scheme:dark;--sunk:#002b36;--bg:#00242d;--ink:#b6c3c3;--mut:#8ca1a8;--rule:#174652;--c-com:#8ca1a8;--c-str:#3fc0b5;--c-num:#ff80b8;--c-kw:#a9bd12;--c-fn:#5fb2ef}
+[data-look=sand]{color-scheme:light;--sunk:#fdf6e3;--bg:#f3ecd8;--ink:#3f535a;--mut:#566870;--rule:#d9d2bd;--c-com:#566870;--c-str:#1b706a;--c-num:#a82065;--c-kw:#596600;--c-fn:#1a639c}
+[data-look=white]{color-scheme:light;--sunk:#ffffff;--bg:#f6f8fa;--ink:#1f2328;--mut:#59636e;--rule:#d1d9e0;--c-com:#59636e;--c-str:#0a3069;--c-num:#0550ae;--c-kw:#c21c28;--c-fn:#6639ba}
+[data-look=contrast]{color-scheme:dark;--sunk:#000000;--bg:#000000;--ink:#ffffff;--mut:#d0d0d0;--rule:#7a7a7a;--c-com:#c8c8c8;--c-str:#ffe45c;--c-num:#ffab70;--c-kw:#7cc7ff;--c-fn:#7dff9b}
