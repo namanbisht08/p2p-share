@@ -27,6 +27,7 @@ export class Room {
     Object.assign(this, { role: '', id: '', key: '', code: null, codeExp: 0, me: '', people: [], lock: false, ready: false, note: '', peers: new Map(), ws: null, pc: null, dc: null, tries: 0, met: false, timer: 0, patience: 0, outbox: [] });
   }
   get link() { return location.origin + '/' + this.kind + '#' + this.id; }
+  get watching() { return this.role === 'guest' && this.lock; }   // the host lets nobody else edit
   get canEdit() { return !this.role || this.role === 'host' || (this.ready && !this.lock); }
   say(note) { if (this.note !== note) { this.note = note; this.on.changed(); } }
 

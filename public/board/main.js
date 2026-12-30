@@ -4,7 +4,7 @@ import { setupRoom } from '../rooms/panel.js';
 import { readBoard, saveBoard, savePicture } from './files.js';
 import { forget } from './paint.js';
 import { Board } from './store.js';
-import { TOOLS, toolbar } from './toolbar.js';
+import { TOOLS, WATCH, toolbar } from './toolbar.js';
 import { Tools } from './tools.js';
 import { View } from './view.js';
 
@@ -14,18 +14,27 @@ let tools, bar, queued = false;
 function draw(why) {
   if (why === 'locked') toast('The host is showing. You can watch and use the laser pointer.'); if (why === 'full') toast('This board is full. Save it and start a new one, or erase something.');
   view.host.dataset.tool = opt.tool;
-  if (!bar || queued) return; queued = true; requestAnimationFrame(() => { queued = false; bar.draw({ undo: board.undos.length && room.canEdit, redo: board.redos.length && room.canEdit, zoom: Math.round(view.s * 100), canEdit: room.canEdit }); });
+  if (!bar || queued) return; queued = true; requestAnimationFrame(() => { queued = false; bar.draw({ undo: board.undos.length && room.canEdit, redo: board.redos.length && room.canEdit, zoom: Math.round(view.s * 100), canEdit: room.canEdit, watching: room.watching }); });
 }
 let first = true;
 const room = setupRoom('board', { what: 'whiteboard', together: 'Draw together' }, {
-  snapshot: () => ({ ...board.snapshot(), paper: view.paper }), changed: () => { draw(); view.redraw1(); },
+  snapshot: () => ({ ...board.snapshot(), paper: view.paper }), changed: () => { watch(); draw(); view.redraw1(); },
   load(d) { board.load(d); if (first) { first = false; if (typeof d?.paper === 'string') setPaper(d.paper); view.showAll(); } },
   message(m, from) { if (m.t === 'cur') tools.hear(m, from); else board.hear(m, from); },
 });
 board.room = room; tools = new Tools(view, board, room, opt, draw);
+// only watching: put away what cannot be used, and give the tool back afterwards
+let before = '';
+function watch() {
+  if (room.watching && !before) {
+    before = opt.tool; if (tools.act && !WATCH.has(opt.tool)) tools.stop(true); if (!WATCH.has(opt.tool)) tools.set('hand');
+    if (document.activeElement?.closest('#tools,.strip,#zoom')) view.host.focus({ preventScroll: true });   // its button may be about to go
+  } else if (!room.watching && before) { tools.set(before); before = ''; }
+}
+const pick = (t) => (room.watching && !WATCH.has(t) ? draw('locked') : tools.set(t));
 const may = (run) => () => (room.canEdit ? run() : draw('locked'));
 const undo = may(() => board.undo()), redo = may(() => board.redo());
-bar = toolbar(opt, { tool: (t) => tools.set(t), selected: () => tools.chosen().length, color(c) { opt.color = c; if (opt.tool === 'select') tools.recolor(c); draw(); }, size(i) { opt.size = i; draw(); view.redraw1(); }, fill() { opt.fill = !opt.fill; draw(); }, whole(v) { opt.whole = v; draw(); }, twin: may(() => tools.twin()), remove: may(() => tools.remove()) });
+bar = toolbar(opt, { tool: pick, selected: () => tools.chosen().length, color(c) { opt.color = c; if (opt.tool === 'select') tools.recolor(c); draw(); }, size(i) { opt.size = i; draw(); view.redraw1(); }, fill() { opt.fill = !opt.fill; draw(); }, whole(v) { opt.whole = v; draw(); }, twin: may(() => tools.twin()), remove: may(() => tools.remove()) });
 
 function setPaper(p) { const s = $('#paper'); if (![...s.options].some((o) => o.value === p)) return; s.value = view.paper = p; view.host.classList.toggle('black', p === 'black'); view.redraw(); }
 $('#paper').onchange = (e) => setPaper(e.target.value);
@@ -43,12 +52,12 @@ $('#clear').onclick = may(() => { if (!board.items.map.size) return; board.del([
 const KEYS = Object.fromEntries(TOOLS.map(([id, , k]) => [k.toLowerCase(), id]));
 addEventListener('keydown', (e) => {
   if (typing(e) || e.altKey) return; const k = e.key.toLowerCase(), cmd = mac ? e.metaKey : e.ctrlKey;
-  if (cmd) { if (k === 'z') { e.preventDefault(); (e.shiftKey ? redo : undo)(); } else if (k === 'y') { e.preventDefault(); redo(); } else if (k === 'd') { e.preventDefault(); if (room.canEdit) tools.twin(); } else if (k === 'a') { e.preventDefault(); tools.set('select'); for (const id of board.items.map.keys()) tools.sel.add(id); draw(); view.redraw1(); } return; }
+  if (cmd) { if (k === 'z') { e.preventDefault(); (e.shiftKey ? redo : undo)(); } else if (k === 'y') { e.preventDefault(); redo(); } else if (k === 'd') { e.preventDefault(); if (room.canEdit) tools.twin(); } else if (k === 'a') { e.preventDefault(); if (room.watching) return; tools.set('select'); for (const id of board.items.map.keys()) tools.sel.add(id); draw(); view.redraw1(); } return; }
   if (e.ctrlKey || e.metaKey) return;
   if (k === ' ' && e.target === view.host || k === ' ' && e.target === document.body) { e.preventDefault(); tools.space = true; view.host.classList.add('hand'); return; }
   if (k === 'delete' || k === 'backspace') { if (room.canEdit) tools.remove(); return; } if (k === 'escape') { tools.sel.clear(); if (tools.act) tools.stop(true); draw(); view.redraw1(); return; }
   if (k.startsWith('arrow') && e.target === view.host) { const n = e.shiftKey ? 40 : 10, d = { arrowleft: [-n, 0], arrowright: [n, 0], arrowup: [0, -n], arrowdown: [0, n] }[k]; e.preventDefault(); if (!(room.canEdit && opt.tool === 'select' && tools.nudge(...d))) view.shift(-d[0] * 4, -d[1] * 4); return; }
-  if (KEYS[k]) tools.set(KEYS[k]);
+  if (KEYS[k]) pick(KEYS[k]);
 });
 addEventListener('keyup', (e) => { if (e.key === ' ') { tools.space = false; view.host.classList.remove('hand'); } });
 themeButton(); draw(); guardLeave(() => board.items.map.size > 0 && room.role !== 'guest');

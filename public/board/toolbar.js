@@ -18,12 +18,16 @@ export const TOOLS = [
   ['note', 'Sticky note', 'N', '<path d="M4 4h16v10l-6 6H4zM14 20v-6h6"/>'],
   ['laser', 'Laser pointer', 'K', '<circle cx="12" cy="12" r="2.500"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>'],
 ].map((t) => (t[3] = t[3].replace(/(\d\.\d)00/g, '$1'), t));
+// how they sit in the bar, with a line between the groups
+const GROUPS = [['Move', ['select', 'hand']], ['Draw', ['pen', 'brush', 'mark', 'dash', 'erase']], ['Shapes', ['line', 'arrow', 'rect', 'oval']], ['Words', ['text', 'note']], ['Point', ['laser']]];
+export const WATCH = new Set(['hand', 'laser']);   // the tools that work without editing
 const COLORS = [['', 'Black or white'], ['#d63b2f', 'Red'], ['#e8871e', 'Orange'], ['#f2b632', 'Yellow'], ['#23774a', 'Green'], ['#2563c9', 'Blue'], ['#8a4bc4', 'Purple']];
 const PAINTS = new Set(['pen', 'brush', 'mark', 'dash', 'line', 'arrow', 'rect', 'oval', 'text', 'note']);
 
 export function toolbar(opt, act) {
   const tools = $('#tools'), opts = $('#opts'); let shown = '';
-  for (const [id, name, key, d] of TOOLS) { const b = el('button', { type: 'button', title: `${name} (${key})`, 'aria-label': name, 'aria-keyshortcuts': key, onclick: () => act.tool(id) }); b.dataset.tool = id; b.innerHTML = icon(d); tools.append(b); }
+  const made = new Map(TOOLS.map(([id, name, key, d]) => { const b = el('button', { type: 'button', title: `${name} (${key})`, 'aria-label': name, 'aria-keyshortcuts': key, onclick: () => act.tool(id) }); b.dataset.tool = id; b.innerHTML = icon(d); return [id, b]; }));
+  for (const [label, ids] of GROUPS) tools.append(el('div', { className: 'set' + (ids.some((id) => WATCH.has(id)) ? '' : ' edit'), role: 'group', 'aria-label': label }, ...ids.map((id) => made.get(id))));
   function options() {
     const t = opt.tool, out = [], put = (label, kids) => out.push(el('div', { className: 'grp', role: 'group', 'aria-label': label }, ...kids));
     if (PAINTS.has(t) || (t === 'select' && act.selected())) {
@@ -36,14 +40,14 @@ export function toolbar(opt, act) {
     if (t === 'erase') put('Eraser', [flip('Rub out', !opt.whole, () => act.whole(false)), flip('Whole item', opt.whole, () => act.whole(true))]);
     if (t === 'select') put('Selection', act.selected() ? [flip('Duplicate', false, act.twin), flip('Delete', false, act.remove)].map((b) => (b.removeAttribute('aria-pressed'), b)) : [el('span', { className: 'hint', textContent: 'Click an item, or drag a box around several' })]);
     if (t === 'laser') put('Laser', [el('span', { className: 'hint', textContent: 'Hold and move. Everyone sees it, and it fades away.' })]);
-    if (t === 'hand') put('Move', [el('span', { className: 'hint', textContent: 'Drag to move around. Two fingers or the scroll wheel work with any tool.' })]);
+    if (t === 'hand') put('Move', [el('span', { className: 'hint' }, 'Drag to move around.', el('span', { className: 'more', textContent: ' Two fingers or the scroll wheel work with any tool.' }))]);
     return out;
   }
   return {
     draw(state) {
-      for (const b of tools.children) b.setAttribute('aria-pressed', String(b.dataset.tool === opt.tool));
+      for (const [id, b] of made) b.setAttribute('aria-pressed', String(id === opt.tool));
       const key = JSON.stringify([opt, act.selected()]); if (key !== shown) { shown = key; const at = [...opts.querySelectorAll('button,input')].indexOf(document.activeElement); opts.replaceChildren(...options()); if (at >= 0) opts.querySelectorAll('button,input')[at]?.focus(); }
-      $('#undo').disabled = !state.undo; $('#redo').disabled = !state.redo; $('#pct').textContent = state.zoom + '%'; document.body.classList.toggle('watch', !state.canEdit);
+      $('#undo').disabled = !state.undo; $('#redo').disabled = !state.redo; $('#pct').textContent = state.zoom + '%'; document.body.classList.toggle('watch', state.watching); document.body.classList.toggle('wait', !state.canEdit && !state.watching);
     },
   };
 }

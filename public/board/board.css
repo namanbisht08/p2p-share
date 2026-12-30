@@ -1,16 +1,19 @@
 #stage{position:relative;display:grid;grid-template-columns:49px minmax(0,1fr);min-height:0}
 #tools{display:flex;flex-direction:column;border-right:1px solid var(--rule);overflow:auto;scrollbar-width:none}
-#tools button{flex:1 0 40px;max-height:48px;width:48px;display:grid;place-items:center;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink2);cursor:pointer}
+#tools .set{flex:none;display:flex;flex-direction:column;padding:4px 0} #tools .set+.set{border-top:1px solid var(--rule)}
+#tools button{flex:none;height:clamp(34px,calc((100dvh - 145px)/14),48px);width:48px;display:grid;place-items:center;border:0;background:none;color:var(--ink2);cursor:pointer}
 #tools .i{width:20px;height:20px}
 @media (hover:hover){ #tools button:hover{color:var(--ink);background:var(--raise)} }
 #tools button[aria-pressed=true]{background:var(--line);color:var(--on-line)}
 #tools :focus-visible{outline-offset:-4px} #tools button[aria-pressed=true]:focus-visible{outline-color:var(--on-line)}
 #board{position:relative;overflow:hidden;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:-3px;cursor:crosshair}
-#board canvas{position:absolute;inset:0;width:100%;height:100%} #board.hand{cursor:grab} #board.grab{cursor:grabbing} .watch #board{cursor:default}
+#board canvas{position:absolute;inset:0;width:100%;height:100%} #board.hand{cursor:grab} #board.grab{cursor:grabbing} .wait #board{cursor:default}
 #board[data-tool=select]{cursor:default} #board[data-tool=hand]{cursor:grab} #board[data-tool=erase]{cursor:none}
-.watch #tools button:not([data-tool=hand]):not([data-tool=laser]):not([data-tool=select]){opacity:.35}
+/* .watch: the host lets nobody else edit. .wait: still joining, or the line dropped */
+.watch #tools :is(.edit,[data-tool=select]),.watch :is(#undo,#redo,#clear,#open,.more){display:none} .watch #out{border-left:0}
+.wait #tools button:not([data-tool=hand]):not([data-tool=laser]){opacity:.35}
 #opts{display:flex} .grp{display:flex;align-items:center;padding:0 8px;border-right:1px solid var(--rule)} .grp:has(.txt){padding:0} .grp:has(.txt) button:first-child{border-left:0}
-.watch #clear,.watch #open,.watch #opts{opacity:.45}
+.wait :is(#clear,#open,#opts){opacity:.45}
 .hint{padding:0 10px;font-size:14px;color:var(--ink2);white-space:nowrap}
 .sw,.sz{flex:none;width:36px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
 .sw::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--rule2)} .sw.auto::before{background:linear-gradient(90deg,#17211c 50%,#fff 50%)}
@@ -27,7 +30,7 @@
   #stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   #in,#out{display:none!important}
   #zoom{bottom:calc(60px + env(safe-area-inset-bottom))} #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
-  #tools{grid-row:2;flex-direction:row;border-right:0;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)} #tools button{flex:0 0 52px;height:48px;max-height:none;border-bottom:0;border-right:1px solid var(--rule)}
+  #tools{grid-row:2;flex-direction:row;border-right:0;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)} #tools .set{flex-direction:row;padding:0 4px} #tools .set+.set{border-top:0;border-left:1px solid var(--rule)} #tools button{width:48px;height:48px}
+  .watch #pct{border-left:0}
 }
-@media (pointer:coarse){ .sw,.sz,.own,.own input{width:44px} .own input::-webkit-color-swatch-wrapper{padding:9px} }
-@media (max-width:360px){ #tools button{flex-basis:48px} }
+@media (pointer:coarse){ #tools button{min-height:44px} .sw,.sz,.own,.own input{width:44px} .own input::-webkit-color-swatch-wrapper{padding:9px} }

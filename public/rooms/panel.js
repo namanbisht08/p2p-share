@@ -43,7 +43,7 @@ export function setupRoom(kind, words, on) {
     const list = $('#people'); if (list) list.replaceChildren(...room.people.map((p) => { const dot = el('i'); dot.style.background = p.c; return el('li', {}, dot, p.name + (p.id === room.me ? ' (you)' : p.host ? ' (host)' : '')); }));
     const n = room.people.length; button.lastElementChild.textContent = !room.role ? 'Share' : room.ready ? n + ' here' : 'Joining';
     button.classList.toggle('on', !!room.role);
-    const text = room.note || (room.role === 'guest' && room.lock ? 'The host is showing. You can watch.' : ''); live.textContent = text; live.hidden = !text;
+    const text = room.note || (room.watching ? 'The host is showing. You can watch.' : ''); live.textContent = text; live.hidden = !text;
   }
 
   button.innerHTML = icon('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.5-6s5.9 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2 .8 3.200 2.700 3.600 5.5"/>') + '<span>Share</span>';
