@@ -443,7 +443,7 @@ html.recv #theme,body:has(#route) #theme{margin-left:0}
 .fwd>div{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 
 /* he moonwalks in the hero's bottom left corner; one step of the drawing covers .533 of its width, so the planted foot does not slide */
-.mj{--w:132px;--n:3;--run:calc(var(--w)*.533*var(--n));--mt:9s;position:absolute;z-index:3;left:calc(var(--pad) - 8px);bottom:0;width:calc(var(--w) + var(--run))}
+.mj{--foot:calc(var(--w)*.129);/* empty space under the shoes in the drawing */--w:132px;--n:3;--run:calc(var(--w)*.533*var(--n));--mt:9s;position:absolute;z-index:3;left:calc(var(--pad) - 8px);bottom:calc(-1*var(--foot));width:calc(var(--w) + var(--run))}
 .mj p{position:relative;width:min(290px,100vw - 2*var(--pad));margin:0 0 10px 8px;padding:12px 16px 4px;border:2.5px solid #10201a;border-radius:20px;background:#fffbe9;color:#10201a;font-size:16px;font-weight:600;line-height:1.35;box-shadow:0 0 0 2px #fffbe9;animation:mj-pop .5s .6s var(--ease) both}
 .mj span{display:block} .mj .short{display:none}
 .mj a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;color:#0b6b40;font-weight:700;text-underline-offset:3px}
@@ -454,7 +454,7 @@ html.recv #theme,body:has(#route) #theme{margin-left:0}
 .mj b{position:absolute;inset:0;animation:mj-turn var(--mt) var(--ease) infinite}
 .mj :is(u,s){position:absolute;inset:0;background:url(/courier/moonwalk.webp?v=1) 0 0/1700% 100% no-repeat}
 .mj u{animation:mj-step var(--st,1.2s) steps(16) infinite,mj-hide var(--mt) step-end infinite}
-.mj s{background-position:100% 0;opacity:0;animation:mj-show var(--mt) step-end infinite}
+.mj s{top:calc(var(--w)*-.023);bottom:calc(var(--w)*.023);background-position:100% 0;opacity:0;animation:mj-show var(--mt) step-end infinite}
 @keyframes mj-go{0%,90%,100%{transform:translateX(var(--run))}40%,50%{transform:none}}
 @keyframes mj-turn{0%,46%{transform:none}49%,96%{transform:scaleX(-1)}99%,100%{transform:none}}
 @keyframes mj-step{to{background-position:100% 0}}
@@ -476,7 +476,7 @@ html.recv #theme,body:has(#route) #theme{margin-left:0}
 @media (max-width:600px),(max-height:500px){ .hero>.mj{display:none} }
 @media (prefers-reduced-motion:reduce){ .mj *{animation:none!important} }
 /* and again between the two tabs once the file has arrived; the room for the bubble is made while he is still giving the thumbs up */
-.sc .mj{--w:112px;--n:2;--mt:6s;position:absolute;left:50%;bottom:-3px;display:flex;flex-direction:row-reverse;align-items:center;width:max-content;margin:0;transform:translateX(-50%);animation:mj-in .3s var(--ease)}
+.sc .mj{--w:112px;--n:2;--mt:6s;position:absolute;left:50%;bottom:calc(4px - var(--foot));display:flex;flex-direction:row-reverse;align-items:center;width:max-content;margin:0;transform:translateX(-50%);animation:mj-in .3s var(--ease)}
 .sc .mj .go{flex:none;margin-right:var(--run)}
 .sc .mj p{flex:none;width:250px;margin:0 0 24px -8px;padding:10px 14px 2px;line-height:1.3}
 .sc .mj .long{display:none} .sc .mj .short{display:block}
