@@ -10,7 +10,7 @@ import { Session } from './session.js';
 const pick = $('#lang'), auto = el('option', { value: 'auto', textContent: 'Detect' }); pick.append(auto); for (const [id, l] of Object.entries(LANGS)) pick.append(el('option', { value: id, textContent: l.name }));
 const editor = new Editor($('#editor'), { edit: () => session.edited(), caret: (p) => { session.caret(p); where(); }, step: (k) => session.step(k), free: () => session.free() });
 const session = new Session(editor, () => { where(); });
-const room = setupRoom('code', { what: 'page', together: 'Code together' }, {
+const room = setupRoom('code', { what: 'page', together: 'Code together', outfit: 'chain' }, {
   snapshot: () => session.snapshot(), changed: () => { session.people(); where(); }, load: (d) => session.load(d), message: (m, from) => session.hear(m, from),
 });
 function where() {

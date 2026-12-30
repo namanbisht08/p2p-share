@@ -27,10 +27,12 @@ export class Voice {
 
   // ---------- host ----------
   voice(stream) { const c = audio(), src = c.createMediaStreamSource(stream), gate = c.createGain(), ear = c.createAnalyser(); ear.fftSize = 1024; src.connect(gate); gate.connect(ear); return { src, gate, ear }; }
+  speaker() { if (!this.spk) { this.spk = audio().createGain(); this.spk.connect(audio().destination); } return this.spk; }
+  deaf(v) { this.speaker().gain.value = v ? 0 : 1; }   // the host's tab mixes a call the host is not in
   add(pc, id) {
     const c = audio(), to = c.createMediaStreamDestination(); to.channelCount = 1; const tx = pc.addTransceiver(to.stream.getAudioTracks()[0], { direction: 'sendrecv', streams: [to.stream] });
     const stream = new MediaStream([tx.receiver.track]), el = new Audio(); el.muted = true; el.srcObject = stream; el.play().catch(() => {});   // Chrome only feeds a remote voice into the mix while an element plays it
-    const l = { ...this.voice(stream), to, el, pc }; this.cut(id); l.gate.connect(c.destination); this.mine?.gate.connect(to);
+    const l = { ...this.voice(stream), to, el, pc }; this.cut(id); l.gate.connect(this.speaker()); this.mine?.gate.connect(to);
     for (const o of this.lines.values()) { l.gate.connect(o.to); o.gate.connect(to); } this.lines.set(id, l);
   }
   cut(id) { const l = this.lines.get(id); if (!l) return; this.lines.delete(id); l.src.disconnect(); l.gate.disconnect(); l.el.srcObject = null; for (const o of [...this.lines.values(), this.mine]) try { o?.gate.disconnect(l.to); } catch {} }

@@ -3,6 +3,7 @@
 import { $, el, guardLeave, icon, themeButton, toast, typing } from '../shared/ui.js';
 import { Room } from '../rooms/connection.js';
 import { invite } from '../rooms/invite.js';
+import { CAM, MIC, NOCAM, NOMIC as OFF } from '../voice/icons.js';
 import { Voice } from '../voice/voice.js';
 import { dress, face, finish, move, pack, react } from './buddy.js';
 import { faces } from './faces.js';
@@ -10,8 +11,7 @@ import { sound } from './sounds.js';
 import { CAMS } from './table.js';
 import { Video } from './video.js';
 
-const MIC = '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>', OFF = MIC + '<path d="M4 3l16 18"/>';
-const CAM = '<path d="M3 7h11v10H3zM14 11l6-3v8l-6-3"/>', NOCAM = CAM + '<path d="M3 3l18 18"/>', BIN = '<path d="M6 6l12 12M18 6L6 18"/>';
+const BIN = '<path d="M6 6l12 12M18 6L6 18"/>';
 const BOARD = [['got', 'Wow'], ['fail', 'Oh no'], ['big', 'Are baap re'], ['many', 'Kya ho raha hai'], ['join', 'Chalo'], ['wait', 'Awkward'], ['slow', 'Moments later'], ['trombone', 'Sad trombone']];
 const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');   // this tab's own seat, for this visit only
 const blank = { t: 'game', ph: 'lobby', players: [], left: 0 };

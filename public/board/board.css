@@ -1,7 +1,7 @@
 #stage{position:relative;display:grid;grid-template-columns:49px minmax(0,1fr);min-height:0}
 #tools{display:flex;flex-direction:column;border-right:1px solid var(--rule);overflow:auto;scrollbar-width:none}
 #tools .set{flex:none;display:flex;flex-direction:column;padding:4px 0} #tools .set+.set{border-top:1px solid var(--rule)}
-#tools button{flex:none;height:clamp(34px,calc((100dvh - 145px)/14),48px);width:48px;display:grid;place-items:center;border:0;background:none;color:var(--ink2);cursor:pointer}
+#tools button{flex:none;height:clamp(34px,calc((100dvh - 145px - var(--call,0px))/14),48px);width:48px;display:grid;place-items:center;border:0;background:none;color:var(--ink2);cursor:pointer}
 #tools .i{width:20px;height:20px}
 @media (hover:hover){ #tools button:hover{color:var(--ink);background:var(--raise)} }
 #tools button[aria-pressed=true]{background:var(--line);color:var(--on-line)}

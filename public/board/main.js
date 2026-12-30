@@ -17,7 +17,7 @@ function draw(why) {
   if (!bar || queued) return; queued = true; requestAnimationFrame(() => { queued = false; bar.draw({ undo: board.undos.length && room.canEdit, redo: board.redos.length && room.canEdit, zoom: Math.round(view.s * 100), canEdit: room.canEdit, watching: room.watching }); });
 }
 let first = true;
-const room = setupRoom('board', { what: 'whiteboard', together: 'Draw together' }, {
+const room = setupRoom('board', { what: 'whiteboard', together: 'Draw together', outfit: 'sketch' }, {
   snapshot: () => ({ ...board.snapshot(), paper: view.paper }), changed: () => { watch(); draw(); view.redraw1(); },
   load(d) { board.load(d); if (first) { first = false; if (typeof d?.paper === 'string') setPaper(d.paper); view.showAll(); } },
   message(m, from) { if (m.t === 'cur') tools.hear(m, from); else board.hear(m, from); },

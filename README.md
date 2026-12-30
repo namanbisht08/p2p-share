@@ -8,7 +8,7 @@
 - `/7KP4XN`: a short code typed as a path. `404.html` sends it to `/?code=7KP4XN`, and the home page looks it up.
 - `/t/<code>`: the receive page. Several files arrive as one zip (stored, built in the browser as they land; streamed to disk with the File System Access API above 500 MB), or as separate files if the receiver picks that.
 - Installable: `manifest.webmanifest` with a share target. `sw.js` catches the shared files or text (`POST /share`) in the browser, holds them in memory until the page asks, and caches nothing. If a share ever reaches the Worker, it redirects to `/?share=lost` without reading the body.
-- `/board` and `/code`: a whiteboard and a shared code page, alone or in a room (see Rooms below).
+- `/board` and `/code`: a whiteboard and Code share (a shared code page), alone or in a room (see Rooms below).
 - `/faker`, `/sketch`, `/chain`, `/tug`, `/moonwalk`, `/tictactoe`: games for up to 10 with voice chat. What they share (seats, voice, sounds, the cartoon) is in `public/party/`; each game adds its rules in `game.js` and its screen in `main.js`. The rules and the voice mix (`public/voice/voice.js`) run in the host's tab. Each game also has cameras, four at most (`public/party/video.js`): each picture goes straight to each player and never uses the relay.
 - `/walkie`: a walkie-talkie for 2 to 10, one person at a time (`public/walkie/channel.js`), on the same voice mix.
 - `src/worker.js` routes requests; each feature has its own folder (`links/`, `codes/`, `guard/`, `relay/`, `stats/`). The Durable Objects:
@@ -19,11 +19,12 @@
 - `public/`: the tool (`index.html`, with an inline QR encoder), the guide (`how-it-works.html`), `privacy.html`, `404.html`, the shared stylesheet `site.css` (the Express Line system, see DESIGN.md), the Overpass fonts, and security headers in `_headers`.
 - `wrangler.jsonc` runs the worker first for `/t/*` and `/api/*`. This is required: with `not_found_handling: "404-page"`, Cloudflare would otherwise answer browser navigations to receive links with the 404 page.
 
-## Rooms: whiteboard and shared code
+## Rooms: whiteboard and code share
 
 The person who starts a room is the host. Every guest connects browser to browser to the host's tab, and the host puts all changes in one order and passes them on. The server only introduces the browsers, with the same `Room` object, codes and relay as file links, so contents never reach it. Up to 50 guests (file links: 8 at a time); the host uploads every change once per guest, so their connection is the real limit. The host chooses whether everyone can edit, before sharing and at any time after. The room ends with the host's tab; guests keep their copy.
 
 - `public/rooms/`: `connection.js` (host and guest, reconnecting, view only), `panel.js` (the Share panel), `wire.js` (cuts long messages up), `qr.js`.
+- `public/call/`: the call in a room, for up to 10 of the people there with four cameras. It is joined by choice and fetched only once there is a room. `rules.js` runs in the host's tab; `call.js` is the bar, and adds a voice to the line a guest already has. Voices and pictures are the ones the games use (`public/voice/`, `public/party/video.js`, `faces.js`).
 - `public/board/`: `store.js` (every change, sending, undo), `items.js` (what an item is, limits, checks on what others send), `geometry.js` (picking, exact erasing), `tools.js`, `paint.js`, `view.js`, `toolbar.js`, `files.js`, `main.js`.
 - `public/compare/` (`/compare`): two texts side by side. `diff.js` finds the fewest changes, by line and then by word.
 - `public/code/` extras: `detect.js` (guesses the language), `json.js` (checks and lays out JSON), `yaml.js` with `vendor/js-yaml.min.js` 4.3.3 (MIT, fetched only for YAML), `markdown.js`, `preview.js` (the sealed frame: never both `allow-scripts` and `allow-same-origin`), `helpers.js` (buttons and the bar for each language), `looks.css` (colour themes).
