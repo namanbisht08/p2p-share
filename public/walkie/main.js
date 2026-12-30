@@ -1,5 +1,6 @@
 // The walkie-talkie page: hold the button to talk, everyone else hears it, one person at a time.
 import { $, el, guardLeave, themeButton, toast, typing } from '../shared/ui.js';
+import { busy, held, sure } from '../shared/press.js';
 import { Room } from '../rooms/connection.js';
 import { invite } from '../rooms/invite.js';
 import { Voice } from '../voice/voice.js';
@@ -18,10 +19,11 @@ const room = new Room('walkie', {
 });
 const tell = (m) => { if (chan) chan.hear('h', m); else room.send(m); };
 
-async function start() {
-  const b = $('#start'); b.disabled = true; $('#err').textContent = ''; room.name = $('#hname').value.trim(); voice.host = true; voice.wake(); chan = new Channel((m) => { room.send(m); take(m); });
-  try { await room.start(); } catch (e) { chan = null; voice.host = false; b.disabled = false; $('#err').textContent = e.message; return; }
-  b.disabled = false; history.replaceState(null, '', '#' + room.id); timer = setInterval(() => chan.tick(), 250); await enter();
+const start = () => busy($('#start'), 'Opening', open);
+async function open() {
+  $('#err').textContent = ''; room.name = $('#hname').value.trim(); voice.host = true; voice.wake(); chan = new Channel((m) => { room.send(m); take(m); });
+  try { await room.start(); } catch (e) { chan = null; voice.host = false; $('#err').textContent = e.message; return; }
+  history.replaceState(null, '', '#' + room.id); timer = setInterval(() => chan.tick(), 250); await enter();
 }
 async function enter() { joined = true; voice.wake(); voice.hush(true); tell({ t: 'in' }); draw(); await mic(); }
 async function mic() { const bad = await voice.mic(true); if (bad) toast(bad.replace('play and listen', 'listen')); draw(); return !bad; }
@@ -44,7 +46,7 @@ function release() { if (!want) return; want = false; tell({ t: 'over' }); draw(
 
 function draw() {
   const at = !room.role ? 'home' : !joined ? 'join' : 'on', live = $('#live'); for (const [id, k] of [['home', 'home'], ['join', 'join'], ['hall', 'on']]) $('#' + id).hidden = at !== k;
-  live.textContent = room.note; live.hidden = !room.note || at === 'home'; $('#room').hidden = !room.role; $('#room').textContent = chan ? 'Close channel' : 'Leave';
+  live.textContent = room.note; live.hidden = !room.note || at === 'home'; $('#room').hidden = !room.role; if (!held($('#room'))) $('#room').textContent = chan ? 'Close channel' : 'Leave';
   if (at === 'join') { const n = C.inn.map(name); $('#jsub').textContent = room.ready ? n.join(', ') + (n.length === 1 ? ' is' : ' are') + ' on the channel.' : 'Finding the channel.'; $('#go').disabled = !room.ready; return; }
   if (at === 'home') return;
   const mine = C.floor === room.me, other = C.floor && !mine, alone = C.inn.length < 2, b = $('#ptt'), tap = $('#tap').checked;
@@ -66,7 +68,7 @@ addEventListener('keyup', (e) => { if (!space(e)) return; e.preventDefault(); if
 addEventListener('blur', () => { if (!tapping()) release(); });   // a key let go in another window is never heard here
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') release(); else { room.awake(); if (joined) voice.wake(); } });
 $('#tap').onchange = () => { release(); draw(); };
-$('#start').onclick = start; $('#go').onclick = () => { room.rename($('#gname').value.trim()); enter(); }; $('#room').onclick = () => { if (!chan || C.inn.length < 2 || confirm('Close the channel for everyone?')) room.close(); };
+$('#start').onclick = start; $('#go').onclick = () => { room.rename($('#gname').value.trim()); enter(); }; $('#room').onclick = () => { if (!chan || C.inn.length < 2) room.close(); else sure($('#room'), `Close for all ${C.inn.length}?`, () => room.close()); };
 for (const [id, go] of [['hname', 'start'], ['gname', 'go']]) $('#' + id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#' + go).click(); });
 addEventListener('pagehide', (e) => { if (room.role && !e.persisted) room.close(); }); guardLeave(() => !!chan && C.inn.length > 1);
 const fromHash = () => { const id = (location.hash.match(/^#([a-z0-9]{6,16})$/) || [])[1]; if (id && id !== room.id) room.role ? location.reload() : room.enter(id); };

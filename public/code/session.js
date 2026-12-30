@@ -14,7 +14,9 @@ export class Session {
     if (!room.canEdit) return this.show(); if (now.length > MAX_TEXT) { toast('That is too long: a page holds 200,000 characters.'); return this.show(); }
     const op = diff(doc.text, now); doc.local(op); this.pass(op); clearTimeout(this.look); this.look = setTimeout(() => this.detect(), 250);
   }
-  step(kind) { if (!this.room.canEdit) return; const op = this.doc.step(kind); if (op) { this.pass(op); let at = 0; for (const x of op) if (x > 0 && at === 0 && op[0] === x) at = x; else if (typeof x === 'string') { at += x.length; break; } this.editor.box.setSelectionRange(at, at); } }
+  step(kind) { if (!this.room.canEdit) return; const { doc } = this, op = doc.step(kind); if (op) { this.pass(op); if (op.lang) { doc[kind === 'undo' ? 'redo' : 'undo'].at(-1).lang = [this.lang, this.auto]; this.setLang(op.lang[0], false, op.lang[1]); } let at = 0; for (const x of op) if (x > 0 && at === 0 && op[0] === x) at = x; else if (typeof x === 'string') { at += x.length; break; } this.editor.box.setSelectionRange(at, at); } }
+  // a change of text that also changes the language: both come back with one undo
+  swap(lang, run) { const { doc } = this, was = [this.lang, this.auto]; doc.at = 0; run(); doc.at = 0; const op = doc.undo.at(-1); if (op && lang && lang !== was[0]) { op.lang = was; this.setLang(lang); } return op; }
   pass(op) {
     const { doc, room } = this; for (const c of this.editor.carets.values()) c.pos = move(c.pos, op);
     if (room.role === 'host') { doc.record(op); room.send({ t: 'op', op }); } else if (room.role === 'guest') this.up(doc.queue(op)); this.show();

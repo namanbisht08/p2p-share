@@ -83,7 +83,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;str
 .brand{display:inline-flex;align-items:center;min-height:44px;padding-right:20px;color:inherit;text-decoration:none;font-weight:700;font-stretch:118%;font-size:16px;white-space:nowrap}
 .brand i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;margin:0 3px;border-radius:50%;background:var(--line);color:var(--on-line);font-size:13px}
 .nav{display:flex;flex:1;align-items:stretch}
-.nav>*{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:0;border-left:1px solid var(--rule);border-radius:0;background:none;color:var(--mut);font:500 12px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .3s ease,background-color .3s ease,border-color .3s ease}
+.nav>*{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:0;border-left:1px solid var(--rule);border-radius:0;background:none;color:var(--mut);font:500 12px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .3s ease,background-color .3s ease,border-color .3s ease,box-shadow .2s ease}
 .nav a[aria-current]{color:var(--ink)}
 .nav .push,.nav a.btn.go{margin-left:auto}
 .nav .cta,.nav a.btn.go{background:var(--inv);color:var(--on-inv);border-color:var(--inv);font-weight:600}
@@ -107,14 +107,34 @@ h3{font-weight:650;font-stretch:110%;font-size:19px;line-height:1.3;letter-spaci
 p{margin:0;text-wrap:pretty}
 .lead{font-size:clamp(17px,1.6vw,20px);line-height:1.5;color:var(--ink2);max-width:58ch}
 .mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--mut);border-radius:0;background:var(--bg);color:var(--ink);font:600 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .3s ease,border-color .3s ease,color .3s ease,opacity .3s ease,transform .3s var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--mut);border-radius:0;background:var(--bg);color:var(--ink);font:600 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .3s ease,border-color .3s ease,color .3s ease,opacity .3s ease,transform .2s var(--ease),box-shadow .2s ease}
 @media (hover:hover){ .btn:hover{border-color:var(--ink2)} }
-.btn:active{transform:scale(.98)}
+.btn:active{transform:scale(.97)}
 .btn.go{background:var(--line-ink);border-color:var(--line-ink);color:var(--on-line)}
 @media (hover:hover){ .btn.go:hover{background:var(--inv);border-color:var(--inv);color:var(--on-inv)} }
 .btn.lg{min-height:52px;padding:0 24px;font-size:14px}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
 .btn svg.i{width:18px;height:18px}
+button,a,select,summary,label{-webkit-tap-highlight-color:transparent}
+button,a,select,summary{touch-action:manipulation}
+button,.btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,select,summary,#menu a{transition:box-shadow .2s ease,background-color .2s ease,color .2s ease}
+:is(button,.btn,.nav a,#menu a,select):active:not(:disabled,[aria-busy=true],.stn){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor 18%,transparent);transition-duration:0s}
+.brand:active,.foot a:active,main a:active:not(.btn),summary:active{opacity:.6}
+[aria-busy=true]{cursor:progress!important}
+.working,.did{gap:8px}
+:is(.working,.did):not(.btn){display:inline-flex;align-items:center}
+.spin{flex:none;width:14px;height:14px;border:2px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.tick{flex:none;width:12px;height:6px;margin:-4px 2px 0;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+button.undo,button.sure{position:relative}
+button.undo::after,button.sure::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:currentColor;transform-origin:0 50%;animation:drain var(--secs) linear both}
+@keyframes drain{to{transform:scaleX(0)}}
+button.sure{color:var(--bad)!important;border-color:var(--bad)}
+.left,.num1,#sum{font-variant-numeric:tabular-nums} .left{display:inline-block;min-width:1ch;margin-left:8px}
+.num1{display:inline-block;font-weight:inherit;animation:num1 .25s var(--ease)}
+@keyframes num1{from{opacity:0;transform:translateY(60%)}}
+@media (prefers-reduced-motion:reduce){ .spin{animation-duration:3s} .num1,button:is(.undo,.sure)::after{animation:none} .btn:active{transform:none} }
 .bul{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--line-ink);color:var(--on-line);font:700 15px/1 var(--sans);font-variant-numeric:tabular-nums}
 .route{--p:0;position:relative;display:grid;grid-template-columns:auto minmax(48px,1fr) auto;grid-template-rows:auto auto auto;align-items:end;transition:--p .35s linear,padding-top .5s cubic-bezier(.4,0,.2,1)}
 @property --p{syntax:"<number>";inherits:true;initial-value:0}
@@ -200,7 +220,7 @@ label.lab{cursor:pointer}
 .stand{display:block;object-fit:contain;border-bottom:4px solid var(--line)}
 .foot{border-top:1px solid var(--rule);color:var(--mut);font-size:14px;padding:24px 0 calc(32px + env(safe-area-inset-bottom))}
 .foot .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
-.foot nav{display:flex;gap:16px}
+.foot nav{display:flex;flex-wrap:wrap;gap:24px 16px}
 .foot a{color:var(--ink2)}
 .foot a,.crumb a{display:inline-block;padding-block:11px;margin-block:-11px}
 :where(main) :where(p){max-width:64ch}
@@ -498,7 +518,7 @@ html.recv .start{display:none}
   .dot.wait{background:var(--mut);animation:breathe 2.4s ease-in-out infinite}
   @keyframes breathe{50%{opacity:.35}}
   /* once someone joins, the transfer leads and the link steps back */
-  .panel #stRow{order:-1} .panel.live #stRow{order:-2} .panel.live #who,.panel.live #chai{order:-1}
+  .panel #stRow{order:-1} @media (max-width:760px){ .panel:not(.live){margin-top:14px} .panel:not(.live) #stRow{order:0} html.recv .hero,body:has(#route) .hero{padding-top:16px} body:has(#route) .stage{margin-top:-8px} } .panel.live #stRow{order:-2} .panel.live #who,.panel.live #chai{order:-1}
   .chai a{color:var(--line-ink);font-weight:600}
   .quiet{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);cursor:pointer;text-wrap:balance;text-align:left}
   @media (hover:hover){ .quiet:hover{color:var(--ink)} }
@@ -537,7 +557,7 @@ html.recv .start{display:none}
   .codef{display:grid;gap:8px}
   .codef label{font-weight:600;font-size:15px;line-height:20px}
   .cf{display:flex;gap:8px}
-  .codein{width:10ch;min-height:44px;padding:0 12px;border:1px solid var(--rule2);border-radius:8px;background:var(--raise);color:var(--ink);font:600 18px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  .codein{width:10ch;min-height:44px;padding:0 12px;border:1px solid var(--rule2);border-radius:0;background:var(--raise);color:var(--ink);font:600 18px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
   .codef .note{min-height:20px;max-width:36ch}
   .codef .note.bad{color:var(--bad)}
   .inst .quiet{font-size:inherit;color:var(--ink2);min-height:44px}
@@ -554,7 +574,7 @@ html.recv .start{display:none}
   #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
-<body>
+<body ontouchstart="">
 <a class="skip" href="#main">Skip to the tool</a>
 <header class="band"><div class="in">
   <a class="brand" href="/"><span>Peer <i>2</i> Peer</span></a>
@@ -698,7 +718,10 @@ function zipper(put,force64){
   };
 }
 /*/zip*/
-let tt; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4000)}
+// the working, done and way-back looks of a button; if they do not load, the button simply does its job
+let P=null; import('/shared/press.js').then(p=>{P=p},()=>{});
+  const busy=(b,t,run)=>P?P.busy(b,t,run):run(), did=(b,t)=>P&&P.done(b,t), roll=(at,n)=>{ if(at.textContent!==String(n)) at.replaceChildren(P?P.num(n):n) };
+  let tt; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4000)}
 let wake=null; async function keepAwake(on){ try{ if(on&&!wake&&navigator.wakeLock){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)} else if(!on&&wake){await wake.release();wake=null} }catch{} }
 async function getIce(q){ try{ const r=await fetch(API+q,{cache:'no-store'}); if(r.ok){ const d=await r.json(); if(Array.isArray(d.iceServers)&&d.iceServers.length)return d.iceServers } }catch{} return ICE }
 // Which path the data takes and its round trip, from the browser's own stats.
@@ -842,8 +865,8 @@ function sender(){
     if(c.length!==6) return codeSay('A code has 6 characters.',true);
     if(/[01ilo]/.test(c)) return codeSay('Codes never use 0, 1, I, L or O. Check the code.',true);
     if(!/^[a-z2-9]{6}$/.test(c)) return codeSay('A code has only letters and numbers.',true);
-    codeSay('Opening…');
-    let r; try{ r=await fetch(API+'code/'+c,{cache:'no-store'}) }catch{ return codeSay("Couldn't reach the site. Check your connection.",true) }
+    codeSay('');
+    let r; try{ r=await busy($('#codef button'),'Opening',()=>fetch(API+'code/'+c,{cache:'no-store'})) }catch{ return codeSay("Couldn't reach the site. Check your connection.",true) }
     if(r.ok){ const d=await r.json(); location.href='/t/'+d.id; return }
     codeSay(r.status===429?TRIES:NOCODE(c.toUpperCase()),true);
   }
@@ -885,9 +908,10 @@ function sender(){
   const ready=()=>sc.wait('Ready',qrOpen?'Scan my board with a phone, or send them the link.':'Send them the link. I leave when they open it.','Not open yet');
 
   const LOST='The connection dropped. It carries on from here when they are back.'; let sc=null, lost=null;   // the courier, and why the last attempt ended early
+  let making=false;
   async function start(fs){
-    files=fs.slice(0,100);
-    let r; try{ r=await post('room',{src,files:files.map(f=>f.note?{name:f.name,size:f.size,type:f.type,note:true}:{name:f.name,size:f.size,type:f.type})}) }catch{ r=null }
+    if(making||!fs.length)return; making=true; files=fs.slice(0,100);
+    let r; try{ r=await busy(files[0].note?$('#sendtxt'):$('#drop'),'Making your link',()=>post('room',{src,files:files.map(f=>f.note?{name:f.name,size:f.size,type:f.type,note:true}:{name:f.name,size:f.size,type:f.type})})) }catch{ r=null } making=false;
     if(!r||!r.ok){ toast(r&&r.status===429?"Too many links from your network this hour. Try again later.":"Couldn't create a link. Check your connection and try again."); files=[]; return }
     room=await r.json(); seq=0; qrTouched=false; src='';
     const url=O+'/t/'+room.id, f=files[0], many=files.length>1;
@@ -911,12 +935,12 @@ function sender(){
       </div>`;
     sc=new Guy($('#route'),{files,all:total(files),size:fmt(total(files)),fmt,name:cap(many?`${files.length} files`:f.name,fmt(total(files))),photo:photo&&URL.createObjectURL(photo)}); lost=null;
     setQr(!coarse,true); ready();
-    $('#copy').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copied. Send it to them, then keep this tab open.'),()=>{getSelection().selectAllChildren($('#url'));toast('Select the link and copy it.')});
+    $('#copy').onclick=()=>navigator.clipboard.writeText(url).then(()=>{ toast('Link copied. Send it to them, then keep this tab open.'); did($('#copy'),'Copied') },()=>{getSelection().selectAllChildren($('#url'));toast('Select the link and copy it.')});
     if($('#share')) $('#share').onclick=()=>navigator.share({url}).catch(()=>{});
     $('#qrbtn').onclick=()=>{ qrTouched=true; setQr(!qrOpen); refresh() };
-    $('#stop').onclick=e=>{ const b=e.currentTarget, busy=[...peers.values()].filter(p=>p.state==='sending');
-      if(busy.length&&!b.classList.contains('arm')){   // a second press is needed while someone is mid-download
-        b.classList.add('arm'); b.textContent=busy.length===1?`Stop? They're at ${busy[0].pct||0}%. Press again to stop`:`Stop? ${busy.length} people are receiving. Press again to stop`;
+    $('#stop').onclick=e=>{ const b=e.currentTarget, going=[...peers.values()].filter(p=>p.state==='sending');
+      if((going.length||![...peers.values()].some(p=>p.state==='done'))&&!b.classList.contains('arm')){   // a second press is needed until someone has everything
+        b.classList.add('arm'); b.textContent=!going.length?'Stop? The link will stop working. Press again to stop':going.length===1?`Stop? They're at ${going[0].pct||0}%. Press again to stop`:`Stop? ${going.length} people are receiving. Press again to stop`;
         clearTimeout(armT); armT=setTimeout(()=>{ b.classList.remove('arm'); b.textContent='Stop sharing' },4000); return }
       stop() };
     armCode(); connect(); keepAwake(true); refocus();
@@ -928,10 +952,10 @@ function sender(){
   function armCode(){ clearTimeout(codeT); if(room&&room.codeExp) codeT=setTimeout(expireCode,Math.max(0,room.codeExp-Date.now())) }
   function expireCode(){ const r=$('#coderow'); if(!r||!room)return; room.codeExp=null;
     r.innerHTML=`<span class="ck">The code has expired<small>The link and QR code still work.</small></span><button class="btn" id="newcode" type="button">New code</button>`; $('#newcode').onclick=newCode }
-  async function newCode(){ const b=$('#newcode'), was=room; b.disabled=true;
-    let r; try{ r=await post('newcode/'+was.id,{key:was.key}) }catch{ r=null }
+  async function newCode(){ const b=$('#newcode'), was=room;
+    let r; try{ r=await busy(b,'Making one',()=>post('newcode/'+was.id,{key:was.key})) }catch{ r=null }
     if(room!==was)return;
-    if(!r||!r.ok){ b.disabled=false; toast("Couldn't make a new code. The link still works."); return }
+    if(!r||!r.ok){ toast("Couldn't make a new code. The link still works."); return }
     const d=await r.json(); room.code=d.code; room.codeExp=d.codeExp; $('#coderow').innerHTML=codeRow(); armCode() }
 
   function connect(){
@@ -955,7 +979,7 @@ function sender(){
     status(busy||done?'ok':'wait', busy?'Sending. Keep this tab open.'
       :done?`${done===1?'They have':done+' people have'} everything. You can close this tab, or keep it open for anyone else with the link.`
       :n?'Connected. Waiting for them to start':lost?'The link still works. Waiting for them to try again.':'Waiting for someone to open the link');
-    fold($('#who'),!!n); $('#whon').textContent=n; $('#whoh').textContent=n&&done===n?'Received':'Receiving'; const was=$('#panel').classList.contains('live'); if($('#panel').classList.toggle('live',n>0)!==was) $('#fwd').open=!n;   // the link steps back while someone is here
+    fold($('#who'),!!n); roll($('#whon'),n); $('#whoh').textContent=n&&done===n?'Received':'Receiving'; const was=$('#panel').classList.contains('live'); if($('#panel').classList.toggle('live',n>0)!==was) $('#fwd').open=!n;   // the link steps back while someone is here
     setQr(qrTouched?qrOpen:!n&&!coarse);
     if(!busy){ if(done)sc.done(done===1?'Has everything':done+' people have everything');
       else if(lost)sc.fail('',lost,'Lost connection');
@@ -1094,7 +1118,7 @@ async function receiver(id){
   const sig=data=>{ if(ws&&ws.readyState===1)ws.send(JSON.stringify({to:'s',data})) };
   const NOCONN="Couldn't connect. One of your networks may block it; try Wi-Fi or another network.";
   const DROPPED='The connection dropped before the end.', WAITS=[500,2000,4000,8000,15000,30000];   // how long to wait before each new try
-  const busy=on=>{ const b=$('#get'); b.disabled=on; b.classList.toggle('busy',on) };
+  const hold=on=>{ const b=$('#get'); b.disabled=on; b.classList.toggle('busy',on) };
 
   async function go(){
     if(started)return; started=true; clearTimeout(idleT); const zipped=many&&!sepChosen, resume=got>0||nf>0||!!cur;
@@ -1107,7 +1131,7 @@ async function receiver(id){
       if(zipped){ zparts=[]; zip=zipper(b=>{ if(writer) wq=wq.then(()=>writer.write(b)); else zparts.push(b) }) }
     }
     if($('#sep')) $('#sep').hidden=true; if(!zipped&&$('#multi')) $('#multi').hidden=false;
-    busy(true); want=true; tries=0;
+    hold(true); want=true; tries=0;
     if(dc&&dc.readyState==='open'&&pc.connectionState==='connected'){ press(); return begin() }
     $('#get').textContent='Connecting…'; status('wait','Connecting to the sender…',true); sc.think('Connecting','Finding their tab.');
     if(dc||!pc||!ws||ws.readyState>1){ hang(); link() } else{ press(); watch() }
@@ -1225,7 +1249,7 @@ async function receiver(id){
     if(!tries)report('fail',begun?'drop':over?'other':'noconn');
     hang(); $('#via').hidden=true;
     if(retry){ status('wait',`The connection dropped. Reconnecting, then carrying on from ${at}%.`,!tries); $('#get').textContent='Reconnecting…'; sc.think('Reconnecting','I keep what I already carried.'); againT=setTimeout(link,WAITS[tries++]) }
-    else{ status('bad',msg,true); busy(false); $('#get').textContent='Try again'; started=want=false; tries=0; document.title=BASE;
+    else{ status('bad',msg,true); hold(false); $('#get').textContent='Try again'; started=want=false; tries=0; document.title=BASE;
       sc.fail(at?`Stopped at ${at}%`:'',msg===NOCONN?'Try Wi-Fi or another network.':kept?'Try again and I carry on from here.':'Try again and I start over.','Not finished');
       if(!kept){ cur=null; said=0; begun=false; zip=null; zparts=null; if(writer){try{writer.abort()}catch{} writer=null} if($('#sep')&&!sepChosen) $('#sep').hidden=false } }
     // if the link itself is gone, retrying can't help: show that instead

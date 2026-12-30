@@ -16,6 +16,9 @@ test('edits: undo, joining and rebasing agree, 5000 random cases', () => {
     const m = ot.move(rnd(t.length + 1), a); assert.ok(m >= 0 && m <= ta.length, `${m} ${ta.length}`);
   }
 });
+test('undo keeps the language of a step while others type', () => {
+  const d = new Doc('abc'); d.local(ot.diff('abc', 'xyz')); d.undo.at(-1).lang = ['json', true]; d.other(ot.diff('xyz', 'xyz!')); const op = d.step('undo'); assert.deepEqual(op.lang, ['json', true]); assert.equal(d.text, 'abc!');
+});
 test('a host and three guests typing at once, with delays and undo, all end the same', () => {
   for (let run = 0; run < 150; run++) {
     const host = new Doc('start here'), gs = [0, 1, 2].map(() => { const d = new Doc(''); d.reset('start here', 0); return { d, up: [], down: [] }; });

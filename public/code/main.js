@@ -1,5 +1,6 @@
 // The shared code page: puts the parts together.
 import { $, copy, el, guardLeave, save, themeButton, toast } from '../shared/ui.js';
+import { undo as offer } from '../shared/press.js';
 import { setupRoom } from '../rooms/panel.js';
 import { Editor } from './editor.js';
 import { LANGS, langOf } from './languages.js';
@@ -22,16 +23,18 @@ function where() {
 session.room = room; pick.onchange = () => { if (pick.value !== 'auto') return session.setLang(pick.value); session.setLang(session.lang, false, true); session.detect(); };
 // a whole new text, as one step of undo
 const put = (t) => { if (!room.canEdit) return false; if (t.length > MAX_TEXT) { toast('That is too long: a page holds 200,000 characters.'); return false; } editor.box.value = t; session.edited(); return true; };
-const tools = helpers({ editor, session, room, put });
+// the way back, in the button that did it, until something else is changed
+const back = (b, what) => { const op = session.doc.undo.at(-1); if (op) offer(b, what, () => session.step('undo'), () => session.doc.undo.at(-1) === op && room.canEdit); };
+const tools = helpers({ editor, session, room, put, back });
 $('#look').onchange = (e) => { if (e.target.value) $('#editor').dataset.look = e.target.value; else delete $('#editor').dataset.look; tools.theme(); };
 let told = false; editor.box.addEventListener('keyup', (e) => { if (e.key === 'Tab' && !told) { told = true; toast('Tab indents here. To leave, press Esc, then Tab.'); } }); $('#undo').onclick = () => session.step('undo'); $('#redo').onclick = () => session.step('redo');
-$('#copy').onclick = () => (session.doc.text ? copy(session.doc.text, 'Code copied') : toast('There is nothing to copy yet.'));
+$('#copy').onclick = (e) => (session.doc.text ? copy(session.doc.text, 'Code copied', e.currentTarget) : toast('There is nothing to copy yet.'));
 $('#down').onclick = () => (session.doc.text ? save(new Blob([session.doc.text], { type: 'text/plain' }), 'code.' + LANGS[session.lang].ext) : toast('There is nothing to save yet.'));
 $('#open').onclick = () => (room.canEdit ? $('#file').click() : toast('The host is showing. You can watch.'));
 async function read(f) {
   if (!f || !room.canEdit) return; if (f.size > MAX_TEXT * 4) return toast('That file is too big: a page holds 200,000 characters.');
   const t = (await f.text()).replace(/\r\n?/g, '\n'); if (t.includes('\0')) return toast('That is not a text file.'); if (t.length > MAX_TEXT) return toast('That file is too big: a page holds 200,000 characters.');
-  const had = session.doc.text; editor.box.value = t; session.edited(); if (langOf(f.name) !== 'text') session.setLang(langOf(f.name)); editor.box.setSelectionRange(0, 0); editor.box.scrollTop = 0; if (had) toast('Opened ' + f.name + '. Undo brings the old text back.');
+  const had = session.doc.text, lang = langOf(f.name); session.swap(lang !== 'text' && lang, () => { editor.box.value = t; session.edited(); }); editor.box.setSelectionRange(0, 0); editor.box.scrollTop = 0; if (had && had !== t) { toast('Opened ' + f.name + ' in place of the old text.'); back($('#open'), 'open'); }
 }
 $('#file').onchange = (e) => { read(e.target.files[0]); e.target.value = ''; };
 editor.box.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); }); editor.box.addEventListener('drop', (e) => { if (e.dataTransfer.files.length) { e.preventDefault(); read(e.dataTransfer.files[0]); } });

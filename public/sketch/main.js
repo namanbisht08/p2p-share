@@ -22,8 +22,9 @@ export const T = party({
   },
   show(at) { const m = at === 'play' && may(); $('#sheet').classList.toggle('mine', m); $('#inks').hidden = !m; $('#ask').hidden = !(at === 'play' && T.S.ph === 'draw' && !m && T.my()?.in && !got().has(T.me)); },
 });
-const may = () => T.S.ph === 'draw' && T.S.turn === T.me && T.room.ready, ink = inks($('#inks'), { undo: () => T.tell({ t: 'undo' }), clear: () => T.tell({ t: 'undo', all: true }) });
-const sheet = (T.sheet = new Sheet($('#sheet'), { may, me: () => T.me, ink, color: (_, c) => c, send: (p) => T.tell({ t: 'ink', p, c: ink() }), lift: () => T.tell({ t: 'lift' }) }));
+let drew = false;   // since the last clear
+const may = () => T.S.ph === 'draw' && T.S.turn === T.me && T.room.ready, ink = inks($('#inks'), { undo: () => T.tell({ t: 'undo' }), clear() { if (!sheet.items.length) return null; drew = false; const at = T.S.lap; T.tell({ t: 'undo', all: true }); return { back: () => T.tell({ t: 'undo', back: true }), ok: () => may() && !drew && T.S.lap === at }; } });
+const sheet = (T.sheet = new Sheet($('#sheet'), { may, me: () => T.me, ink, color: (_, c) => c, send: (p) => { drew = true; T.tell({ t: 'ink', p, c: ink() }); }, lift: () => T.tell({ t: 'lift' }) }));
 function feed(kids, good) { const f = $('#feed'); f.append(el('li', { className: good ? 'good' : '' }, ...kids)); while (f.children.length > 40) f.firstChild.remove(); f.scrollTop = f.scrollHeight; }
 $('#ask').onsubmit = (e) => { e.preventDefault(); const v = $('#text').value.trim(); $('#text').value = ''; if (v) T.tell({ t: 'say', text: v }); };
 T.open();

@@ -21,6 +21,10 @@ test('draw and guess: the word stays secret, quick guesses score more', () => {
   assert.ok(close('samosa', 'samoa')); assert.ok(close('bat', 'cat')); assert.ok(!close('bat', 'dog'));
   for (let i = 0; i < 40 && g.ph !== 'result'; i++) x.wait(SK.draw); assert.equal(g.ph, 'result');
 });
+test('draw and guess: a cleared drawing comes back once, for the artist only, and never over new lines', () => {
+  const x = table(Sketch, 3), { g } = x; g.start('mix'); const art = g.artist, other = g.r.order.find((id) => id !== art); g.choose(art, x.last(art, 'secret').options[0]); g.ink(art, line); g.undo(art, true); g.undo(art, true); assert.equal(g.r.lines.length, 0);
+  g.undo(other, false, true); assert.equal(g.r.lines.length, 0); g.undo(art, false, true); assert.equal(g.r.lines.length, 1); g.undo(art, true); g.ink(art, line); g.undo(art, false, true); assert.equal(g.r.lines.length, 1);
+});
 test('chain: everyone gets every kind of page, never their own last one', () => {
   for (const n of [3, 4, 7]) { const x = table(Chain, n), { g } = x; assert.ok(g.start()); let k = 0; while (g.working) { const { ph } = g; assert.equal(ph, ['write', 'draw', 'tell', 'draw', 'tell', 'draw'][k++]); if (k === 2) assert.equal(new Set(g.r.order.map((id) => x.last(id, 'secret').from.text)).size, n); for (const id of g.r.order) g.play(id, ph === 'draw' ? { t: 'done', on: true, lines: [{ p: line, c: 'x' }] } : { t: 'done', on: true, text: id + ' at ' + k }); }
     assert.equal(k, Math.min(n, 6)); assert.equal(g.ph, 'show'); for (const c of g.r.chains) assert.equal(new Set(c.pages.map((p) => p.by)).size, Math.min(n, 6)); g.next(g.of('g1').id); assert.equal(g.r.s, 1); let i = 0; while (g.ph === 'show' && i++ < 99) g.next(g.of('h').id); assert.equal(i, n * Math.min(n, 6)); }

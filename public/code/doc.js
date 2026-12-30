@@ -17,7 +17,7 @@ export class Doc {
   // someone else's edit, already placed after yours
   other(op) {
     this.text = apply(this.text, op);
-    for (const k of ['undo', 'redo']) { let o = op; for (let i = this[k].length - 1; i >= 0; i--) { const [mine, next] = transform(this[k][i], o); this[k][i] = mine; o = next; } }
+    for (const k of ['undo', 'redo']) { let o = op; for (let i = this[k].length - 1; i >= 0; i--) { const { lang } = this[k][i], [mine, next] = transform(this[k][i], o); if (lang) mine.lang = lang; this[k][i] = mine; o = next; } }
     return op;
   }
   step(kind) { const op = this[kind].pop(); if (!op) return null; this.local(op, kind); return op; }

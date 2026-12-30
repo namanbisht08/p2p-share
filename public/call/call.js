@@ -1,6 +1,7 @@
 // The call in a whiteboard or code room: the bar under the options, the pictures, and the voices. The voices use the
 // line each guest already has to the host's tab; a voice is only added to it when that person joins the call.
 import { $, el, icon, toast } from '../shared/ui.js';
+import { busy, held } from '../shared/press.js';
 import { dress } from '../party/buddy.js';
 import { faces } from '../party/faces.js';
 import { Video } from '../party/video.js';
@@ -18,10 +19,10 @@ export function setupCall(room, outfit) {
   // ---------- the bar ----------
   const acts = el('div', { className: 'acts' }), who = el('p', { id: 'inn' }), wall = el('div', { id: 'faces', role: 'group', 'aria-label': 'Cameras', hidden: true }); bar.append(acts, who, wall);
   const button = (id, text, run, cls = '') => { const b = el('button', { type: 'button', id, className: cls, onclick: run }); b.innerHTML = text; return b; };
-  const mic = button('mic', '', () => setMic(!voice.track)), cam = button('cam', '', () => setCam(!video.track));
+  const mic = button('mic', '', async () => { await setMic(!voice.track); draw(); }), cam = button('cam', '', async () => { await setCam(!video.track); draw(); });
   const away = [button('joincall', '', () => join(true), 'go'), button('listen', 'Just listen', () => join(false))], inside = [mic, cam, button('leavecall', 'Leave call', () => leave())];
   const tiles = faces(wall, { video, cut: (id) => rules?.blind(id, true), pose: (p) => (p.now ? 'explain' : 'think') });
-  function show(b, sign, text, on) { b.innerHTML = icon(sign) + `<span>${text}</span>`; b.setAttribute('aria-label', text); b.setAttribute('aria-pressed', String(on)); }
+  function show(b, sign, text, on) { if (held(b)) return; b.innerHTML = icon(sign) + `<span>${text}</span>`; b.setAttribute('aria-label', text); b.setAttribute('aria-pressed', String(on)); }
   function draw() {
     bar.hidden = !room.role || (!room.ready && !joined); const m = mine(), n = list.length, kids = joined ? inside : away; if (acts.firstChild !== kids[0]) { const had = acts.contains(document.activeElement); acts.replaceChildren(...kids); if (had) kids[0].focus({ preventScroll: true }); }
     away[0].textContent = n ? 'Join call' : 'Start a call'; away[1].hidden = !n;
@@ -33,10 +34,11 @@ export function setupCall(room, outfit) {
   let on = null;
 
   // ---------- in and out ----------
-  async function join(withMic) { voice.wake(); joined = true; me = room.me; if (host()) { voice.host = true; voice.deaf(false); } tell({ do: 'in' }); draw(); if (withMic) await setMic(true); }
+  async function join(withMic) { voice.wake(); joined = true; me = room.me; if (host()) { voice.host = true; voice.deaf(false); } tell({ do: 'in' }); draw(); if (withMic) { await setMic(true); draw(); } }
   function leave(say = true) { if (say && joined) tell({ do: 'out' }); joined = false; voice.mic(false); video.close(); if (host()) voice.deaf(true); else voice.out.pause(); draw(); }
-  async function setMic(v) { const bad = await voice.mic(v); if (!joined) return void voice.mic(false); if (bad) toast(bad.replace('play and listen', 'listen')); tell({ do: 'mic', on: !!voice.track }); draw(); }
-  async function setCam(v) {
+  const setMic = (v) => (v ? busy(mic, 'Turning on', () => putMic(true)) : putMic(false)), setCam = (v) => (v ? busy(cam, 'Turning on', () => putCam(true)) : putCam(false));
+  async function putMic(v) { const bad = await voice.mic(v); if (!joined) return void voice.mic(false); if (bad) toast(bad.replace('play and listen', 'listen')); tell({ do: 'mic', on: !!voice.track }); draw(); }
+  async function putCam(v) {
     if (v && list.filter((p) => p.cam).length >= CAMS) return toast('Four cameras are on already. Someone has to turn theirs off first.');
     const bad = await video.camera(v); if (!joined) return void video.camera(false); if (bad) toast(bad); tell({ do: 'cam', on: !!video.track }); draw();
   }

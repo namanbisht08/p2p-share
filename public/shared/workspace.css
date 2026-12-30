@@ -4,7 +4,7 @@ html,body{height:100%} body{display:grid;grid-template-rows:auto auto minmax(0,1
 #room{display:inline-flex;gap:8px} #room .i{width:18px;height:18px} #room.on{background:var(--line);color:var(--on-line);border-color:var(--line)}
 /* options strip */
 .strip{display:flex;align-items:stretch;min-height:48px;border-bottom:1px solid var(--rule);background:var(--bg);overflow-x:auto;scrollbar-width:none;scroll-padding-inline:48px}
-.strip::-webkit-scrollbar{display:none}
+.strip::-webkit-scrollbar{display:none} @media (pointer:coarse){ .strip select{font-size:16px!important} }
 .strip .end{margin-left:auto;display:flex;flex:none}
 .strip button:not(.sw):not(.sz),.strip select{flex:none;min-width:48px;min-height:48px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-left:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink2);font:500 13px/1 var(--sans);cursor:pointer;white-space:nowrap}
 .strip button:disabled:not(.sw):not(.sz),#zoom button:disabled{color:color-mix(in srgb,var(--mut) 62%,var(--bg));cursor:default}

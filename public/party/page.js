@@ -1,6 +1,7 @@
 // The page every game shares: getting in, talking, muting, the sound buttons, the cartoon, the clock and the players.
 // The host's tab keeps the rules; every tab, the host's too, only shows what it is told. A game passes in what is its own.
 import { $, el, guardLeave, icon, themeButton, toast, typing } from '../shared/ui.js';
+import { busy, held, sure } from '../shared/press.js';
 import { Room } from '../rooms/connection.js';
 import { invite } from '../rooms/invite.js';
 import { CAM, MIC, NOCAM, NOMIC as OFF } from '../voice/icons.js';
@@ -24,7 +25,7 @@ function fill(at, kids) { const k = at.contains(document.activeElement) && docum
 export function party(o) {
   dress(o.kind); document.body.dataset.game = o.kind;
   const voice = new Voice(), T = { S: blank, me: '', mine: {}, game: null, alone: false, voice, sound, button };
-  let end = 0, ticked = '', joined = false, talk = new Set(), timers = [], seen = '', invited = '', removing = false;
+  let end = 0, ticked = '', joined = false, talk = new Set(), timers = [], seen = '', invited = '', removing = false, asked = '', asking = 0;
   const video = (T.video = new Video({ send: (to, d) => tell({ t: 'vid', to, d }), changed: () => draw(), lost: () => { tell({ t: 'cam', on: false }); draw(); } })), wall = faces($('#faces'), { video, cut: (id) => T.game?.blind(id, true), pose: (p) => o.pose?.(p) || (T.S.ph === 'lobby' ? 'wave' : T.S.ph === 'result' ? 'celebrate' : T.S.turn === p.id ? 'act' : p.did ? 'thumbs_up' : 'think') });
   const who = (T.who = (id) => T.S.players.find((p) => p.id === id)), my = (T.my = () => who(T.me)); T.name = (id) => who(id)?.name || 'Someone'; T.clock = () => Math.max(0, end - performance.now());
   const here = () => T.S.players.filter((p) => p.here), enough = () => T.alone || here().length >= o.min;
@@ -46,21 +47,23 @@ export function party(o) {
     one(id, m) { const p = T.game.seat(id)?.peer; if (p === 'h') take(m); else if (p) room.send1(p, m); },
   }));
   const begin = () => { joined = true; pack(); sit(); timers = [setInterval(() => T.game.tick(), 250)]; };
-  async function start() {
-    const b = $('#start'); b.disabled = true; $('#err').textContent = ''; room.name = $('#hname').value.trim(); voice.host = true; voice.wake(); sound.ready(); table();
-    try { await room.start(); } catch (e) { T.game = null; voice.host = false; b.disabled = false; $('#err').textContent = e.message; return; }
-    b.disabled = false; history.replaceState(null, '', '#' + room.id); begin(); timers.push(setInterval(hearing, 200)); draw(); $('#copy')?.focus();
+  const start = () => busy($('#start'), 'Starting', open);
+  async function open() {
+    $('#err').textContent = ''; room.name = $('#hname').value.trim(); voice.host = true; voice.wake(); sound.ready(); table();
+    try { await room.start(); } catch (e) { T.game = null; voice.host = false; $('#err').textContent = e.message; return; }
+    history.replaceState(null, '', '#' + room.id); begin(); timers.push(setInterval(hearing, 200)); draw(); $('#copy')?.focus();
   }
   // on your own: the same rules, with no room and no connection
   function solo() { room.name = $('#hname').value.trim() || 'You'; sound.ready(); T.alone = true; table(); begin(); T.game.start(...(o.begin?.() || [])); }
   function hearing() { const now = voice.talking().map((p) => T.game.of(p)?.id).filter(Boolean); if (now.join() === [...talk].join()) return; const m = { t: 'talk', ids: now }; room.send(m, { soft: true }); take(m); }
   async function join(mic) { room.rename($('#gname').value.trim()); joined = true; pack(); voice.wake(); sound.ready(); sit(); draw(); if (mic) await setMic(true); }
-  async function setMic(on) { const bad = await voice.mic(on); if (bad) toast(bad); tell({ t: 'mic', on: !!voice.track }); draw(); }
-  async function setCam(on) {
+  const setMic = async (on) => { await (on ? busy($('#mic'), 'Turning on', () => putMic(true)) : putMic(false)); draw(); }, setCam = async (on) => { await (on ? busy($('#cam'), 'Turning on', () => putCam(true)) : putCam(false)); draw(); };
+  async function putMic(on) { const bad = await voice.mic(on); if (bad) toast(bad); tell({ t: 'mic', on: !!voice.track }); draw(); }
+  async function putCam(on) {
     if (on && T.S.players.filter((p) => p.cam).length >= CAMS) return toast('Four cameras are on already. Someone has to turn theirs off first.');
     const bad = await video.camera(on); if (!joined) return video.camera(false); if (bad) toast(bad); tell({ t: 'cam', on: !!video.track }); draw();
   }
-  function remove(p) { if (!confirm(`Take ${p.name} out of the game?`)) return; const peer = T.game.remove(p.id); if (!peer) return; removing = false; room.send1(peer, { t: 'out' }); setTimeout(() => room.drop(peer), 400); toast(`${p.name} is out. Nobody new can join until you let them in.`); draw(); }
+  function remove(p) { if (asked !== p.id) { asked = p.id; clearTimeout(asking); asking = setTimeout(() => { asked = ''; draw(); }, 4000); return draw(); } asked = ''; const peer = T.game.remove(p.id); if (!peer) return; removing = false; room.send1(peer, { t: 'out' }); setTimeout(() => room.drop(peer), 400); toast(`${p.name} is out. Nobody new can join until you let them in.`); draw(); }
   voice.lost = () => { tell({ t: 'mic', on: false }); draw(); };
 
   // ---------- what the host tells us ----------
@@ -95,22 +98,22 @@ export function party(o) {
     const li = el('li', { className: (S.turn === p.id ? 'now ' : '') + (p.here ? '' : 'away ') + (talk.has(p.id) ? 'talk' : '') }); li.dataset.id = p.id;
     if (pick) { const b = el('button', { type: 'button', className: 'pick', 'aria-pressed': String(pick.on), 'aria-label': pick.label, onclick: () => { pick.run(); draw(); } }, ...kids); b.dataset.k = 'v' + p.id; li.append(b); } else li.append(...kids);
     if (game && p.cut && p.here) { const b = el('button', { type: 'button', className: 'cut', 'aria-pressed': 'true', 'aria-label': `Allow ${p.name}’s camera`, title: `Allow ${p.name}’s camera`, onclick: () => game.blind(p.id, false) }); b.innerHTML = icon(NOCAM); b.dataset.k = 'c' + p.id; li.append(b); }
-    if (game && removing && !p.host) { const b = el('button', { type: 'button', className: 'cut', 'aria-label': 'Remove ' + p.name, title: 'Remove ' + p.name, onclick: () => remove(p) }); b.innerHTML = icon(BIN); b.dataset.k = 'r' + p.id; li.append(b); }
+    if (game && removing && !p.host) { const b = el('button', { type: 'button', className: 'cut', 'aria-label': 'Remove ' + p.name, title: 'Remove ' + p.name, onclick: () => remove(p) }); if (asked === p.id) { b.classList.add('sure'); b.textContent = 'Take out?'; b.setAttribute('aria-label', `Take ${p.name} out? Press again`); } else b.innerHTML = icon(BIN); b.dataset.k = 'r' + p.id; li.append(b); }
     else if (game && !p.host && p.here) { const b = el('button', { type: 'button', className: 'cut', 'aria-pressed': String(p.hush), 'aria-label': (p.hush ? 'Unmute ' : 'Mute ') + p.name, title: (p.hush ? 'Unmute ' : 'Mute ') + p.name, onclick: () => game.hush(p.id, !p.hush) }); b.innerHTML = icon(p.hush || !p.mic ? OFF : MIC); b.dataset.k = 'm' + p.id; li.append(b); } else if (!T.alone) li.append(mic);
     return li;
   }
   function inviting() { const k = room.code + room.id; if (k === invited) return; invited = k; $('#invite').replaceChildren(...(T.game && !T.alone ? invite(room, 'Get your friends in', 'Keep this tab open: the game and the voices run through it.') : [])); }
   function draw() {
     const { S, game } = T, on = !!room.role || T.alone, at = !on ? 'home' : !joined ? 'join' : S.ph === 'lobby' ? 'lobby' : 'play', live = $('#live'); document.body.dataset.at = at; document.body.dataset.ph = S.ph; document.body.classList.toggle('alone', T.alone);
-    $('#home').hidden = at !== 'home'; $('#join').hidden = at !== 'join'; $('#hall').hidden = at === 'home' || at === 'join'; $('#lobby').hidden = at !== 'lobby'; for (const x of document.querySelectorAll('.play')) x.hidden = at !== 'play'; live.textContent = room.note; live.hidden = !room.note || at === 'home'; $('#room').hidden = !on; $('#room').textContent = game ? 'End game' : 'Leave';
+    $('#home').hidden = at !== 'home'; $('#join').hidden = at !== 'join'; $('#hall').hidden = at === 'home' || at === 'join'; $('#lobby').hidden = at !== 'lobby'; for (const x of document.querySelectorAll('.play')) x.hidden = at !== 'play'; live.textContent = room.note; live.hidden = !room.note || at === 'home'; $('#room').hidden = !on; if (!held($('#room'))) $('#room').textContent = game ? 'End game' : 'Leave';
     if (at === 'join') { const n = here(); $('#jsub').textContent = room.ready ? (n.length ? n.map((p) => p.name).join(', ') + (n.length === 1 ? ' is' : ' are') + ' here.' : '') : 'Finding the game.'; for (const b of [$('#talk'), $('#quiet')]) b.disabled = !room.ready || !!S.shut; if (S.shut && room.ready) $('#jsub').textContent = 'The host is not letting new people in right now.'; return; }
     if (at === 'home') return; inviting();
     if (at === 'lobby') fill($('#ready'), game ? [el('p', { textContent: o.lobby(here().length) }), el('div', { className: 'acts' }, T.next('Start round'), o.extra?.())] : [face('wave'), el('div', {}, el('h2', { textContent: 'You are in' }), el('p', { textContent: 'The host starts the round when everyone is here.' }))]);
     else $('#ready').replaceChildren();
     if (at === 'play') { fill($('#say'), o.say()); const f = $('#say .face'), k = S.round + S.ph + (S.turn || '') + (S.lap || '') + f?.src; if (f && k !== seen) move(f, f.dataset.pose); seen = k; }
     o.show?.(at); fill($('#players'), S.players.map(row)); $('#players').className = (S.players.length > 4 ? 'many ' : '') + S.ph; $('#all').hidden = !game || S.players.length < 2; const every = S.players.filter((p) => !p.host); $('#all').textContent = every.length && every.every((p) => p.hush) ? 'Unmute everyone' : 'Mute everyone';
-    const m = $('#mic'), mic = !!voice.track, hush = !!my()?.hush; m.innerHTML = icon(mic && !hush ? MIC : OFF) + `<span>${hush ? 'Muted by host' : mic ? 'Mic on' : 'Mic off'}</span>`; m.setAttribute('aria-pressed', String(mic)); m.classList.toggle('on', mic && !hush); m.disabled = hush;
-    const c = $('#cam'), lit = !!video.track, cut = !!my()?.cut, says = cut ? 'Camera off by host' : lit ? 'Camera on' : 'Camera off'; c.innerHTML = icon(lit ? CAM : NOCAM) + `<span>${says}</span>`; c.setAttribute('aria-label', says); c.setAttribute('aria-pressed', String(lit)); c.classList.toggle('on', lit); c.disabled = cut;
+    const m = $('#mic'), mic = !!voice.track, hush = !!my()?.hush; if (!held(m)) m.innerHTML = icon(mic && !hush ? MIC : OFF) + `<span>${hush ? 'Muted by host' : mic ? 'Mic on' : 'Mic off'}</span>`; m.setAttribute('aria-pressed', String(mic)); m.classList.toggle('on', mic && !hush); m.disabled = hush;
+    const c = $('#cam'), lit = !!video.track, cut = !!my()?.cut, says = cut ? 'Camera off by host' : lit ? 'Camera on' : 'Camera off'; if (!held(c)) c.innerHTML = icon(lit ? CAM : NOCAM) + `<span>${says}</span>`; c.setAttribute('aria-label', says); c.setAttribute('aria-pressed', String(lit)); c.classList.toggle('on', lit); c.disabled = cut;
     wall(S.players.map((p) => ({ ...p, now: talk.has(p.id) })), T.me, !!game); $('#kick').hidden = !game || S.players.length < 2; $('#kick').textContent = removing ? 'Cancel' : 'Remove a player'; $('#door').hidden = !game || !S.shut;
   }
   T.draw = draw; T.setCam = setCam;
@@ -122,7 +125,7 @@ export function party(o) {
     $('#mic').onclick = () => setMic(!voice.track); $('#snd').onclick = (e) => { sound.on = !sound.on; e.currentTarget.textContent = sound.on ? 'Sounds on' : 'Sounds off'; e.currentTarget.setAttribute('aria-pressed', String(sound.on)); };
     $('#all').onclick = () => { const every = T.S.players.filter((p) => !p.host), v = !every.every((p) => p.hush); for (const p of every) T.game.hush(p.id, v); };
     $('#clips').append(...BOARD.map(([k, n]) => el('button', { type: 'button', textContent: n, onclick: () => tell({ t: 'clip', k }) })));
-    $('#room').onclick = () => { if (T.alone) over(); else if (!T.game || T.S.players.length < 2 || confirm('End the game for everyone?')) room.close(); };
+    $('#room').onclick = () => { if (T.alone) over(); else if (!T.game || T.S.players.length < 2) room.close(); else sure($('#room'), `End for all ${T.S.players.length}?`, () => room.close()); };
     for (const [id, go] of [['hname', 'start'], ['gname', 'talk']]) $('#' + id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#' + go).click(); });
     addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'm' && !typing(e) && !e.metaKey && !e.ctrlKey && !e.altKey && joined && !T.alone && !$('#mic').disabled) $('#mic').click(); });
     addEventListener('pointerup', () => { if (joined) voice.wake(); }, true);

@@ -1,5 +1,6 @@
 // The whiteboard page: puts the parts together.
 import { $, guardLeave, mac, themeButton, toast, typing } from '../shared/ui.js';
+import { busy, done, undo as offer } from '../shared/press.js';
 import { setupRoom } from '../rooms/panel.js';
 import { readBoard, saveBoard, savePicture } from './files.js';
 import { forget } from './paint.js';
@@ -39,15 +40,15 @@ bar = toolbar(opt, { tool: pick, selected: () => tools.chosen().length, color(c)
 function setPaper(p) { const s = $('#paper'); if (![...s.options].some((o) => o.value === p)) return; s.value = view.paper = p; view.host.classList.toggle('black', p === 'black'); view.redraw(); }
 $('#paper').onchange = (e) => setPaper(e.target.value);
 $('#undo').onclick = undo; $('#redo').onclick = redo; $('#in').onclick = () => view.zoom(1.25); $('#out').onclick = () => view.zoom(.8); $('#pct').onclick = () => view.showAll();
-$('#pic').onclick = async () => { if (!board.items.map.size) return toast('There is nothing on the board yet.'); if (!(await savePicture(sorted(), view.paper))) toast('This device could not make the picture. Save the board instead.'); };
-$('#keep').onclick = () => { if (!board.items.map.size) return toast('There is nothing on the board yet.'); saveBoard(sorted(), view.paper); };
+$('#pic').onclick = async (e) => { const b = e.currentTarget; if (!board.items.map.size) return toast('There is nothing on the board yet.'); if (await busy(b, 'Making it', () => savePicture(sorted(), view.paper), true)) done(b, 'Saved'); else toast('This device could not make the picture. Save the board instead.'); };
+$('#keep').onclick = () => { if (!board.items.map.size) return toast('There is nothing on the board yet.'); saveBoard(sorted(), view.paper); done($('#keep'), 'Saved'); };
 $('#open').onclick = may(() => $('#file').click());
 $('#file').onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; const d = await readBoard(f); if (!d) return toast('That is not a saved whiteboard. Look for a file ending in .board.json.');
   let z = board.items.top; const ids = Array.from(crypto.getRandomValues(new Uint32Array(1)), (n) => n.toString(36))[0]; const list = d.items.map((it, i) => ({ ...it, id: ids + i.toString(36), z: ++z }));   // added to what is here, under new names
-  if (!board.fits(list)) return draw('full'); board.put(list); board.commit(); if (d.paper) setPaper(d.paper); view.showAll();
+  if (!board.fits(list)) return draw('full'); board.put(list); board.commit(); if (d.paper) setPaper(d.paper); view.showAll(); const step = board.undos.at(-1); offer($('#open'), 'open', () => board.undo(), () => board.undos.at(-1) === step && room.canEdit);
 };
-$('#clear').onclick = may(() => { if (!board.items.map.size) return; board.del([...board.items.map.keys()]); board.commit(); toast('Board cleared. Undo brings it back.'); });
+$('#clear').onclick = may(() => { if (!board.items.map.size) return; const n = board.items.map.size; board.del([...board.items.map.keys()]); board.commit(); const step = board.undos.at(-1); toast(n === 1 ? 'Board cleared: 1 item.' : `Board cleared: ${n} items.`); offer($('#clear'), 'clear', () => board.undo(), () => board.undos.at(-1) === step && room.canEdit); });
 
 const KEYS = Object.fromEntries(TOOLS.map(([id, , k]) => [k.toLowerCase(), id]));
 addEventListener('keydown', (e) => {

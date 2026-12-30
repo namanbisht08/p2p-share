@@ -26,7 +26,7 @@ export class Game extends Table {
     this.r = { order: this.mix(here), at: 0, laps: here.length < 5 ? 2 : 1, lines: [], got: new Map(), word: '', cat: '', result: null }; this.turn(0); return true;
   }
   turn(at) {
-    const r = this.r, all = r.order.length * r.laps; while (at < all && !this.here(r.order[at % r.order.length])) at++; if (at >= all) return this.end(); r.at = at; r.lines = []; r.open = false; r.got = new Map(); r.said = new Map(); r.word = r.cat = '';
+    const r = this.r, all = r.order.length * r.laps; while (at < all && !this.here(r.order[at % r.order.length])) at++; if (at >= all) return this.end(); r.at = at; r.lines = []; r.gone = null; r.open = false; r.got = new Map(); r.said = new Map(); r.word = r.cat = '';
     let words = groups(this.pack).flatMap(([cat, w]) => w.map((word) => ({ cat, word }))), fresh = words.filter((x) => !this.used.has(x.word)); if (fresh.length < 3) { this.used.clear(); fresh = words; } r.options = this.mix(fresh).slice(0, 3);
     this.ph = 'pick'; this.lines(); this.go('pick', TIME.pick); for (const s of this.seats) this.secret(s.id);
   }
@@ -36,7 +36,7 @@ export class Game extends Table {
     const r = this.r; if (!this.may(id) || !okInk(p)) return; const total = r.lines.reduce((a, l) => a + l.p.length, 0); if (total + p.length > MAX_POINTS) return;
     if (!r.open) { if (r.lines.length >= MAX_LINES) return; r.lines.push({ by: id, c: INKS.includes(c) ? c : INKS[0], p: [] }); r.open = true; } const l = r.lines.at(-1); l.p.push(...p); this.out.all({ t: 'ink', by: id, c: l.c, n: r.lines.length, p }, id);
   }
-  undo(id, all) { if (!this.may(id)) return; const r = this.r; r.open = false; if (all) r.lines = []; else r.lines.pop(); this.lines(); }
+  undo(id, all, back) { if (!this.may(id)) return; const r = this.r; r.open = false; if (back) { if (r.lines.length || !r.gone) return; r.lines = r.gone; r.gone = null; } else if (all) { if (r.lines.length) r.gone = r.lines; r.lines = []; } else r.lines.pop(); this.lines(); }
   say(id, text) {
     const r = this.r, s = this.seat(id); if (this.ph !== 'draw' || id === this.artist || !r.order.includes(id) || r.got.has(id) || typeof text !== 'string') return; const now = this.now(); if (now - (r.said.get(id) ?? -1e9) < GAP) return; r.said.set(id, now);
     text = text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').trim().slice(0, 40); const a = plain(text), w = plain(r.word); if (!a) return;
@@ -52,5 +52,5 @@ export class Game extends Table {
     if (ph === 'draw' && !r.half && this.until - this.now() < TIME.draw / 2) { r.half = true; this.tell(); } if (this.now() < this.until) return;
     if (ph === 'pick') this.choose(this.artist, r.options[0].word); else if (ph === 'draw') this.reveal(); else this.turn(r.at + 1);
   }
-  play(id, m) { if (m.t === 'ink') this.ink(id, m.p, m.c); else if (m.t === 'lift') { if (this.may(id)) this.r.open = false; } else if (m.t === 'undo') this.undo(id, m.all === true); else if (m.t === 'say') this.say(id, m.text); else if (m.t === 'choose') this.choose(id, m.word); }
+  play(id, m) { if (m.t === 'ink') this.ink(id, m.p, m.c); else if (m.t === 'lift') { if (this.may(id)) this.r.open = false; } else if (m.t === 'undo') this.undo(id, m.all === true, m.back === true); else if (m.t === 'say') this.say(id, m.text); else if (m.t === 'choose') this.choose(id, m.word); }
 }

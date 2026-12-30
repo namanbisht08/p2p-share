@@ -54,7 +54,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;str
 .brand{display:inline-flex;align-items:center;min-height:44px;padding-right:20px;color:inherit;text-decoration:none;font-weight:700;font-stretch:118%;font-size:16px;white-space:nowrap}
 .brand i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;margin:0 3px;border-radius:50%;background:var(--line);color:var(--on-line);font-size:13px}
 .nav{display:flex;flex:1;align-items:stretch}
-.nav>*{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:0;border-left:1px solid var(--rule);border-radius:0;background:none;color:var(--mut);font:500 12px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .3s ease,background-color .3s ease,border-color .3s ease}
+.nav>*{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:0;border-left:1px solid var(--rule);border-radius:0;background:none;color:var(--mut);font:500 12px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .3s ease,background-color .3s ease,border-color .3s ease,box-shadow .2s ease}
 .nav a[aria-current]{color:var(--ink)}
 .nav .push,.nav a.btn.go{margin-left:auto}
 .nav .cta,.nav a.btn.go{background:var(--inv);color:var(--on-inv);border-color:var(--inv);font-weight:600}
@@ -83,14 +83,37 @@ p{margin:0;text-wrap:pretty}
 .mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
 
 /* ---------- buttons: square plates ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--mut);border-radius:0;background:var(--bg);color:var(--ink);font:600 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .3s ease,border-color .3s ease,color .3s ease,opacity .3s ease,transform .3s var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--mut);border-radius:0;background:var(--bg);color:var(--ink);font:600 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .3s ease,border-color .3s ease,color .3s ease,opacity .3s ease,transform .2s var(--ease),box-shadow .2s ease}
 @media (hover:hover){ .btn:hover{border-color:var(--ink2)} }
-.btn:active{transform:scale(.98)}
+.btn:active{transform:scale(.97)}
 .btn.go{background:var(--line-ink);border-color:var(--line-ink);color:var(--on-line)}
 @media (hover:hover){ .btn.go:hover{background:var(--inv);border-color:var(--inv);color:var(--on-inv)} }
 .btn.lg{min-height:52px;padding:0 24px;font-size:14px}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
 .btn svg.i{width:18px;height:18px}
+
+/* ---------- under a finger: every control answers at once, then lets go softly ---------- */
+button,a,select,summary,label{-webkit-tap-highlight-color:transparent}
+button,a,select,summary{touch-action:manipulation}
+button,.btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,select,summary,#menu a{transition:box-shadow .2s ease,background-color .2s ease,color .2s ease}
+:is(button,.btn,.nav a,#menu a,select):active:not(:disabled,[aria-busy=true],.stn){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor 18%,transparent);transition-duration:0s}
+.brand:active,.foot a:active,main a:active:not(.btn),summary:active{opacity:.6}
+/* what it shows while it works, once it is done, and while it offers the way back (shared/press.js) */
+[aria-busy=true]{cursor:progress!important}
+.working,.did{gap:8px}
+:is(.working,.did):not(.btn){display:inline-flex;align-items:center}
+.spin{flex:none;width:14px;height:14px;border:2px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.tick{flex:none;width:12px;height:6px;margin:-4px 2px 0;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+button.undo,button.sure{position:relative}
+button.undo::after,button.sure::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:currentColor;transform-origin:0 50%;animation:drain var(--secs) linear both}
+@keyframes drain{to{transform:scaleX(0)}}
+button.sure{color:var(--bad)!important;border-color:var(--bad)}
+.left,.num1,#sum{font-variant-numeric:tabular-nums} .left{display:inline-block;min-width:1ch;margin-left:8px}
+.num1{display:inline-block;font-weight:inherit;animation:num1 .25s var(--ease)}
+@keyframes num1{from{opacity:0;transform:translateY(60%)}}
+@media (prefers-reduced-motion:reduce){ .spin{animation-duration:3s} .num1,button:is(.undo,.sure)::after{animation:none} .btn:active{transform:none} }
 
 /* ---------- route bullet: the round station sign with a white numeral ---------- */
 .bul{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--line-ink);color:var(--on-line);font:700 15px/1 var(--sans);font-variant-numeric:tabular-nums}
@@ -196,7 +219,7 @@ label.lab{cursor:pointer}
 /* ---------- footer ---------- */
 .foot{border-top:1px solid var(--rule);color:var(--mut);font-size:14px;padding:24px 0 calc(32px + env(safe-area-inset-bottom))}
 .foot .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
-.foot nav{display:flex;gap:16px}
+.foot nav{display:flex;flex-wrap:wrap;gap:24px 16px}
 .foot a{color:var(--ink2)}
 /* a taller target without moving anything */
 .foot a,.crumb a{display:inline-block;padding-block:11px;margin-block:-11px}

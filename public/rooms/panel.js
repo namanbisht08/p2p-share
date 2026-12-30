@@ -1,5 +1,6 @@
 // The room button and its panel: start a room, pass on the link, see who is here.
 import { $, copy, el, icon, toast } from '../shared/ui.js';
+import { busy, num, sure } from '../shared/press.js';
 import { MIC, NOCAM, NOMIC } from '../voice/icons.js';
 import { Room } from './connection.js';
 import { qrSvg } from './qr.js';
@@ -33,24 +34,24 @@ export function setupRoom(kind, words, on) {
   const codeRow = () => {
     const fresh = room.code && Date.now() < room.codeExp;
     clearTimeout(codeTimer); if (fresh) codeTimer = setTimeout(() => { shown = ''; draw(); }, room.codeExp - Date.now() + 50);
-    return el('div', { className: 'crow' }, el('p', { textContent: fresh ? 'Or type this code at ' + location.host : 'The code has expired. The link still works.' }), fresh ? el('b', { className: 'cv', textContent: room.code.toUpperCase(), 'aria-label': 'Code ' + room.code.toUpperCase().split('').join(' ') }) : btn('New code', async (e) => { e.target.disabled = true; if (!(await room.newCode())) { e.target.disabled = false; toast('Could not make a new code. The link still works.'); } }));
+    return el('div', { className: 'crow' }, el('p', { textContent: fresh ? 'Or type this code at ' + location.host : 'The code has expired. The link still works.' }), fresh ? el('b', { className: 'cv', textContent: room.code.toUpperCase(), 'aria-label': 'Code ' + room.code.toUpperCase().split('').join(' ') }) : btn('New code', (e) => busy(e.currentTarget, 'Making one', async () => { if (!(await room.newCode())) toast('Could not make a new code. The link still works.'); })));
   };
   function body() {
     if (!room.role) {
-      const go = btn(words.together, async () => { room.name = $('#rname').value.trim(); go.disabled = true; try { await room.start(!$('#ropen').checked); history.replaceState(null, '', '#' + room.id); } catch (e) { go.disabled = false; $('#rerr').textContent = e.message; } }, 'go');
+      const go = btn(words.together, () => busy(go, 'Opening a room', async () => { room.name = $('#rname').value.trim(); $('#rerr').textContent = ''; try { await room.start(!$('#ropen').checked); history.replaceState(null, '', '#' + room.id); } catch (e) { $('#rerr').textContent = e.message; } }), 'go');
       return [el('h2', { textContent: words.together }), el('p', { textContent: 'Anyone with the link or the code can join, up to 50 people. It goes straight between your browsers, and nothing is uploaded. Once people are in, up to 10 can talk, with 4 cameras.' }), nameField(), el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'ropen', checked: true }), 'Everyone can edit'), go, el('p', { id: 'rerr', className: 'err', role: 'alert' })];
     }
     const who = el('ul', { id: 'people' });
     if (room.role === 'guest') return [el('h2', { textContent: 'In a room' }), who, nameField(), btn('Leave the room', () => room.close())];
     const qr = el('div', { className: 'qr' }); qr.innerHTML = qrSvg(room.link);
     const lock = el('input', { type: 'checkbox', id: 'rlock', checked: !room.lock }); lock.onchange = () => room.setLock(!lock.checked);
-    return [el('h2', { textContent: 'Invite people' }), el('div', { className: 'lrow' }, el('span', { className: 'lnk', id: 'url', textContent: room.link.replace(/^https?:\/\//, '') }), btn('Copy link', () => copy(room.link, 'Link copied'), 'go'), navigator.share && btn('Share…', () => navigator.share({ url: room.link }).catch(() => {}))), codeRow(), qr,
-      el('p', { textContent: 'Keep this tab open: the room runs from it.' }), who, el('button', { type: 'button', id: 'hushall', className: 'btn', hidden: true }), el('label', { className: 'chk' }, lock, 'Everyone can edit'), nameField(), btn('End the room', () => room.close())];
+    return [el('h2', { textContent: 'Invite people' }), el('div', { className: 'lrow' }, el('span', { className: 'lnk', id: 'url', textContent: room.link.replace(/^https?:\/\//, '') }), btn('Copy link', (e) => copy(room.link, 'Link copied', e.currentTarget), 'go'), navigator.share && btn('Share…', () => navigator.share({ url: room.link }).catch(() => {}))), codeRow(), qr,
+      el('p', { textContent: 'Keep this tab open: the room runs from it.' }), who, el('button', { type: 'button', id: 'hushall', className: 'btn', hidden: true }), el('label', { className: 'chk' }, lock, 'Everyone can edit'), nameField(), btn('End the room', (e) => (room.people.length > 1 ? sure(e.currentTarget, `End it for all ${room.people.length}?`, () => room.close()) : room.close()))];
   }
   function draw() {
     const key = room.role + room.id + room.code + room.codeExp; if (key !== shown) { const had = !panel.hidden && (panel.contains(document.activeElement) || document.activeElement === document.body); shown = key; panel.replaceChildren(...body()); if (had) (panel.querySelector('.go') || panel).focus({ preventScroll: true }); }   // rebuilt only when the room changes, so typing in the name field is never interrupted
     names();
-    const n = room.people.length; button.lastElementChild.textContent = !room.role ? 'Share' : room.ready ? n + ' here' : 'Joining';
+    const n = room.people.length, says = !room.role ? 'Share' : room.ready ? n + ' here' : 'Joining', at = button.lastElementChild; if (at.textContent !== says) at.replaceChildren(...(room.role && room.ready ? [num(n), ' here'] : [says]));
     button.classList.toggle('on', !!room.role);
     const text = room.note || (room.watching ? 'The host is showing. You can watch.' : ''); live.textContent = text; live.hidden = !text;
   }

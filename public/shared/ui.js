@@ -1,4 +1,5 @@
 // Small page helpers shared by the whiteboard and the code page.
+import { done } from './press.js';
 export const $ = (s, el = document) => el.querySelector(s);
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // builds an element; text always goes in as text, never as markup
@@ -10,7 +11,7 @@ export function el(tag, props = {}, ...kids) {
 export const icon = (d) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 let timer;
 export function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('on'), 4000); }
-export async function copy(text, done = 'Copied') { try { await navigator.clipboard.writeText(text); toast(done); return true; } catch { toast('Could not copy. Select it and copy it yourself.'); return false; } }
+export async function copy(text, said = 'Copied', b) { try { await navigator.clipboard.writeText(text); toast(said); done(b, 'Copied'); return true; } catch { toast('Could not copy. Select it and copy it yourself.'); return false; } }
 export function save(blob, name) { const a = el('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 export const typing = (e) => /^(input|textarea|select)$/i.test(e.target.tagName);
 export const mac = /mac|iphone|ipad/i.test(navigator.platform);

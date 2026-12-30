@@ -1,4 +1,5 @@
 // The Find the Faker page: its words, its paper and its votes. The rest is the page every game shares.
+import { busy } from '../shared/press.js';
 import { $, el } from '../shared/ui.js';
 import { src } from '../party/buddy.js';
 import { party } from '../party/page.js';
@@ -35,7 +36,7 @@ function say() {
   if (S.ph === 'vote') return t('Who is the faker?', !inn ? card : voted ? `You picked ${name(voted)}. ${S.players.filter((p) => p.did).length} of ${S.players.filter((p) => p.in && p.here).length} have voted.` : 'Talk it over, then pick a name.', 'explain');
   if (S.ph === 'guess') return S.caught === me ? t('Caught! What was the word?', 'Get it right and you still win.', 'shocked', ...(mine.options || []).map((w) => button('w' + w, w, () => tell({ t: 'guess', word: w })))) : t(name(S.caught) + ' was the faker', 'One last chance: guessing the word still wins it.', 'act');
   if (S.ph !== 'result') return [];
-  const [a, b, pose] = ending(r); return t(a, b, pose, T.again(), T.game && packs(), button('pic', 'Save picture', () => sharePicture({ title: a, sub: b, src: src(pose), foot: 'Find the Faker, free at simplep2p.com/faker', file: 'find-the-faker.png', parts: [{ items: sheet.items }] })));
+  const [a, b, pose] = ending(r); return t(a, b, pose, T.again(), T.game && packs(), button('pic', 'Save picture', (e) => busy(e.currentTarget, 'Making it', () => sharePicture({ title: a, sub: b, src: src(pose), foot: 'Find the Faker, free at simplep2p.com/faker', file: 'find-the-faker.png', parts: [{ items: sheet.items }] }), true)));
 }
 // two players: one draws, one guesses
 function pair(t, inn, card) {

@@ -1,5 +1,6 @@
 // Compare two texts, side by side. On a phone each changed line is shown as old, then new.
 import { $, el, guardLeave, themeButton, toast } from '../shared/ui.js';
+import { undo as offer } from '../shared/press.js';
 import { diff, rows, words } from './diff.js';
 const A = $('#a'), B = $('#b'), out = $('#out'), MAX = 2e6, KEEP = 3, PAGE = 2000; let opt = {}, all = 0, marks = [], here = -1, timer = 0, open = 'a';
 const lines = (t) => (t ? t.split('\n') : []);
@@ -36,7 +37,7 @@ function step(d) { if (!marks.length) return; marks[here]?.classList.remove('her
 const soon = () => { clearTimeout(timer); timer = setTimeout(show, 200); }; A.oninput = B.oninput = soon; $('#next').onclick = () => step(1); $('#prev').onclick = () => step(-1);
 for (const id of ['space', 'letters']) $('#' + id).onclick = (e) => { opt = { ...opt, [id]: !opt[id] }; e.currentTarget.setAttribute('aria-pressed', opt[id]); show(); };
 $('#swap').onclick = () => { [A.value, B.value] = [B.value, A.value]; show(); };
-async function read(f, box) { if (!f) return; if (f.size > MAX) return toast('That file is too big: 2 MB is the most.'); const t = (await f.text()).replace(/\r\n?/g, '\n'); if (t.includes('\0')) return toast('That is not a text file.'); box.value = t; show(); }
+async function read(f, box) { if (!f) return; if (f.size > MAX) return toast('That file is too big: 2 MB is the most.'); const t = (await f.text()).replace(/\r\n?/g, '\n'); if (t.includes('\0')) return toast('That is not a text file.'); const was = box.value; box.value = t; show(); if (was && was !== t) { toast(`Opened ${f.name} in place of the old text.`); offer($(`[data-open=${box.id}]`), 'open', () => { box.value = was; show(); }, () => box.value === t); } }
 for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => { open = b.dataset.open; $('#file').click(); };
 $('#file').onchange = (e) => { read(e.target.files[0], $('#' + open)); e.target.value = ''; };
 for (const box of [A, B]) { box.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); }); box.addEventListener('drop', (e) => { if (e.dataTransfer.files.length) { e.preventDefault(); read(e.dataTransfer.files[0], box); } }); }

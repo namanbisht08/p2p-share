@@ -1,5 +1,6 @@
 // The Drawing chain page: write, draw, say what you see, and then the big reveal.
 import { $, el } from '../shared/ui.js';
+import { busy } from '../shared/press.js';
 import { face, move, src } from '../party/buddy.js';
 import { INKS, SIZE } from '../party/ink.js';
 import { inks } from '../party/inks.js';
@@ -29,7 +30,7 @@ export const T = party({
 });
 const draft = () => (kind() === 'draw' ? { lines: sheet.items.map((i) => ({ p: i.p, c: i.c })) } : { text: $('#text').value }), save = () => { clearTimeout(timer); if (working()) T.tell({ t: 'draft', ...draft() }); };
 function finish(on) { sent = on; clearTimeout(timer); T.tell({ t: 'done', on, ...draft() }); T.draw(); }
-const ink = inks($('#inks'), { undo() { sheet.items.pop(); sheet.redraw(); save(); }, clear() { sheet.load([]); save(); } });
+const ink = inks($('#inks'), { undo() { sheet.items.pop(); sheet.redraw(); save(); }, clear() { const was = sheet.items, at = step; if (!was.length) return null; sheet.load([]); save(); return { back() { sheet.items = was; sheet.redraw(); save(); }, ok: () => step === at && !sent && !sheet.items.length }; } });
 const sheet = (T.sheet = new Sheet($('#sheet'), { may: () => working() && !sent && kind() === 'draw', me: () => T.me, ink, color: (_, c) => c, send() {}, lift: save }));
 const still = (lines) => { const c = el('canvas', { width: SIZE, height: SIZE, role: 'img', 'aria-label': 'A drawing' }); paper(c.getContext('2d'), items(lines), SIZE); return c; };
 const look = (lines) => $('#seen').replaceChildren(still(lines));
@@ -39,7 +40,7 @@ function turn(m) {   // a page of the chain, for everyone
   if (more) $('#book').append(page(m.pages.at(-1))); else $('#book').replaceChildren(...m.pages.map(page)); const last = $('#book').lastElementChild, n = m.pages.length; if (n) sound.play(n === 1 ? 'join' : ['got', 'big', 'fail', 'many'][n % 4]);
   if (n > 1 && !m.pages.at(-1).lines) { const f = face(['shocked', 'celebrate', 'think'][n % 3]); last.append(f); requestAnimationFrame(() => move(f, 'shocked')); } requestAnimationFrame(() => last?.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }));
 }
-const keep = () => T.button('pic', 'Save picture', () => sharePicture({ title: 'How it went wrong', sub: 'From “' + book.pages[0].text + '”', src: src('shocked'), foot: 'Drawing chain, free at simplep2p.com/chain', file: 'drawing-chain.png', parts: book.pages.map((p) => (p.lines ? { items: items(p.lines) } : { by: p.by + ' wrote', text: p.text })) }));
+const keep = () => T.button('pic', 'Save picture', (e) => busy(e.currentTarget, 'Making it', () => sharePicture({ title: 'How it went wrong', sub: 'From “' + book.pages[0].text + '”', src: src('shocked'), foot: 'Drawing chain, free at simplep2p.com/chain', file: 'drawing-chain.png', parts: book.pages.map((p) => (p.lines ? { items: items(p.lines) } : { by: p.by + ' wrote', text: p.text })) }), true));
 $('#text').maxLength = LONG; $('#text').oninput = () => { clearTimeout(timer); timer = setTimeout(save, 400); }; $('#idea').onclick = () => { $('#text').value = T.mine.idea; save(); $('#text').focus(); };
 $('#line').onsubmit = (e) => { e.preventDefault(); if (!sent) finish(true); };
 T.open();
