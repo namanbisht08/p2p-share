@@ -22,6 +22,11 @@
 # "not found" answers given while a release is still spreading, and those must not stick
 /courier/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=2592000
+# loaded by other websites: an hour, so a fix reaches them the same day
+/button.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/button-face.webp
+  Cache-Control: public, max-age=3600, stale-while-revalidate=2592000
 /courier.js
   Cache-Control: public, max-age=3600, stale-while-revalidate=2592000
 /home-art.js

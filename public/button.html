@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Send with Peer 2 Peer button for your website</title>
+<meta name="description" content="Add a Send with Peer 2 Peer button to your website with one line of code. Visitors make a link to their file and send it to you. Free, no account.">
+<link rel="canonical" href="https://simplep2p.com/button">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Peer 2 Peer">
+<meta property="og:title" content="Send with Peer 2 Peer button for your website">
+<meta property="og:description" content="Add a Send with Peer 2 Peer button to your website with one line of code. Visitors make a link to their file and send it to you. Free, no account.">
+<meta property="og:url" content="https://simplep2p.com/button">
+<meta property="og:image" content="https://simplep2p.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Peer 2 Peer: a green line joins your tab to theirs, with the server off to the side">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="author" content="Naman Singh Bisht">
+<meta name="theme-color" content="#0e1311">
+<link rel="preload" href="/fonts/mona-sans-latin-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=20261230i">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebPage","@id":"https://simplep2p.com/button#page","url":"https://simplep2p.com/button","name":"Send with Peer 2 Peer button for your website","description":"Add a Send with Peer 2 Peer button to your website with one line of code. Visitors make a link to their file and send it to you. Free, no account.","inLanguage":"en","isPartOf":{"@id":"https://simplep2p.com/#website"},"author":{"@id":"https://namanbisht.com/#person"}},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Peer 2 Peer","item":"https://simplep2p.com/"},{"@type":"ListItem","position":2,"name":"Button for your site","item":"https://simplep2p.com/button"}]}
+]}</script>
+<style>
+  main{padding-bottom:56px}
+  .intro{display:grid;margin-top:12px;border-bottom:var(--t) solid var(--line)}
+  .intro>div:first-child{padding:28px 0 16px}
+  .intro .lead{margin:16px 0 28px;max-width:52ch}
+  .hold{--n:300px;position:relative;width:var(--n);height:calc(var(--n)*.92);overflow:hidden;justify-self:center}
+  .hold img{position:absolute;bottom:0;left:0;width:var(--n);height:var(--n)}
+  /* where the board is in hold.webp: the same fractions as the QR board in site.css */
+  .hold div{position:absolute;left:50%;bottom:calc(var(--n)*.055);transform:translateX(-50%);width:calc(var(--n)*.43);height:calc(var(--n)*.435);display:grid;place-content:center;justify-items:center;color:#0e1311;font-weight:700;font-stretch:118%;font-size:24px;line-height:1.1}
+  .hold i{font-style:normal;display:grid;place-items:center;width:38px;height:38px;margin:3px 0;border-radius:50%;background:#23774a;color:#fff;font-size:23px}
+  @media (min-width:860px){ .intro{grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:end} .intro>div:first-child{align-self:center;padding:40px 0} .hold{--n:340px} .hold div{font-size:27px} }
+  .part{padding-top:72px}
+  .part>p{margin:12px 0 24px;max-width:64ch;color:var(--ink2)}
+  .part>p+p{margin-top:-8px}
+  .shop{background:#fff;color:#1c2430;padding:clamp(20px,5vw,44px);color-scheme:light;font-family:Georgia,serif}
+  .shop h3{font:600 27px/1.2 Georgia,serif;letter-spacing:0;color:inherit}
+  .shop p{color:#4c5666;margin:4px 0 24px}
+  .shop label{display:block;font-size:15px;margin:0 0 6px}
+  .shop input{display:block;width:100%;max-width:520px;margin:0 0 20px;padding:11px 12px;border:1px solid #8a93a1;border-radius:0;background:#fff;color:inherit;font:16px/1.4 Georgia,serif}
+  .shop input::placeholder{color:#5d6675;opacity:1}
+  .shop .file{margin-bottom:26px} .shop .file input{margin-bottom:12px}
+  .shop :focus-visible{outline-color:#23774a}
+  .shop button{min-height:44px;padding:12px 26px;border:0;background:#23324a;color:#fff;font:600 16px/1.2 Georgia,serif}
+  .looks{display:grid}
+  .looks div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:36px 16px}
+  .looks b{margin:16px 0 12px;font-weight:500;font-size:14px}
+  .lt{background:#f4f4f1;color:#22302a} .dk{background:#1b211e;color:#dfe5e0}
+  .looks .btn{background:none;color:inherit;border-color:currentColor}
+  @media (min-width:720px){ .looks{grid-template-columns:1fr 1fr} }
+  .code{display:grid;gap:12px;justify-items:start}
+  .code pre{width:100%;margin:0;padding:18px;background:var(--sunk);border:1px solid var(--rule);color:var(--ink);font:14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+  .know{margin:28px 0 0;padding-left:20px;max-width:64ch;color:var(--ink2);display:grid;gap:8px} .know b{color:var(--ink);font-weight:600}
+  .maker{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;margin-top:72px;padding-top:24px;border-top:1px solid var(--rule)}
+  .maker>div{flex:1 1 200px;color:var(--ink2)} .maker b{display:block;font-size:18px;color:var(--ink)}
+  .maker nav{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the button</a>
+<header class="band"><div class="in">
+  <a class="brand" href="/"><span>Peer <i>2</i> Peer</span></a>
+  <nav class="nav" aria-label="Site"><a class="hide-s" href="/how-it-works">How it works</a><a class="hide-s" href="/privacy">Privacy</a><a class="btn go" href="/">Send a file</a></nav>
+</div></header>
+
+<main id="main" class="in">
+<div class="intro">
+  <div><h1>Let people send you files from your own site</h1>
+  <p class="lead">Add one line of code. Files go browser to browser, with no upload and no account.</p>
+  <a class="btn go lg" href="#code">Get the code</a></div>
+  <div class="hold"><img src="/courier/hold.webp?v=3" alt="Cartoon of Naman holding a board with the Peer 2 Peer logo" width="340" height="340"><div aria-hidden="true">Peer<i>2</i>Peer</div></div>
+</div>
+
+<section class="part" aria-labelledby="form-h"><h2 id="form-h">On a contact form</h2>
+  <p>An invented print shop. The customer makes a link with the button, pastes it into the form, and keeps that tab open until the shop has the file.</p>
+  <div class="shop" role="group" aria-label="Example order form"><h3>Order a print</h3><p>Tell us what you need and send your artwork.</p>
+    <label for="n">Your name</label><input id="n" autocomplete="off">
+    <div class="file"><label for="f">Link to your artwork</label><input id="f" placeholder="Paste your Peer 2 Peer link" autocomplete="off"><script async src="/button.js"></script></div>
+    <button type="button">Send order</button></div>
+</section>
+
+<section class="part" aria-labelledby="looks-h"><h2 id="looks-h">Four looks</h2>
+  <p>Pick the one that suits your page and copy its code.</p>
+  <div class="looks">
+    <div class="lt"><script async src="/button.js"></script><b>Green, on any page</b><button class="btn" type="button" data-copy="&lt;script async src=&quot;https://simplep2p.com/button.js&quot;&gt;&lt;/script&gt;" aria-label="Copy the code: Green, on any page">Copy code</button></div>
+    <div class="lt"><script async src="/button.js" data-look="dark"></script><b>Dark, on a light page</b><button class="btn" type="button" data-copy="&lt;script async src=&quot;https://simplep2p.com/button.js&quot; data-look=&quot;dark&quot;&gt;&lt;/script&gt;" aria-label="Copy the code: Dark, on a light page">Copy code</button></div>
+    <div class="dk"><script async src="/button.js" data-look="light"></script><b>Light, on a dark page</b><button class="btn" type="button" data-copy="&lt;script async src=&quot;https://simplep2p.com/button.js&quot; data-look=&quot;light&quot;&gt;&lt;/script&gt;" aria-label="Copy the code: Light, on a dark page">Copy code</button></div>
+    <div class="dk"><script async src="/button.js" data-face></script><b>With Naman, on any page</b><button class="btn" type="button" data-copy="&lt;script async src=&quot;https://simplep2p.com/button.js&quot; data-face&gt;&lt;/script&gt;" aria-label="Copy the code: With Naman, on any page">Copy code</button></div>
+  </div>
+</section>
+
+<section class="part" id="code" aria-labelledby="code-h"><h2 id="code-h">Add it to your site</h2>
+  <p>Paste this line into your page, where the button should appear.</p>
+  <div class="code"><pre id="line" tabindex="0" aria-label="The code">&lt;script async src="https://simplep2p.com/button.js"&gt;&lt;/script&gt;</pre>
+  <button class="btn go" type="button" data-copy="">Copy code</button></div>
+  <span class="sr" role="status" id="say"></span>
+  <ul class="know">
+    <li><b>You get a link, not the file itself.</b> Open it while the sender's tab is still open.</li>
+    <li><b>No cookies and no tracking.</b> The button is a small script loaded from simplep2p.com.</li>
+    <li><b>Some site builders block added scripts.</b> There, a plain link to https://simplep2p.com does the same job.</li>
+  </ul>
+</section>
+
+<div class="maker"><img src="/courier/wave.webp?v=3" alt="" width="84" height="84" loading="lazy">
+  <div><b>Made by Naman Singh Bisht</b>Peer 2 Peer is free. If it saves you time, a chai helps.</div>
+  <nav aria-label="Support and contact"><a class="btn" href="https://buymeachai.in/namanbisht08" target="_blank" rel="noopener noreferrer">Buy me a chai</a><a class="btn" href="https://www.linkedin.com/in/naman-singh-bisht/" target="_blank" rel="author noopener noreferrer">Contact me on LinkedIn</a></nav></div>
+</main>
+
+<footer class="foot"><div class="in">
+  <span>Files go browser to browser. This site never sees them.</span>
+  <nav aria-label="More"><a href="/how-it-works">How it works</a><a href="/button" aria-current="page">Button for your site</a><a href="/privacy">Privacy</a></nav>
+</div></footer>
+
+<script>
+(()=>{
+  const line=document.getElementById('line'), say=document.getElementById('say');
+  for(const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click',async()=>{
+    if(b.dataset.copy) line.textContent=b.dataset.copy;   // the line below always shows what was copied
+    let ok=true; try{ await navigator.clipboard.writeText(line.textContent) }catch{ ok=false; line.focus(); getSelection().selectAllChildren(line) }
+    b.textContent=ok?'Copied':'Copy it below'; say.textContent=ok?'Code copied':'Could not copy. The code is selected, copy it yourself.';
+    clearTimeout(b.t); b.t=setTimeout(()=>{ b.textContent='Copy code'; say.textContent='' },2500);
+  });
+})();
+</script>
+</body>
+</html>

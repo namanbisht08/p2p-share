@@ -31,7 +31,7 @@ i{display:inline-grid;place-items:center;width:21px;height:21px;margin:0 5px;bor
     const face = new Image(46, 47);
     face.alt = '';
     face.onload = () => { a.classList.add('face'); a.append(face); };   // blocked or offline: a plain button
-    face.src = 'https://simplep2p.com/button-face.webp';
+    face.src = new URL('button-face.webp', at.src);
   }
   const root = host.attachShadow({ mode: 'open' });
   root.adoptedStyleSheets = [css];
