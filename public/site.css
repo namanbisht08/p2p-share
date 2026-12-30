@@ -441,3 +441,28 @@ html.recv #theme,body:has(#route) #theme{margin-left:0}
 .fwd>summary{min-height:44px;display:flex;align-items:center;list-style:none;cursor:pointer;color:var(--ink2);font-size:15px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .fwd>summary::-webkit-details-marker{display:none} .panel:not(.live) .fwd>summary{display:none}
 .fwd>div{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+
+/* he moonwalks in the hero's bottom left corner; one step of the drawing covers .533 of its width, so the planted foot does not slide */
+.mj{--w:132px;--n:3;--run:calc(var(--w)*.533*var(--n));--mt:9s;position:absolute;z-index:3;left:calc(var(--pad) - 8px);bottom:0;width:calc(var(--w) + var(--run))}
+.mj p{position:relative;width:min(290px,100vw - 2*var(--pad));margin:0 0 10px 8px;padding:12px 16px 4px;border:2.5px solid #10201a;border-radius:20px;background:#fffbe9;color:#10201a;font-size:16px;font-weight:600;line-height:1.35;box-shadow:0 0 0 2px #fffbe9;animation:mj-pop .5s .6s var(--ease) both}
+.mj span{display:block}
+.mj a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;color:#0b6b40;font-weight:700;text-underline-offset:3px}
+.mj a+a{margin-right:0}
+.mj .go{position:relative;width:var(--w);aspect-ratio:264/378;animation:mj-go var(--mt) linear infinite}
+.mj .go i{position:absolute;z-index:1;top:-13px;left:50%;width:20px;height:16px;margin-left:-10px;background:#fffbe9;clip-path:polygon(0 0,100% 0,50% 100%)}
+.mj .go i::before{content:"";position:absolute;inset:0;background:#10201a;clip-path:polygon(0 0,3px 0,50% 80%,calc(100% - 3px) 0,100% 0,50% 100%)}
+.mj b{position:absolute;inset:0;animation:mj-turn var(--mt) var(--ease) infinite}
+.mj :is(u,s){position:absolute;inset:0;background:url(/courier/moonwalk.webp?v=1) 0 0/1700% 100% no-repeat}
+.mj u{animation:mj-step 1.2s steps(16) infinite,mj-hide var(--mt) step-end infinite}
+.mj s{background-position:100% 0;opacity:0;animation:mj-show var(--mt) step-end infinite}
+@keyframes mj-go{0%,90%,100%{transform:translateX(var(--run))}40%,50%{transform:none}}
+@keyframes mj-turn{0%,46%{transform:none}49%,96%{transform:scaleX(-1)}99%,100%{transform:none}}
+@keyframes mj-step{to{background-position:100% 0}}
+@keyframes mj-hide{0%,50%{opacity:1}40%,90%{opacity:0}}
+@keyframes mj-show{0%,50%{opacity:0}40%,90%{opacity:1}}
+@keyframes mj-pop{from{opacity:0;transform:translateY(8px) scale(.9)}}
+.paused .mj *,.hero.away .mj *{animation-play-state:paused}
+@media (min-width:1101px){ #still{left:50%;transform:translateX(-50%)} }
+@media (max-width:1280px){ .mj{--n:2;--mt:6s} }
+@media (max-width:1100px),(max-height:680px){ .hero:has(.mj){padding-bottom:0} .mj{--w:112px;--n:3;--mt:9s;position:relative;left:auto;justify-self:center;width:min(290px,100vw - 2*var(--pad));margin:32px 0 64px} .mj p{margin-left:0} }
+@media (prefers-reduced-motion:reduce){ .mj *{animation:none!important} }
