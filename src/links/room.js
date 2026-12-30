@@ -111,15 +111,19 @@ export class Room extends DurableObject {
     if (Date.now() < end && this.ctx.getWebSockets("s").length) return this.ctx.storage.setAlarm(end);
     await this.end(meta);
   }
-  async end(meta) {
+  shut() {
     for (const ws of this.ctx.getWebSockets()) {
       try { if (ws.deserializeAttachment()?.role === "r") ws.send(JSON.stringify({ t: "closed" })); ws.close(4004, "closed"); } catch {}
     }
+  }
+  async end(meta) {
+    this.shut();
     await this.revoke(meta.turnUsers || []);
     await this.dropCode(meta);
     await this.flush(meta);
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
+    this.shut();   // whoever came back while the lines above were waiting
   }
   async dropCode(meta) { if (meta.code) { try { await this.env.CODE.get(this.env.CODE.idFromName(meta.code)).drop(meta.rid); } catch {} } }
   // the sender's tab asks for a fresh code once the old one has run out
