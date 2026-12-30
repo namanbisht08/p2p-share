@@ -7,7 +7,8 @@ const stop = () => { if (!now) return; const { s, g } = now; now = null; g.gain.
 export const sound = {
   last: '',   // for the browser tests
   get on() { return on; }, set on(v) { on = v; if (!v) stop(); },
-  ready() { audio(); for (const k of ['tick', 'join', 'sent', 'many']) load(k); },
+  // every clip, one after another, or the first use of each would come too late on a slow line
+  async ready() { audio(); for (const k of ['join', 'sent', 'tick', 'many', 'big', 'got', 'tada', 'fail', 'wait', 'slow', 'trombone']) await load(k); },
   async play(k) {
     if (!on || !ctx) return; const at = performance.now(), b = await load(k); if (!b || !on || ctx.state !== 'running' || performance.now() - at > 1500) return;   // too late is worse than silent
     stop(); const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = VOLUME; s.buffer = b; s.connect(g).connect(ctx.destination); s.start(); now = { s, g }; this.last = k;
