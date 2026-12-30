@@ -25,16 +25,16 @@
 <meta name="google-site-verification" content="a7hvqVaadjBQ_CvjfXVhEU4gwkI6psSVXZwkQ70Eo2A">
 <meta name="google-site-verification" content="5QnTqthqOXC4xPauJQ92UevwdpenPqe5PFneqw0mIJ4">
 <meta name="google-adsense-account" content="ca-pub-7301948915179677">
-<link rel="preload" href="/fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#121314">
-<link rel="stylesheet" href="/site.css?v=20261214a">
+<link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0e1311">
+<link rel="stylesheet" href="/site.css?v=20261230b">
 <style>
   /* the tool page: hero, the live route, and the link panel */
   .stage{display:flex;flex-direction:column}
   .lede{margin-top:20px;color:var(--ink2);max-width:60ch}
   .lede b{color:var(--ink);font-weight:600}
-  .panel{width:100%;max-width:640px;margin-top:32px;display:flex;flex-direction:column;gap:12px}
-  .card{background:var(--raise);border:1px solid var(--rule);border-radius:12px}
+  .panel{width:100%;margin-top:32px;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--raise);border:1px solid var(--rule);border-radius:10px}
   .link{display:flex;gap:8px;align-items:center;padding:8px 8px 8px 16px}
   .lnk{flex:1;min-width:0;display:flex;font:500 16px/44px var(--mono);white-space:nowrap;user-select:all;-webkit-user-select:all;cursor:text}
   .lnk .h{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
@@ -46,7 +46,7 @@
   .dot.wait{background:var(--mut);animation:breathe 2.4s ease-in-out infinite}
   @keyframes breathe{50%{opacity:.35}}
   /* once someone joins, the transfer leads and the link steps back */
-  .panel.live #stRow{order:-2} .panel.live #who,.panel.live #chai{order:-1}
+  .panel #stRow{order:-1} .panel.live #stRow{order:-2} .panel.live #who,.panel.live #chai{order:-1}
   .chai a{color:var(--line-ink);font-weight:600}
   .quiet{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);cursor:pointer;text-wrap:balance;text-align:left}
   @media (hover:hover){ .quiet:hover{color:var(--ink)} }
@@ -82,17 +82,14 @@
   .note{font-size:14px;color:var(--mut);margin:0;max-width:60ch;text-wrap:pretty}
   .via{font-variant-numeric:tabular-nums}
   .stn.b .ok{display:none} .route.arrived .stn.b>svg:first-child{display:none} .route.arrived .stn.b .ok{display:grid}
-  .strip{background:var(--raise)}
   /* text instead of files, and opening a link by its code */
-  .alt{margin-top:32px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px 40px}
   .codef{display:grid;gap:8px}
   .codef label{font-weight:600;font-size:15px;line-height:20px}
   .cf{display:flex;gap:8px}
   .codein{width:10ch;min-height:44px;padding:0 12px;border:1px solid var(--rule2);border-radius:8px;background:var(--raise);color:var(--ink);font:600 18px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
   .codef .note{min-height:20px;max-width:36ch}
   .codef .note.bad{color:var(--bad)}
-  .alt>.btn{margin-top:28px}
-  .inst{margin-top:20px} .inst .quiet{font-size:inherit;color:var(--ink2);min-height:44px}
+  .inst .quiet{font-size:inherit;color:var(--ink2);min-height:44px}
   .tbox{max-width:640px;margin-top:24px;padding:16px;display:grid;gap:12px}
   .tbox label{font-weight:600;font-size:15px}
   .tbox textarea{width:100%;min-height:140px;resize:vertical;padding:12px;border:1px solid var(--rule2);border-radius:8px;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans)}
@@ -107,76 +104,61 @@
 </style>
 </head>
 <body>
-<script src="/home-art.js"></script>
+<script src="/home-art.js?v=20261230b"></script>
 <a class="skip" href="#main">Skip to the tool</a>
 <header class="band"><div class="in">
   <a class="brand" href="/"><span>Peer <i>2</i> Peer</span></a>
-  <nav class="nav" aria-label="Site"><a href="/how-it-works">How it works</a><a class="hide-s" href="/privacy">Privacy</a></nav>
+  <nav class="nav" aria-label="Site"><a class="hide-s" href="/how-it-works">How it works</a><a class="hide-s" href="/privacy">Privacy</a><button class="push" id="theme" type="button" aria-label="Switch between dark and light">Light</button><button class="cta mk" type="button" data-send>Send files</button></nav>
 </div></header>
 <main class="app">
-  <div class="hero"><div class="in hwrap">
+  <div class="hero">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div id="tiles" aria-hidden="true"></div>
+    <button class="m mk" id="still" type="button" hidden>Pause motion</button>
     <div class="hcol">
-      <p class="k mk rv"><b>&#9679;</b> Browser to browser</p>
-      <h1 id="title">Send a file straight to their browser</h1>
-      <p class="lead" id="sub">No upload and no account. It goes directly from this tab to theirs, encrypted, and no copy is kept anywhere.</p>
+      <h1 id="title" tabindex="-1">Straight to <em>their</em> browser.</h1>
+      <p class="lead" id="sub">Send files from this tab to theirs, encrypted. No upload, no account, and no copy kept anywhere.</p>
       <div class="stage" id="main"></div>
-      <p class="range mk rv">Range: your internet connection. Not Bluetooth, and not limitless.</p>
-    </div>
-    <div class="globe mk" id="globeBox">
-      <canvas id="globe" role="img" aria-label="A rotating dotted globe with five example city pairs marked. Decorative illustration."></canvas>
-      <p class="k">Illustration. Example city pairs only.</p>
-    </div>
-  </div></div>
-</main>
-<section class="journey mk" id="journey" aria-labelledby="jt">
-  <div class="jstage">
-    <div class="in">
-      <div class="jhead">
-        <div><p class="k"><b>02</b> Tab to tab</p><h2 id="jt">The file never stops at a server.</h2></div>
-        <button class="btn" id="next" type="button">Next pair</button>
-      </div>
-    </div>
-    <div class="in">
-      <svg class="map" id="map" viewBox="0 0 1000 500" role="img" aria-label="A map with an arc between two example cities and a small file token travelling along it. Illustration.">
-        <g class="grid" aria-hidden="true"><line x1="0" y1="125" x2="1000" y2="125"/><line x1="0" y1="250" x2="1000" y2="250"/><line x1="0" y1="375" x2="1000" y2="375"/><line x1="250" y1="0" x2="250" y2="500"/><line x1="500" y1="0" x2="500" y2="500"/><line x1="750" y1="0" x2="750" y2="500"/></g>
-        <g class="land" id="land" aria-hidden="true"></g>
-        <path class="base" id="base" d=""/>
-        <path class="arc" id="arc" d=""/>
-        <circle class="pin" id="pinA" r="8"/><circle class="pin" id="pinB" r="8"/>
-        <circle class="tok-h" id="tokH" r="16"/><circle class="tok" id="tok" r="6"/>
-        <text class="lbl" id="lblA"></text><text class="lbl" id="lblB"></text>
-      </svg>
-    </div>
-    <div class="in">
-      <div class="read">
-        <div class="km" id="km" aria-hidden="true">0<small>km</small></div>
-        <div><p class="jroute" id="jroute">&nbsp;</p>
-          <p class="jroute"><span>Illustration. Not your real distance. The pair comes from a short preset list; the page never asks where you are.</span></p>
-          <div class="jprog" aria-hidden="true"><i id="bar"></i></div></div>
-        <p class="k" id="stat" role="status">Tab to tab</p>
-      </div>
+      <p class="m mk"><span>Up to 100 files ·</span> <span>8 people per link ·</span> <span>Free</span></p>
     </div>
   </div>
+</main>
+<section class="fsec mk" data-w="Straight across" aria-labelledby="s1">
+  <div class="tag m"><span>01 / <b>Straight across</b></span><span>Tab to tab, encrypted</span></div>
+  <div class="track" id="track"><div class="stick">
+    <div><h2 id="s1">It never stops at <em>a server.</em></h2><p class="lead">Most tools upload your file, keep it, then hand out a download. Here it only makes one trip.</p><a class="more" href="/how-it-works">How it works, step by step</a></div>
+    <div class="lane" id="lane">
+      <div class="rail" aria-hidden="true"><i></i></div>
+      <div class="pc a" aria-hidden="true"><span class="m">Your tab</span></div><div class="pc b" aria-hidden="true"><span class="m">Their tab</span><strong id="arr">Waiting</strong></div>
+      <div class="vcar" id="car" data-art="video"></div>
+      <div class="told"><span class="m">What our server is told about it</span><dl><div><dt>name</dt><dd>holiday.mp4</dd></div><div><dt>size</dt><dd>1.2 GB</dd></div><div><dt>type</dt><dd>video</dd></div></dl></div>
+    </div>
+  </div></div>
 </section>
-<section class="sec strip mk" aria-labelledby="strip-h"><div class="in">
-  <div class="shd rv"><p class="k"><b>03</b> Three steps</p><h2 id="strip-h">How a file gets there</h2></div>
-  <ol class="stops row3">
-    <li class="rv"><span class="bul" aria-hidden="true">1</span><h3>Pick your files</h3><p>They stay on your device. Only their names and sizes go to our server, so it can make the link.</p></li>
-    <li class="rv" style="--d:.08s"><span class="bul" aria-hidden="true">2</span><h3>Send the link or QR code</h3><p>Paste it in any chat, or let them scan the code. Anyone with the link can download while your tab is open.</p></li>
-    <li class="rv" style="--d:.16s"><span class="bul" aria-hidden="true">3</span><h3>They download from your tab</h3><p>The file travels straight to their browser over an encrypted connection. Close the tab and the link stops working.</p></li>
-  </ol>
-  <a class="more" href="/how-it-works">How it works, step by step</a>
-</div></section>
-<section class="sec mk" aria-labelledby="priv-h"><div class="in">
-  <div class="shd rv"><p class="k"><b>04</b> Privacy</p><h2 id="priv-h">What the server does and does not see.</h2></div>
-  <ul class="priv">
-    <li class="rv"><span><b>Files are not uploaded.</b> They travel over an encrypted data channel between the two browsers.</span></li>
-    <li class="rv"><span><b>The server introduces the tabs.</b> It knows file names, sizes and types, not contents.</span></li>
-    <li class="rv"><span><b>Links end.</b> 90 seconds after your tab goes away, after 24 hours, or when you press Stop sharing.</span></li>
-    <li class="rv"><span><b>No accounts, no cookies,</b> and no analytics scripts on the send and receive screens.</span></li>
-  </ul>
-  <p class="mnote rv">Peer 2 Peer works between two browsers that can reach each other over the internet or the same Wi-Fi. Some networks block direct connections, and the relay that would help is not set up yet.</p>
-</div></section>
+<section class="fsec mk" data-w="What you can send" aria-labelledby="s2">
+  <div class="tag m"><span>02 / <b>What you can send</b></span><span>Any phone or computer</span></div>
+  <div class="pad"><h2 id="s2">What one link <em>can do.</em></h2></div>
+  <div class="grid6">
+    <article class="gc" style="--c:#3f8fd2;--tc:#7dbcf0"><div class="shot rv" style="--e:0.00s" aria-hidden="true"><div class="fr"><div><span>beach-01.jpg</span><span>4.1 MB</span><u style="--k:0s"></u></div><div><span>beach-02.jpg</span><span>3.8 MB</span><u style="--k:.25s"></u></div><div><span>sunset.mov</span><span>620 MB</span><u style="--k:.5s"></u></div></div></div><div class="ci rv" style="--e:0.00s" data-art="photo"></div><h3 class="rv" style="--e:0.00s">Any <em>file</em></h3><p class="rv" style="--e:0.00s">Photos, video, PDFs, whole projects. Up to 100 files in one link.</p></article>
+    <article class="gc" style="--c:#48b97b;--tc:#5fd38d"><div class="shot rv" style="--e:0.09s" aria-hidden="true"><div class="bub">Gate code is 4471, come up</div></div><div class="ci rv" style="--e:0.09s" data-art="text"></div><h3 class="rv" style="--e:0.09s">Just <em>text</em></h3><p class="rv" style="--e:0.09s">A link, an address, a note. They read it and copy it from their tab.</p></article>
+    <article class="gc" style="--c:#5468d9;--tc:#97a5ff"><div class="shot rv" style="--e:0.18s" aria-hidden="true"><div class="flip" id="flip"><span>7</span><span>K</span><span>P</span><span>4</span><span>X</span><span>N</span></div></div><div class="ci rv" style="--e:0.18s" data-art="link"></div><h3 class="rv" style="--e:0.18s">Short <em>code</em></h3><p class="rv" style="--e:0.18s">Six characters you can say out loud. Each code works for an hour.</p></article>
+    <article class="gc" style="--c:#2f4a40;--tc:#5fd38d"><div class="shot rv" style="--e:0.00s" aria-hidden="true"><div class="qr6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code for simplep2p.com"><rect width="100%" height="100%" fill="#fff"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM4 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM28 14h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM15 16h1v1h-1zM19 16h1v1h-1zM22 16h1v1h-1zM28 16h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM27 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM4 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM12 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM28 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM20 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM25 28h1v1h-1zM28 28h1v1h-1z" fill="#18191c"/></svg></div></div><div class="ci rv" style="--e:0.00s" data-art="qr"></div><h3 class="rv" style="--e:0.00s">QR <em>scan</em></h3><p class="rv" style="--e:0.00s">Point a phone at your screen. No app, no typing. This one opens our site.</p></article>
+    <article class="gc" style="--c:#8a62d6;--tc:#b394f0"><div class="shot rv" style="--e:0.09s" aria-hidden="true"><div class="zp"><i></i><i></i><i></i><b>.zip</b></div></div><div class="ci rv" style="--e:0.09s" data-art="zip"></div><h3 class="rv" style="--e:0.09s">One <em>zip</em></h3><p class="rv" style="--e:0.09s">Several files arrive as one zip, packed in their browser.</p></article>
+    <article class="gc" style="--c:#e56aa6;--tc:#f08fbe"><div class="shot rv" style="--e:0.18s" aria-hidden="true"><svg class="fan" viewBox="0 0 200 130"><path d="M22 65C90 65 100 8.0 178 8.0"/><circle cx="184" cy="8.0" r="5"/><path d="M22 65C90 65 100 24.3 178 24.3"/><circle cx="184" cy="24.3" r="5"/><path d="M22 65C90 65 100 40.6 178 40.6"/><circle cx="184" cy="40.6" r="5"/><path d="M22 65C90 65 100 56.9 178 56.9"/><circle cx="184" cy="56.9" r="5"/><path d="M22 65C90 65 100 73.2 178 73.2"/><circle cx="184" cy="73.2" r="5"/><path d="M22 65C90 65 100 89.5 178 89.5"/><circle cx="184" cy="89.5" r="5"/><path d="M22 65C90 65 100 105.8 178 105.8"/><circle cx="184" cy="105.8" r="5"/><path d="M22 65C90 65 100 122.1 178 122.1"/><circle cx="184" cy="122.1" r="5"/><circle cx="20" cy="65" r="11"/></svg></div><div class="ci rv" style="--e:0.18s" data-art="people"></div><h3 class="rv" style="--e:0.18s">Eight <em>people</em></h3><p class="rv" style="--e:0.18s">One link, up to eight people downloading straight from you.</p></article>
+  </div>
+</section>
+<section class="fsec mk" data-w="Nothing kept" aria-labelledby="s3">
+  <div class="tag m"><span>03 / <b>Nothing kept</b></span><span>No accounts, no cookies</span></div>
+  <div class="pad"><h2 id="s3">We can't lose what we <em>never had.</em></h2><p class="lead">The link ends 90 seconds after your tab goes away, after 24 hours, or the moment you press Stop sharing.</p></div>
+  <div class="two"><div class="rv"><span class="m">What our server sees</span><ul><li>File names</li><li>Sizes and types</li><li>Which tabs to introduce</li></ul></div>
+  <div class="never6 rv" style="--e:.1s"><span class="m">What it never sees</span><ul><li>What's in your files</li><li>The text you send</li><li>A copy to store</li></ul></div></div>
+</section>
+<section class="fsec mk" data-w="Send something" aria-labelledby="s4">
+  <div class="tag m"><span>04 / <b>Send something</b></span><span>Free, no account</span></div>
+  <div class="fin"><h2 id="s4">Got something <em>to send?</em></h2><p class="lead">Pick it, share the link, and keep this tab open until they have it.</p><button class="btn go lg" type="button" data-send>Choose files</button>
+  <p class="note">Some networks block direct connections between browsers. If it won't connect, try Wi-Fi or another network.</p></div>
+</section>
+<div id="edge" class="mk" aria-hidden="true"><div class="ticks"></div><div id="run"><span class="m">0%</span></div></div>
 <footer class="foot"><div class="in">
   <span id="foot">Files go browser to browser. This site never sees them.</span>
   <nav aria-label="More"><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a></nav>
@@ -198,7 +180,7 @@ const TAB='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="
 const DOWN='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>';
 const TXT='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 10h14M5 14h10M5 18h7"/></svg>';
 const textTile=()=>`<span class="doc">${TXT}<span>TEXT</span></span>`;
-const WIRE='<span class="wire"><span class="booth"><b>Our server</b> introduces the tabs<span class="long">, never sees the file</span></span></span>';
+const WIRE='<span class="wire"><span class="booth"><b>Our server</b> introduces the tabs<span class="long">, never sees the contents</span></span></span>';
 const IMG=/^image\/(png|jpe?g|gif|webp|avif|bmp)$/i;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(1)+' GB';
@@ -267,6 +249,8 @@ const tile=n=>`<span class="doc">${DOC}<span>${esc(code(n))}</span></span>`;
 const both=n=>n===2?'both files':`all ${n} files`;
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 // fade the route off the page, then run what comes next
+// replacing the controls drops keyboard focus: hand it to the heading that says what just happened
+function refocus(){ const a=document.activeElement; if(!a||a===document.body||a.disabled) $('#title').focus({preventScroll:true}) }
 function fadeOut(then){ const pr=$('#route'), pa=$('.panel'); if(!pr||still())return then(); pr.classList.add('fade'); if(pa)pa.classList.add('fading'); setTimeout(then,700) }
 
 // QR code, byte mode, error correction M, versions 1–10 (enough for this site's links)
@@ -343,52 +327,60 @@ function sender(){
   let src=new URLSearchParams(location.search).get('from')==='r'?'recv':'';
   if(src) history.replaceState(null,'',location.pathname);
   const peers=new Map(), main=$('#main');
-  const SUB=$('#sub').textContent, H1=$('#title').textContent;
+  const SUB=$('#sub').textContent, H1=$('#title').innerHTML;
   $('#foot').textContent='Up to 100 files and 8 people per link. A link ends when you close this tab, or after 24 hours.';
   document.body.insertAdjacentHTML('beforeend',`<div id="dz" aria-hidden="true"><span class="stn">${UP}</span><b>Drop to send</b></div>`);
 
   function blank(){
     const touch=matchMedia('(pointer:coarse)').matches;
-    main.innerHTML=`<div class="route">
-        <label class="lab a cta" for="drop"><b>Choose files</b><span>${touch?'Any kind of file':'or drop them anywhere'}</span></label>
-        <button class="stn a" id="drop" type="button" aria-describedby="lede">${UP}</button>
-        <span class="trk" aria-hidden="true"></span>
-        <span class="lab b"><b>Their tab</b><span>Any phone or computer</span></span>
-        <span class="stn b" aria-hidden="true">${TAB}</span>
-        ${WIRE}
-      </div>
-      <p class="lede" id="lede">Pick files, then send the link or show the QR code. They download straight from this tab, so <b>keep it open</b> until they're done.</p>
-      <div class="alt">
-        <button class="btn" id="textbtn" type="button" aria-expanded="false" aria-controls="tbox">${TXT}Send text instead</button>
-        <form class="codef" id="codef" novalidate>
-          <label for="codein">Have a code?</label>
-          <span class="cf"><input id="codein" class="codein" name="code" maxlength="8" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="codemsg"><button class="btn" type="submit">Open</button></span>
-          <p class="note" id="codemsg" aria-live="polite"></p>
-        </form>
-      </div>
-      <p class="note inst" id="inst" hidden><button class="quiet" id="instbtn" type="button">Install the app</button> to send files from your phone's share menu</p>
+    main.innerHTML=`<div class="start">
+      <div class="acts"><button class="btn go lg" id="drop" type="button" aria-describedby="lede">${UP}Choose files</button><button class="btn lg" id="textbtn" type="button" aria-expanded="false" aria-controls="tbox">${TXT}Send text</button></div>
+      <p class="lede" id="lede">${touch?'':'Or drop them anywhere. '}<b>Keep this tab open</b> until they have it.</p>
       <div class="card tbox" id="tbox" hidden>
         <label for="txt">Text to send</label>
         <textarea id="txt" maxlength="100000" aria-describedby="txthint"></textarea>
         <span class="hint" id="txthint">A link, an address, a note. It goes straight to their browser like a file, and they can copy it from there.</span>
         <div class="acts"><button class="btn go" id="sendtxt" type="button" disabled>Send text</button><button class="btn" id="canceltxt" type="button">Cancel</button></div>
-      </div>`;
+      </div>
+      <form class="codef" id="codef" novalidate>
+        <span class="cf"><label for="codein">Have a code?</label><input id="codein" class="codein" name="code" maxlength="8" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="codemsg"><button class="btn" type="submit">Open</button></span>
+        <p class="note" id="codemsg" aria-live="polite"></p>
+      </form>
+      <p class="note inst" id="inst" hidden><button class="quiet" id="instbtn" type="button">Install the app</button> to send files from your phone's share menu</p>
+    </div>`;
     $('#drop').onclick=()=>$('#pick').click();
-    $('#textbtn').onclick=()=>$('#tbox').hidden?openText():closeText();
+    $('#textbtn').onclick=e=>e.currentTarget.getAttribute('aria-expanded')==='true'?closeText():openText();
     $('#txt').oninput=()=>{ $('#sendtxt').disabled=!$('#txt').value.trim() };
-    $('#txt').onkeydown=e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&$('#txt').value.trim()){ e.preventDefault(); sendText($('#txt').value) } };
+    $('#txt').onkeydown=e=>{ if(e.key==='Escape'){ e.preventDefault(); closeText(); return } if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&$('#txt').value.trim()){ e.preventDefault(); sendText($('#txt').value) } };
     $('#sendtxt').onclick=()=>sendText($('#txt').value);
     $('#canceltxt').onclick=()=>{ $('#txt').value=''; closeText() };
     $('#codef').onsubmit=e=>{ e.preventDefault(); openCode($('#codein').value) };
     codeFromQuery(); shareFromQuery(); showInstall();
   }
-  function openText(v){ const tb=$('#tbox'); if(!tb)return; tb.hidden=false; $('#textbtn').setAttribute('aria-expanded','true'); const t=$('#txt'); if(v!=null)t.value=v; t.oninput(); t.focus() }
-  function closeText(){ $('#tbox').hidden=true; const b=$('#textbtn'); b.setAttribute('aria-expanded','false'); b.focus() }
+  // open or close a block smoothly; pressing again halfway turns it round from where it is
+  function fold(el,open){
+    if((el.open??!el.hidden)===open)return; el.open=open; el.inert=!open;
+    const from=el.hidden?0:el.offsetHeight, dim=el.hidden?0:+getComputedStyle(el).opacity, next=el.parentElement.querySelector(`:scope>#${el.id}~:not([hidden])`), slip=el.hidden?null:next&&getComputedStyle(next).marginTop;
+    el.getAnimations().forEach(a=>a.cancel()); next&&next.getAnimations().forEach(a=>{ if(a.id==='fold')a.cancel() });
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches){ el.hidden=!open; el.dispatchEvent(new Event('folded',{bubbles:true})); return }
+    el.hidden=false; const c=getComputedStyle(el), gap=parseFloat(getComputedStyle(el.parentElement).rowGap)||0, full=el.offsetHeight, shut={height:'0px',paddingTop:'0px',paddingBottom:'0px',borderTopWidth:'0px',borderBottomWidth:'0px',opacity:0};
+    const part=full?from/full:0, at=k=>parseFloat(c[k])*part+'px', now={height:from+'px',paddingTop:at('paddingTop'),paddingBottom:at('paddingBottom'),borderTopWidth:at('borderTopWidth'),borderBottomWidth:at('borderBottomWidth'),opacity:dim};
+    const wide={height:full+'px',paddingTop:c.paddingTop,paddingBottom:c.paddingBottom,borderTopWidth:c.borderTopWidth,borderBottomWidth:c.borderBottomWidth,opacity:1}, t={duration:open?420:320,easing:'cubic-bezier(.4,0,.2,1)'};
+    el.style.overflow='hidden';
+    // the grid gap would jump in and out with the block, so the next block slides over it
+    if(next&&gap){ const m=getComputedStyle(next).marginTop, away=parseFloat(m)-gap+'px'; next.animate({marginTop:[slip??away,open?m:away]},{...t,id:'fold'}) }
+    el.animate([now,open?wide:shut],t).onfinish=()=>{ el.style.overflow=''; el.hidden=!open; el.dispatchEvent(new Event('folded',{bubbles:true})) };
+  }
+  function openText(v){ const tb=$('#tbox'); if(!tb)return; fold(tb,true); $('#textbtn').setAttribute('aria-expanded','true'); const t=$('#txt'); if(v!=null)t.value=v; t.oninput(); t.focus() }
+  function closeText(keepFocus){ fold($('#tbox'),false); const b=$('#textbtn'); b.setAttribute('aria-expanded','false'); if(!keepFocus)b.focus() }
+  // using any other control closes the text box; what was typed is still there when it opens again
+  document.addEventListener('click',e=>{ const tb=$('#tbox'); if(tb&&!tb.hidden&&!tb.inert&&e.target.closest('button,a,input')&&!e.target.closest('#tbox,#textbtn'))closeText(true) });
+  document.addEventListener('keyup',e=>{ const tb=$('#tbox'); if(e.key==='Tab'&&tb&&!tb.hidden&&!tb.inert&&!document.activeElement.closest('#tbox,#textbtn'))closeText(true) });
   // a note travels exactly like a one-file send; the receiver shows it instead of saving it
   function sendText(v){ const t=String(v); if(!t.trim())return; const f=new File([t],'Text',{type:'text/plain'}); f.note=true; start([f]) }
 
   // a code turns into the link it stands for; the server counts tries per network
-  const codeSay=(t,bad)=>{ const m=$('#codemsg'); if(!m)return; m.textContent=t; m.classList.toggle('bad',!!bad) };
+  const codeSay=(t,bad)=>{ const m=$('#codemsg'); if(!m)return; m.textContent=t; m.classList.toggle('bad',!!bad); const i=$('#codein'); i.setAttribute('aria-invalid',!!bad); if(bad)i.focus() };
   const NOCODE=c=>`No open link has the code ${c}. Check it, or ask them for the link.`, TRIES='Too many tries from your network. Wait a while, then try again.';
   async function openCode(raw){
     const c=String(raw).replace(/[\s-]/g,'').toLowerCase();
@@ -430,7 +422,7 @@ function sender(){
     const s=cd.getData('text/plain'); if(s&&s.trim()&&$('#tbox')){ e.preventDefault(); openText(s) } });
   $('#pick').onchange=e=>{ const fs=[...e.target.files]; e.target.value=''; if(fs.length)start(fs) };
 
-  function setQr(open){ const q=$('#qr'), b=$('#qrbtn'); q.hidden=!open; b.setAttribute('aria-expanded',open); b.textContent=open?'Hide QR code':'QR code' }
+  function setQr(open,first){ const q=$('#qr'), b=$('#qrbtn'); if(first)q.hidden=!open; else fold(q,open); b.setAttribute('aria-expanded',open); b.textContent=open?'Hide QR code':'QR code' }
 
   async function start(fs){
     files=fs.slice(0,100);
@@ -455,23 +447,23 @@ function sender(){
         <div class="card link"><span class="lnk" id="url" title="${esc(url)}"><span class="h">${esc(location.host)}/t/</span><b>${esc(room.id)}</b></span><button class="btn go" id="copy" type="button">Copy link</button></div>
         ${room.code?`<div class="card coderow" id="coderow">${codeRow()}</div>`:''}
         <div class="acts">${navigator.share?'<button class="btn" id="share" type="button">Share…</button>':''}<button class="btn" id="qrbtn" type="button" aria-controls="qr"></button></div>
-        <div class="card qrrow" id="qr"><div class="qrp">${qrSvg(url)}</div><div class="qrt"><b>Scan to open on a phone</b><span>Anyone with this code or the link can download while this tab stays open.</span></div></div>
+        <div class="card qrrow" id="qr"><div class="qrp">${qrSvg(url)}</div><div class="qrt"><b>Scan to open on a phone</b><span>Anyone with this code or the link can open it while this tab stays open.</span></div></div>
         <p class="status" id="stRow" role="status"><i class="dot wait" id="dot"></i><span id="st">Waiting for someone to open the link</span></p>
-        <div id="who" hidden><div class="sh"><h2>Receiving</h2><span class="n" id="whon"></span></div><ul class="rows card" id="wholist"></ul></div>
+        <div id="who" hidden><div class="sh"><h2 id="whoh">Receiving</h2><span class="n" id="whon"></span></div><ul class="rows card" id="wholist"></ul></div>
         <p class="note chai" id="chai" hidden>Saved you an upload? <a href="https://buymeachai.in/namanbisht08" target="_blank" rel="noopener noreferrer">Buy me a chai</a></p>
         ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map(f=>`<li class="row"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
         <button class="quiet" id="stop" type="button">Stop sharing</button>
       </div>`;
-    setQr(!coarse);
+    setQr(!coarse,true);
     $('#copy').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copied. Send it to them, then keep this tab open.'),()=>{getSelection().selectAllChildren($('#url'));toast('Select the link and copy it.')});
     if($('#share')) $('#share').onclick=()=>navigator.share({url}).catch(()=>{});
-    $('#qrbtn').onclick=()=>{ qrTouched=true; setQr($('#qr').hidden) };
+    $('#qrbtn').onclick=()=>{ qrTouched=true; setQr($('#qrbtn').getAttribute('aria-expanded')!=='true') };
     $('#stop').onclick=e=>{ const b=e.currentTarget, busy=[...peers.values()].filter(p=>p.state==='sending');
       if(busy.length&&!b.classList.contains('arm')){   // a second press is needed while someone is mid-download
-        b.classList.add('arm'); b.textContent=busy.length===1?`Stop? They're at ${busy[0].pct||0}%. Press again to stop`:`Stop? ${busy.length} people are downloading. Press again to stop`;
+        b.classList.add('arm'); b.textContent=busy.length===1?`Stop? They're at ${busy[0].pct||0}%. Press again to stop`:`Stop? ${busy.length} people are receiving. Press again to stop`;
         clearTimeout(armT); armT=setTimeout(()=>{ b.classList.remove('arm'); b.textContent='Stop sharing' },4000); return }
       stop() };
-    armCode(); connect(); keepAwake(true);
+    armCode(); connect(); keepAwake(true); refocus();
   }
   const heading=sent=>{ const n=files.length, note=files[0]&&files[0].note;
     return sent?(note?'Text sent':n>1?`Sent ${n} files`:'File sent'):(note?'Sending text':n>1?`Sending ${n} files`:'Sending a file') };
@@ -507,21 +499,21 @@ function sender(){
     status(busy||done?'ok':'wait', busy?'Sending. Keep this tab open.'
       :done?`${done===1?'They have':done+' people have'} everything. You can close this tab, or keep it open for anyone else with the link.`
       :n?'Connected. Waiting for them to start':'Waiting for someone to open the link');
-    $('#who').hidden=!n; $('#whon').textContent=n; $('#panel').classList.toggle('live',n>0);
+    fold($('#who'),!!n); $('#whon').textContent=n; $('#whoh').textContent=n&&done===n?'Received':'Receiving'; $('#panel').classList.toggle('live',n>0);
     $('#dest').textContent=done&&!busy?(done===1?'Has everything':done+' people have everything'):busy?'Receiving':n?(n===1?'Connected':n+' people connected'):'Waiting for them to open the link';
     $('#route').classList.toggle('arrived',done>0&&!busy);
     const sent=done&&!busy;
     $('#title').textContent=heading(sent);
     $('#sub').textContent=sent?'Nothing was kept anywhere along the way.':'Keep this tab open until they have it.';
-    $('#chai').hidden=!sent;
-    if(n&&!qrTouched&&!$('#qr').hidden) setQr(false);
+    fold($('#chai'),!!sent);
+    if(n&&!qrTouched) setQr(false);
     paint();
   }
   // the route and the tab title follow the furthest download in progress
   function paint(){
     const pr=$('#route'); if(!pr||!room)return; const ps=[...peers.values()], run=ps.filter(p=>p.state==='sending');
-    if(run.length){ const pct=Math.max(...run.map(p=>p.pct||0)); if(!pr.classList.contains('run')){ pr.style.setProperty('--p',0); pr.classList.add('run') } pr.style.setProperty('--p',pct/100); document.title=`${pct}% · Sending` }
-    else { if(pr.classList.contains('run')){ pr.style.setProperty('--p',1); setTimeout(()=>{ if(!peers.size||![...peers.values()].some(p=>p.state==='sending'))pr.classList.remove('run') },400) }
+    if(run.length){ const pct=Math.max(...run.map(p=>p.pct||0)); if(!pr.classList.contains('run')){ pr.style.setProperty('--p',0); pr.classList.add('run') } pr.style.setProperty('--p',pct/100); pr.dataset.pct=pct; document.title=`${pct}% · Sending` }
+    else { pr.dataset.pct=100; if(pr.classList.contains('run')){ pr.style.setProperty('--p',1); setTimeout(()=>{ if(!peers.size||![...peers.values()].some(p=>p.state==='sending'))pr.classList.remove('run') },400) }
       document.title=$('#title').textContent }
   }
   function row(p){ const li=document.createElement('li'); li.className='row'; li.innerHTML=`<span class="ic">${UP}</span><span><span class="nm">Person ${++seq}</span><span class="sub">Connecting…</span><span class="prog"><i></i></span></span><span class="meta"></span>`; $('#wholist').appendChild(li); p.li=li }
@@ -581,7 +573,7 @@ function sender(){
     peers.clear(); outbox=[]; room=null; keepAwake(false);
   }
   function stop(){ end(true); files=[]; document.title=HOME; toast('Stopped sharing. That link no longer works.');
-    fadeOut(()=>{ if(room)return; $('#title').textContent=H1; $('#sub').textContent=SUB; blank() }) }
+    fadeOut(()=>{ if(room)return; $('#title').innerHTML=H1; $('#sub').textContent=SUB; blank(); refocus() }) }
   // closing the tab ends the link: warn unless someone already has everything
   addEventListener('beforeunload',e=>{ if(!room)return; const ps=[...peers.values()]; if(ps.some(p=>p.state==='sending')||!ps.some(p=>p.state==='done')){ e.preventDefault(); e.returnValue='' } });
   addEventListener('pagehide',e=>{ if(room&&!e.persisted) end(true) });
@@ -610,16 +602,16 @@ async function receiver(id){
       <span class="stn a">${note?textTile():tile((photo||f).name)}</span>
       <span class="trk" aria-hidden="true"><span class="car">${DOC}</span></span>
       <span class="lab b"><b>This tab</b><span>${note?'Shown here':'Your downloads'}</span></span>
-      <span class="stn b" id="pic">${DOWN}</span>
+      <span class="stn b" id="pic">${DOWN}<span class="ok">${CHECK}</span></span>
       ${WIRE}
     </div>
     <div class="panel">
       <div class="acts" id="acts">${note?'<button class="btn go lg" id="get" type="button">Show text</button>':many?`<button class="btn go lg" id="get" type="button" aria-label="Download ${fmt(all)}: ${both(files.length)} in one zip">Download ${fmt(all)} as zip</button><button class="btn" id="sep" type="button">Separate files instead</button>`:`<button class="btn go lg" id="get" type="button" aria-label="Download ${fmt(all)}: ${esc(f.name)}">Download ${fmt(all)}</button>`}</div>
-      <p class="status"><i class="dot${online?' ok':' wait'}" id="dot"></i><span id="st">${online?'The sender is online. Their tab must stay open while you download.':'The sender seems to be away. Their tab must be open for the download to start.'}</span></p>
+      <p class="status"><i class="dot${online?' ok':' wait'}" id="dot"></i><span id="st">${online?'The sender is online. Their tab must stay open until you have everything.':'The sender seems to be away. Their tab must be open for this to start.'}</span></p>
       <p class="note via" id="via" hidden></p>
       ${many?'<p class="note" id="multi" hidden>Your browser may ask whether to allow several downloads. Choose Allow to get them all.</p>':''}
       ${all>MEM_WARN&&!window.showSaveFilePicker?`<p class="note">This is big. Phones may run out of memory; a computer with Chrome or Edge works best for files over ${fmt(MEM_WARN)}.</p>`:''}
-      <details class="how"><summary>How this works</summary><p>${note?'The text comes':'The files come'} straight from the sender's browser to yours over an encrypted connection. This site only introduces the two browsers and never sees the files. The link stops working when the sender closes their tab.</p></details>
+      <details class="how"><summary>How this works</summary><p>${note?'The text comes':'The files come'} straight from the sender's browser to yours over an encrypted connection. This site only introduces the two browsers and never sees ${note?'the text':'the files'}. The link stops working when the sender closes their tab.</p></details>
       ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map((f,i)=>`<li class="row" id="r${i}"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span><span class="prog"><i></i></span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
       <p class="sr" id="live" aria-live="polite"></p>
     </div>`;
@@ -661,7 +653,7 @@ async function receiver(id){
     pc.onicecandidate=e=>{ if(e.candidate)sig({c:e.candidate.toJSON()}) };
     pc.onconnectionstatechange=()=>{ if(pc&&pc.connectionState==='failed'&&got<all) fail(NOCONN) };
     pc.ondatachannel=e=>{ dc=e.channel; dc.binaryType='arraybuffer';
-      dc.onopen=()=>{ opened=true; status('ok','Connected. Receiving…',true); $('#get').textContent='0%'; t0=performance.now(); const pr=$('#route'); pr.style.setProperty('--p',0); pr.classList.add('run'); ask(0); track() };
+      dc.onopen=()=>{ opened=true; status('ok','Connected. Receiving…',true); $('#get').textContent='0%'; t0=performance.now(); const pr=$('#route'); pr.style.setProperty('--p',0); pr.dataset.pct=0; pr.classList.add('run'); ask(0); track() };
       dc.onmessage=onData; dc.onclose=()=>{ if(got<all) fail('The connection dropped before the end.') } };
     for(const d of early.splice(0)) await onSignal(d);
   }
@@ -687,7 +679,7 @@ async function receiver(id){
   }
   function progress(){
     const pct=Math.floor(got/all*100), rate=got/Math.max(.5,(performance.now()-t0)/1000);
-    $('#route').style.setProperty('--p',got/all); $('#get').textContent=`${pct}%`; document.title=`${pct}% · Receiving`;
+    $('#route').style.setProperty('--p',got/all); $('#route').dataset.pct=pct; $('#get').textContent=`${pct}%`; document.title=`${pct}% · Receiving`;
     status('ok',`Receiving · ${fmt(got)} of ${fmt(all)} · ${fmt(rate)}/s`);
     const q=Math.floor(pct/25); if(q>said&&q<4){ said=q; say(`${q*25}% received`) }   // screen readers hear milestones, not every update
     if(many&&cur){ const r=$('#r'+cur.i); if(r)r.querySelector('.prog i').style.width=Math.floor(cur.n/Math.max(1,cur.size)*100)+'%' }
@@ -715,7 +707,7 @@ async function receiver(id){
   }
   function done(){
     clearInterval(viaTimer); $('#via').hidden=true; if($('#multi'))$('#multi').hidden=true;
-    const pr=$('#route'); pr.style.setProperty('--p',1); setTimeout(()=>{pr.classList.remove('run');pr.classList.add('arrived')},400);
+    const pr=$('#route'); pr.style.setProperty('--p',1); pr.dataset.pct=100; setTimeout(()=>{pr.classList.remove('run');pr.classList.add('arrived')},400);
     document.title='Done · '+BASE;
     if(note) return showText();
     $('#title').textContent=many?`You have ${both(files.length)}`:'You have it';
@@ -724,7 +716,7 @@ async function receiver(id){
     status('ok','Done. You can close this page.'); say('Download complete');
     reportDone();
     $('#acts').innerHTML=`${saved.length?`<button class="btn" id="again" type="button">${zipped?'Save the zip again':many?'Save them again':'Save again'}</button>`:''}<a class="btn" href="/?from=r">Send your own files</a>`;
-    if($('#again')) $('#again').onclick=()=>saved.forEach(s=>save(s.u,s.name));
+    if($('#again')) $('#again').onclick=()=>saved.forEach(s=>save(s.u,s.name)); refocus();
     // give the last "got" time to reach the sender before saying goodbye
     setTimeout(()=>{ const w=ws; ws=null; try{w&&w.close()}catch{} },1500);
     setTimeout(()=>{ try{pc.close()}catch{} },3000);
@@ -737,7 +729,7 @@ async function receiver(id){
     $('#acts').insertAdjacentHTML('beforebegin','<div class="card"><pre class="ntext" id="ntext" tabindex="0" aria-label="The text they sent"></pre></div>');
     $('#ntext').textContent=text;
     $('#acts').innerHTML=`<button class="btn go" id="copytxt" type="button">Copy text</button>${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow">Open link</a>`:''}<a class="btn" href="/?from=r">Send your own</a>`;
-    $('#copytxt').onclick=()=>navigator.clipboard.writeText(text).then(()=>toast('Copied'),()=>{ getSelection().selectAllChildren($('#ntext')); toast('Select the text and copy it.') });
+    $('#copytxt').onclick=()=>navigator.clipboard.writeText(text).then(()=>toast('Copied'),()=>{ getSelection().selectAllChildren($('#ntext')); toast('Select the text and copy it.') }); refocus();
     setTimeout(()=>{ const w=ws; ws=null; try{w&&w.close()}catch{} },1500);
     setTimeout(()=>{ try{pc.close()}catch{} },3000);
   }
@@ -747,7 +739,7 @@ async function receiver(id){
     early=[]; pending=[]; clearInterval(viaTimer); $('#via').hidden=true; const pr=$('#route'); pr.classList.remove('run'); pr.style.setProperty('--p',0);
     const w=ws; ws=null; try{w&&w.close()}catch{} try{pc&&pc.close()}catch{} if(writer){try{writer.abort()}catch{} writer=null} pc=dc=null; zip=null; zparts=null; if($('#sep')&&!sepChosen) $('#sep').hidden=false;
     // if the link itself is gone, retrying can't help: show that instead
-    check().then(r=>{ if(r==='gone'&&!started) fadeOut(()=>closed("The sender stopped sharing, so these files aren't available any more.")) });
+    check().then(r=>{ if(r==='gone'&&!started) fadeOut(()=>{ closed("The sender stopped sharing, so nothing is available here any more."); refocus() }) });
   }
 }
 </script>

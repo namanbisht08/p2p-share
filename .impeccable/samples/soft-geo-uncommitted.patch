@@ -1,0 +1,170 @@
+diff --git a/public/home-art.js b/public/home-art.js
+index ffcdee4..6a344c4 100644
+--- a/public/home-art.js
++++ b/public/home-art.js
+@@ -42,18 +42,18 @@ function proj(la,lo){var l=lo+rot,cl=Math.cos(la),x=cl*Math.sin(l),y=Math.sin(la
+   ct=Math.cos(TILT),st=Math.sin(TILT);return[x,y*ct-z*st,y*st+z*ct]}
+ function drawGlobe(){
+   if(!W)return;var R=W*.44,c=W/2;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,W);
+-  var g=cx.createRadialGradient(c-R*.3,c-R*.3,R*.1,c,c,R*1.02);g.addColorStop(0,'rgba(31,191,106,.10)');g.addColorStop(1,'rgba(31,191,106,.01)');
++  var g=cx.createRadialGradient(c-R*.3,c-R*.3,R*.1,c,c,R*1.02);g.addColorStop(0,'rgba(163,196,168,.35)');g.addColorStop(1,'rgba(163,196,168,.12)');
+   cx.fillStyle=g;cx.beginPath();cx.arc(c,c,R,0,7);cx.fill();
+-  cx.strokeStyle='rgba(233,239,235,.14)';cx.lineWidth=1;cx.stroke();
++  cx.strokeStyle='rgba(47,74,58,.35)';cx.lineWidth=1;cx.stroke();
+   for(var i=0;i<dots.length;i++){var d=dots[i],p=proj(d.la,d.lo);if(p[2]<0)continue;
+-    var a=d.land?.25+.65*p[2]:.05+.12*p[2];cx.fillStyle=d.land?'rgba(120,235,170,'+a+')':'rgba(233,239,235,'+a+')';
++    var a=d.land?.25+.65*p[2]:.05+.12*p[2];cx.fillStyle=d.land?'rgba(63,103,76,'+a+')':'rgba(47,74,58,'+a+')';
+     var s=d.land?1.5:1;cx.fillRect(c+p[0]*R-s/2,c-p[1]*R-s/2,s,s)}
+   cx.font='500 '+(W<420?9:11)+'px ui-monospace,Menlo,monospace';
+   for(var j=0;j<PINS.length;j++){var q=PINS[j],pp=proj(q.la,q.lo);if(pp[2]<.05)continue;var px=c+pp[0]*R,py=c-pp[1]*R;
+     var ph=(performance.now()/1400+j*.37)%1;
+-    cx.strokeStyle='rgba(31,191,106,'+(.6*(1-ph)*pp[2])+')';cx.lineWidth=1.5;cx.beginPath();cx.arc(px,py,4+ph*13,0,7);cx.stroke();
+-    cx.fillStyle='#1fbf6a';cx.beginPath();cx.arc(px,py,3.2,0,7);cx.fill();
+-    if(pp[2]>.4){cx.fillStyle='rgba(233,239,235,'+Math.min(1,pp[2])*.85+')';cx.fillText(q.n,px+8,py+3.5)}}
++    cx.strokeStyle='rgba(47,74,58,'+(.6*(1-ph)*pp[2])+')';cx.lineWidth=1.5;cx.beginPath();cx.arc(px,py,4+ph*13,0,7);cx.stroke();
++    cx.fillStyle='#E9C46A';cx.beginPath();cx.arc(px,py,4,0,7);cx.fill();cx.strokeStyle='#2F4A3A';cx.lineWidth=1.5;cx.stroke();
++    if(pp[2]>.4){cx.fillStyle='rgba(47,74,58,'+Math.min(1,pp[2])+')';cx.fillText(q.n,px+8,py+3.5)}}
+ }
+ function gFrame(){if(!onScreen||document.hidden){gRaf=0;return}rot+=.0032;drawGlobe();window.__flagship.globeFrames++;gRaf=requestAnimationFrame(gFrame)}
+ function gStart(){if(RM||gRaf||!onScreen||document.hidden)return;gRaf=requestAnimationFrame(gFrame)}
+@@ -64,7 +64,7 @@ document.addEventListener('visibilitychange',gStart);
+ if(!RM)gStart();
+ 
+ /* ---------- 2 + 3. Scroll journey arc and counter ---------- */
+-var arc=$('arc'),base=$('base'),tok=$('tok'),tokH=$('tokH'),bar=$('bar'),kmEl=$('km'),sec=$('journey');
++var arc=$('arc'),base=$('base'),tokg=$('tokg'),mapEl=$('map'),spark=$('spark'),bar=$('bar'),kmEl=$('km'),sec=$('journey');
+ var pi=0,len=1,kmTarget=0,prog=0,sTick=false,cRaf=0,inView=false,counted=false;
+ function xy(c){return[(c[0]+180)*1000/360,(90-c[1])*500/180]}
+ function setPair(){
+@@ -72,7 +72,7 @@ function setPair(){
+   var d='M'+A[0]+' '+A[1]+'Q'+mx+' '+my+' '+B[0]+' '+B[1];
+   arc.setAttribute('d',d);base.setAttribute('d',d);len=arc.getTotalLength();
+   arc.style.strokeDasharray=len;
+-  [['pinA',A],['pinB',B]].forEach(function(e){$(e[0]).setAttribute('cx',e[1][0]);$(e[0]).setAttribute('cy',e[1][1])});
++  [['pinA',A],['pinB',B],['spark',B]].forEach(function(e){$(e[0]).setAttribute('cx',e[1][0]);$(e[0]).setAttribute('cy',e[1][1])});
+   [['lblA',A,a[2]],['lblB',B,b[2]]].forEach(function(e){var t=$(e[0]),left=e[1][0]>800;t.setAttribute('x',e[1][0]+(left?-16:16));t.setAttribute('y',e[1][1]+5);t.setAttribute('text-anchor',left?'end':'start');t.textContent=e[2]});
+   kmTarget=hav(a,b);
+   $('jroute').textContent=a[2]+' to '+b[2]+', '+fmt(kmTarget)+' km (great-circle distance between the two cities)';
+@@ -80,8 +80,8 @@ function setPair(){
+ }
+ function paintArc(){
+   var q=RM?1:prog;arc.style.strokeDashoffset=len*(1-q);bar.style.transform='scaleX('+q+')';
+-  var pt=arc.getPointAtLength(len*q);tok.setAttribute('cx',pt.x);tok.setAttribute('cy',pt.y);tokH.setAttribute('cx',pt.x);tokH.setAttribute('cy',pt.y);
+-  var show=q>0.001;tok.style.opacity=tokH.style.opacity=show?1:0;
++  var pt=arc.getPointAtLength(len*q);tokg.setAttribute('transform','translate('+pt.x+' '+pt.y+')');
++  var show=q>0.001;tokg.style.opacity=show?1:0;mapEl.classList.toggle('fly',q>0.001&&q<.999);mapEl.classList.toggle('landed',q>=.999);
+   $('stat').textContent=q>=.999?'Landed. Tab to tab.':(q>0.001?'In flight, in this picture only.':'Tab to tab');
+   window.__flagship.arcProgress=q;
+ }
+diff --git a/public/index.html b/public/index.html
+index 58b9a25..c8fb17e 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -116,7 +116,7 @@
+ <main class="app">
+   <div class="hero"><div class="in hwrap">
+     <div class="hcol">
+-      <p class="k mk rv"><b>&#9679;</b> Browser to browser</p>
++      <p class="k mk rv"><b>01</b> Browser to browser</p>
+       <h1 id="title">Send a file straight to their browser</h1>
+       <p class="lead" id="sub">No upload and no account. It goes directly from this tab to theirs, encrypted, and no copy is kept anywhere.</p>
+       <div class="stage" id="main"></div>
+@@ -138,12 +138,14 @@
+     </div>
+     <div class="in">
+       <svg class="map" id="map" viewBox="0 0 1000 500" role="img" aria-label="A map with an arc between two example cities and a small file token travelling along it. Illustration.">
++        <g class="geo" aria-hidden="true"><circle class="a" cx="230" cy="380" r="170"/><circle class="b" cx="800" cy="120" r="130"/><circle class="c" cx="520" cy="250" r="210"/></g>
+         <g class="grid" aria-hidden="true"><line x1="0" y1="125" x2="1000" y2="125"/><line x1="0" y1="250" x2="1000" y2="250"/><line x1="0" y1="375" x2="1000" y2="375"/><line x1="250" y1="0" x2="250" y2="500"/><line x1="500" y1="0" x2="500" y2="500"/><line x1="750" y1="0" x2="750" y2="500"/></g>
+         <g class="land" id="land" aria-hidden="true"></g>
+         <path class="base" id="base" d=""/>
+         <path class="arc" id="arc" d=""/>
+         <circle class="pin" id="pinA" r="8"/><circle class="pin" id="pinB" r="8"/>
+-        <circle class="tok-h" id="tokH" r="16"/><circle class="tok" id="tok" r="6"/>
++        <circle class="sp" id="spark" r="9"/>
++        <g id="tokg"><circle class="tok-h" r="16"/><g id="tokw"><rect class="tok" x="-8" y="-10" width="16" height="20" rx="4"/></g></g>
+         <text class="lbl" id="lblA"></text><text class="lbl" id="lblB"></text>
+       </svg>
+     </div>
+diff --git a/public/site.css b/public/site.css
+index 1293c03..f59dde2 100644
+--- a/public/site.css
++++ b/public/site.css
+@@ -173,13 +173,14 @@ label.lab{cursor:pointer}
+    The globe, map and counter are illustrations. The marketing blocks carry .mk and step aside when a link is being sent or received.
+    ====================================================================== */
+ html.flag{
+-  --bg:#06090a; --raise:#0e1513; --ink:#e9efeb; --ink2:#a9b4ad; --mut:#8a978f;
+-  --rule:rgba(233,239,235,.11); --rule2:rgba(233,239,235,.24);
+-  --line:#1fbf6a; --line-ink:#1fbf6a; --on-line:#04120a; --line-tint:#11331f;
+-  --wire:#7d8a83; --band:#000; --bad:#ff6b5e; --bad-tint:#3a1714;
+-  --panel:#0e2619; --on-panel:var(--ink); --panel-rule:color-mix(in srgb,var(--line) 35%,transparent);
+-  --glow:rgba(31,191,106,.35); --max:1180px;
+-  color-scheme:dark; background:var(--bg);
++  /* soft geo: sage and cream, deep green ink, a sun accent */
++  --bg:#FAF6EC; --raise:#FFFDF6; --ink:#2F4A3A; --ink2:#3F5D4B; --mut:#52705C;
++  --rule:rgba(47,74,58,.16); --rule2:rgba(47,74,58,.42);
++  --line:#5E8F6B; --line-ink:#2F4A3A; --on-line:#FAF6EC; --line-tint:#E6EFDF;
++  --wire:#52705C; --band:#A3C4A8; --on-band:#2F4A3A; --band-mut:#2F4A3A; --bad:#A8322B; --bad-tint:#F8E3E1;
++  --panel:#2F4A3A; --on-panel:#FAF6EC; --panel-rule:rgba(47,74,58,.4);
++  --sage:#A3C4A8; --sun:#E9C46A; --glow:rgba(47,74,58,.18); --max:1180px;
++  color-scheme:light; background:var(--bg);
+ }
+ .flag body{overflow-x:clip;position:relative}
+ /* grain: a tiny tiled turbulence, rasterised once, never animated */
+@@ -283,3 +284,56 @@ html.recv .hwrap,body:has(#route) .hwrap{grid-template-columns:minmax(0,820px);m
+ .flag .more{min-height:44px;margin-top:20px}
+ .flag .foot nav{gap:4px}
+ .flag .foot nav a,.flag .by a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 6px;justify-content:center}
++
++/* ---------- soft geo overrides: flat, rounded, no grain, no night glow ---------- */
++.flag body::after{display:none}
++.flag .band{box-shadow:none;border-bottom:1px solid var(--rule2)}
++.flag .brand i{color:var(--ink);background:var(--sun);border:1px solid var(--ink);border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;font-size:15px;margin:0 2px}
++.flag .nav .btn{color:var(--ink)}
++.flag .btn{background:var(--raise);border-color:var(--ink2);color:var(--ink);box-shadow:0 2px 4px rgba(47,74,58,.05),0 8px 20px rgba(47,74,58,.08)}
++.flag .btn:hover{background:var(--line-tint)}
++.flag .btn.go{background:var(--sun);border-color:var(--ink2);color:var(--ink)}
++.flag .btn.go:hover{background:#F2D488;border-color:var(--ink2)}
++.flag .card{background:var(--raise);box-shadow:0 2px 4px rgba(47,74,58,.05),0 10px 28px rgba(47,74,58,.08);border-radius:22px}
++.flag button.stn{background:var(--line-ink)}
++.flag .stn{background:var(--raise)}
++.flag .trk,.flag .trk::after{background:var(--line)}
++.flag .booth{background:var(--bg)}
++.flag #dz .stn{background:var(--line-ink)}
++.k{font:600 14px/1.4 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink2)}
++.k b{display:inline-block;padding:0 10px;margin-right:6px;border-radius:999px;background:var(--sun);color:var(--ink);font-weight:600}
++.flag h1,.flag h2{color:var(--ink)}
++.flag .hero::before{width:640px;height:640px;right:-200px;top:-120px;border-radius:50%;background:var(--sage);opacity:.45}
++.flag .hero::after{width:380px;height:380px;left:-140px;bottom:-140px;border-radius:50%;background:var(--sun);opacity:.3}
++.flag .range{font:500 14px/1.6 var(--sans);color:var(--ink2)}
++.globe canvas{filter:none}
++.jstage::before{display:none}
++.map{background:var(--raise);border:1px solid var(--rule);border-radius:22px;box-shadow:0 2px 4px rgba(47,74,58,.05),0 10px 28px rgba(47,74,58,.08)}
++.map .geo .a{fill:var(--sage);opacity:.5}.map .geo .b{fill:var(--sun);opacity:.35}.map .geo .c{fill:none;stroke:var(--sage);stroke-width:3}
++.map .land{fill:#B9D1BC}
++.map .grid{display:none}
++.map .base{stroke:var(--ink2);stroke-opacity:.5}
++.map .arc{stroke:var(--ink2);stroke-width:3.5}
++.map .pin{fill:var(--sun);stroke:var(--ink);stroke-width:2.5}
++.map #pinB{fill:var(--sage)}
++.map .lbl{fill:var(--ink);font-weight:700}
++.map .tok{fill:var(--sun);stroke:var(--ink);stroke-width:2}
++.map .tok-h{fill:var(--sun);opacity:.35}
++.map .sp{fill:var(--sun);stroke:var(--ink2);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
++.map #tokw{transform-box:fill-box;transform-origin:center}
++@keyframes wob{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
++@keyframes sparkle{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(4)}}
++.map.fly #tokw{animation:wob 1.2s ease-in-out infinite}
++.map.landed .sp{animation:sparkle .8s ease-out 1 both}
++.km{color:var(--ink)}
++.jroute{color:var(--ink)}.jroute span{color:var(--ink2)}
++.jprog{height:8px;border-radius:999px;background:#E4ECDD;overflow:hidden}
++.jprog i{background:var(--ink2);border-radius:999px}
++.flag .strip .stops li{background:var(--raise);border-radius:22px;box-shadow:0 2px 4px rgba(47,74,58,.05),0 10px 28px rgba(47,74,58,.08)}
++.flag .stops .bul{background:var(--sun);color:var(--ink);border:1px solid var(--ink)}
++.priv li::before{background:var(--sage);border:1px solid var(--ink2);width:10px;height:10px;margin-top:8px}
++.priv li:nth-child(2)::before{background:var(--sun)}
++.priv li b{color:var(--ink)}
++.mnote{font:500 14px/1.6 var(--sans);color:var(--ink2)}
++.flag .more{color:var(--ink)}
++.flag .foot a{color:var(--ink)}

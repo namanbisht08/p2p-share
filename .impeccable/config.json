@@ -29,6 +29,11 @@
         ],
         "createdAt": "2026-12-10T15:39:03.099Z",
         "reason": "Claude 2026-12-10: SEO-audit snapshot of the pre-rebrand homepage, kept as a historical record; not served and not part of the design system"
+      },
+      {
+        "rule": "overused-font",
+        "value": "mona sans",
+        "createdAt": "2026-12-30T06:21:22.202Z"
       }
     ]
   }
