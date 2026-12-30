@@ -1,6 +1,4 @@
-/* who you are and where you start */
-#trip{display:grid;gap:14px;padding-top:24px;border-top:1px solid var(--rule)} #whom{display:grid;grid-template-columns:repeat(2,minmax(0,180px));gap:10px}
-.who{display:grid;justify-items:center;gap:2px;padding:14px 12px 12px;border:1px solid var(--mut);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer} .who img{width:auto;height:120px;margin-bottom:6px} .who small{font-size:14px;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .who[aria-pressed=true]{border-color:var(--line);background:var(--line-tint);box-shadow:inset 0 0 0 1px var(--line)}
+/* where you start */
 #city{width:min(100%,370px);min-height:48px;font-size:16px}
 /* the line between them */
 #road{--done:0;--walk:calc(var(--done)*(50cqw - 118px));position:relative;flex:none;height:268px;margin:12px 20px 0;container-type:inline-size;overflow:hidden}
@@ -8,18 +6,9 @@
 #track{position:absolute;inset:auto 0 52px;height:3px;background:repeating-linear-gradient(90deg,var(--mut) 0 8px,transparent 8px 16px)} #track i{position:absolute;top:0;width:50%;height:100%;background:var(--line);transform:scaleX(var(--done));transition:transform 1.3s cubic-bezier(.3,.7,.3,1)} #track i:first-child{left:0;transform-origin:0 50%} #track i:last-child{right:0;transform-origin:100% 50%}
 .walker{position:absolute;bottom:52px;width:118px;display:flex;justify-content:center;transition:transform 1.3s cubic-bezier(.3,.7,.3,1)} .walker img{height:156px;width:auto;transform-origin:50% 100%} #walk-kabir{left:0;transform:translateX(var(--walk))} #walk-avni{right:0;transform:translateX(calc(-1*var(--walk)))}
 .from{position:absolute;bottom:0;max-width:46%;display:grid;line-height:1.25} .from b,.from small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .from small{font-size:14px;color:var(--ink2)} #from-kabir{left:0} #from-avni{right:0;text-align:right}
-/* the answers */
-#ask{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px 20px 20px;align-content:start;overflow:auto;min-height:0}
-#ask button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px;padding:10px 16px;border:1px solid var(--mut);background:var(--bg);color:var(--ink);font:600 17px/1.3 var(--sans);text-align:left;cursor:pointer;transition:background .15s,border-color .15s} #ask span{min-width:0;overflow-wrap:anywhere} #ask button i{flex:none;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px var(--sans)} #ask i:empty{display:none}
-#ask button[aria-pressed=true]{border-color:var(--line);background:var(--line-tint)} #ask button.same{background:var(--line);color:var(--on-line);border-color:var(--line)} #ask [aria-disabled=true]{cursor:default} #ask [aria-disabled=true][aria-pressed=false]{color:var(--mut);border-color:var(--rule)}
-#ask :nth-child(3):last-child{grid-column:1/-1} #on{align-self:flex-start;flex:none;margin:0 20px 20px}
-#end{flex:1;min-height:0;display:grid;place-items:center;padding:16px} #card{max-width:100%;max-height:100%;min-height:0;width:auto;height:auto;border:1px solid var(--rule)}
-[data-game=meet] #home{grid-template-columns:minmax(0,520px) minmax(0,460px)} [data-game=meet] #home img{animation:none}
 @media (min-width:761px) and (min-height:720px){ #road{height:330px;--walk:calc(var(--done)*(50cqw - 158px))} .walker{width:158px} .walker img{height:212px} }
-@media (hover:hover){ .who:not([aria-pressed=true]):hover,#ask [aria-disabled=false]:not([aria-pressed=true]):hover{background:var(--raise);border-color:var(--ink2)} }
 @media (prefers-reduced-motion:reduce){ .walker,#track i{transition:none} }
 @media (max-width:760px){
-  [data-game=meet] #home{grid-template-columns:minmax(0,1fr)} [data-game=meet] #home img{width:min(240px,64vw)} .who img{height:92px}
-  #road{height:196px;margin:8px 16px 0;--walk:calc(var(--done)*(50cqw - 84px))} #far{font-size:22px} .walker{width:84px} .walker img{height:112px} #ask{padding:12px 16px;gap:8px} #ask button{min-height:52px;padding:8px 12px;font-size:16px;flex-wrap:wrap;gap:0 8px} [data-game=meet]:is([data-ph=ask],[data-ph=show]) #say{min-height:105px} #on{align-self:stretch;margin:0 16px 12px} #end{padding:10px} [data-at=lobby] #ready .face{display:none} #card{max-height:46dvh}
-  [data-at=play] #hall:has(#faces:not([hidden])) #road{height:150px} [data-at=play] #hall:has(#faces:not([hidden])) .walker img{height:68px} [data-at=play] #hall:has(#faces:not([hidden])) #card{max-height:34dvh}
+  #road{height:196px;margin:8px 16px 0;--walk:calc(var(--done)*(50cqw - 84px))} #far{font-size:22px} .walker{width:84px} .walker img{height:112px}
+  [data-at=play] #hall:has(#faces:not([hidden])) #road{height:150px} [data-at=play] #hall:has(#faces:not([hidden])) .walker img{height:68px}
 }

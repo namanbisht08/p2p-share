@@ -1,0 +1,7 @@
+/* the two of them, and what each has guessed so far */
+#duel{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 20px;padding:14px 0 12px;border-bottom:1px solid var(--rule)}
+.side{display:grid;justify-items:center;line-height:1.25;min-width:0} .side img{width:180px;height:180px;object-fit:contain;object-position:50% 100%;margin-bottom:8px} .side b,.side small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .side small{font-size:14px;color:var(--ink2)} .side.asked small{color:var(--line)}
+#case{font:600 22px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink2)}
+.pips{display:flex;gap:6px;margin-top:8px} .pips i{position:relative;width:18px;height:18px;border:1.5px solid var(--mut)} .pips .yes{background:var(--line);border-color:var(--line)} .pips .no::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 44%,var(--mut) 44% 56%,transparent 56%)}
+#ask button i{max-width:100%} .face{object-position:50% 100%}
+@media (max-width:760px){ #duel{margin:0 16px;padding:8px 0 10px} .side img{width:104px;height:104px;margin-bottom:4px} .pips{margin-top:6px} .pips i{width:16px;height:16px} #case{font-size:18px} [data-at=play] #hall:has(#faces:not([hidden])) .side img{height:64px} }
