@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { Game, MAX, TIME } from '../public/faker/game.js'; import { Channel, LIMIT } from '../public/walkie/channel.js'; import { PACKS, groups } from '../public/faker/words.js';
+import { Game, TIME } from '../public/faker/game.js'; import { MAX } from '../public/party/table.js'; import { Channel, LIMIT } from '../public/walkie/channel.js'; import { PACKS, groups } from '../public/party/words.js';
 let seed = 5; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 function table(n) {
   let t = 1000; const got = {}, g = new Game({ all: (m, not) => g.seats.forEach((s) => s.id !== not && (got[s.id] ??= []).push(structuredClone(m))), one: (id, m) => (got[id] ??= []).push(structuredClone(m)) }, { now: () => t, rnd });

@@ -39,7 +39,7 @@ export class Room {
   }
   // cursors in a big room: everyone's go to everyone, so each is passed on less often as the room fills up
   calm(id) { const p = this.peers.get(id), now = performance.now(); if (!p || now - (p.cur || 0) < this.peers.size * 6) return false; p.cur = now; return true; }
-  send1(id, m) { const p = this.peers.get(id); if (p?.ready) this.put(p.dc, pack(m)); }
+  send1(id, m, soft) { const p = this.peers.get(id); if (p?.ready) this.put(p.dc, pack(m), soft); }
   put(dc, parts, soft) { if (dc.readyState !== 'open' || (soft && dc.bufferedAmount > 65536)) return; try { for (const x of parts) dc.send(x); } catch { dc.close(); } }   // a line that is full is dropped and comes back with a fresh copy
   rename(v) { this.name = cleanName(v); if (this.role === 'host') this.roster(); else this.send({ t: 'name', v: this.name }); }
   signal(to, data) { const s = JSON.stringify({ to, data }); if (this.ws?.readyState === 1) this.ws.send(s); else this.outbox.push(s); }

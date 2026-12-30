@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Drawing chain, write, draw and guess what went wrong | Peer 2 Peer</title>
+<meta name="description" content="Free drawing game for 3 to 10 friends with live voice chat. Write a silly line, the next person draws it, the next says what they see. No app, no account.">
+<link rel="canonical" href="https://simplep2p.com/chain">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Peer 2 Peer">
+<meta property="og:title" content="Drawing chain, write, draw and guess what went wrong | Peer 2 Peer">
+<meta property="og:description" content="Free drawing game for 3 to 10 friends with live voice chat. Write a silly line, the next person draws it, the next says what they see. No app, no account.">
+<meta property="og:url" content="https://simplep2p.com/chain">
+<meta property="og:image" content="https://simplep2p.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Peer 2 Peer: a green line joins your tab to theirs, with the server off to the side">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="author" content="Naman Singh Bisht">
+<meta name="theme-color" content="#0e1311">
+<link rel="preload" href="/fonts/mona-sans-latin-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=20261230j">
+<link rel="stylesheet" href="/shared/workspace.css">
+<link rel="stylesheet" href="/party/party.css">
+<link rel="stylesheet" href="/party/page.css">
+<link rel="stylesheet" href="/chain/chain.css">
+<link rel="modulepreload" href="/chain/main.js"><link rel="modulepreload" href="/chain/game.js"><link rel="modulepreload" href="/party/page.js"><link rel="modulepreload" href="/party/table.js"><link rel="modulepreload" href="/party/buddy.js"><link rel="modulepreload" href="/party/sounds.js"><link rel="modulepreload" href="/shared/ui.js"><link rel="modulepreload" href="/rooms/connection.js"><link rel="modulepreload" href="/rooms/wire.js"><link rel="modulepreload" href="/rooms/qr.js"><link rel="modulepreload" href="/rooms/invite.js"><link rel="modulepreload" href="/voice/audio.js"><link rel="modulepreload" href="/voice/voice.js"><link rel="modulepreload" href="/party/picture.js"><link rel="modulepreload" href="/chain/ideas.js"><link rel="modulepreload" href="/party/sheet.js"><link rel="modulepreload" href="/party/ink.js"><link rel="modulepreload" href="/party/inks.js"><link rel="modulepreload" href="/board/view.js"><link rel="modulepreload" href="/board/paint.js"><link rel="modulepreload" href="/board/items.js"><link rel="modulepreload" href="/board/geometry.js">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Drawing chain","url":"https://simplep2p.com/chain","description":"Free drawing game for 3 to 10 friends with live voice chat. Write a silly line, the next person draws it, the next says what they see. No app, no account.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebRTC","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://namanbisht.com/#person"}}</script>
+</head>
+<body data-at="home">
+<header class="band"><div class="in">
+  <a class="brand" href="/"><span>Peer <i>2</i> Peer</span></a>
+  <nav class="nav" aria-label="Site"><a class="hide-s" href="/board">Whiteboard</a><a class="hide-s" href="/code">Code</a><a class="hide-s hide-m" href="/compare">Compare</a><button class="menu here" type="button" popovertarget="menu" aria-label="Games &amp; more"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Games &amp; more</span></button><button class="push" id="theme" type="button" aria-label="Switch between dark and light">Light</button><button class="cta" id="room" type="button" hidden>Leave</button></nav>
+</div></header>
+<nav id="menu" popover aria-label="Games &amp; more"><b>Games, with live voice</b><a href="/faker">Find the Faker<small>Draw and bluff, 2 to 10</small></a><a href="/sketch">Draw and guess<small>One draws, the rest guess, 2 to 10</small></a><a href="/chain" aria-current="page">Drawing chain<small>A silly line goes wrong, 3 to 10</small></a><a href="/tug">Tug of war<small>Tap fast, two teams, 2 to 10</small></a><a href="/moonwalk">Moonwalk run<small>Alone or a race of up to 10</small></a><a href="/tictactoe">Tic tac toe<small>A friend, or cartoon Naman</small></a><b>More</b><a href="/walkie">Walkie-talkie<small>Hold to talk with friends</small></a><a href="/board">Whiteboard</a><a href="/code">Code</a><a href="/compare">Compare text</a><a href="/">Send files</a></nav>
+<main>
+<p id="live" role="status" hidden></p>
+<section id="home"><div class="pitch"><h1>Drawing chain</h1><p class="lead">Write a silly line. The next person draws it, the next says what they see. Then watch how wrong it all went.</p>
+  <label for="hname">Your name</label><div class="go1"><input id="hname" maxlength="24" autocomplete="off" placeholder="Host"><button class="btn go" id="start" type="button">Start a game</button></div><p id="err" class="err" role="alert"></p>
+  <ul class="facts"><li>3 to 10 players, everyone busy at the same time</li><li>Save each chain as a picture</li><li>Talk live while you play, browser to browser. Nothing is recorded</li><li>No app and no account</li></ul></div>
+  <img src="/courier/shocked.webp?v=3" alt="Cartoon Naman holding his head in shock" width="400" height="400"></section>
+<section id="join" hidden><img src="/courier/wave.webp?v=3" alt="" width="180" height="180"><h2>Join Drawing chain</h2><p id="jsub" role="status"></p><label for="gname">Your name</label><input id="gname" maxlength="24" autocomplete="off" placeholder="Guest"><button class="btn go" id="talk" type="button" disabled>Join and talk</button><button class="btn" id="quiet" type="button" disabled>Join without a mic</button><p class="hint">Your browser will ask to use the microphone. You can mute yourself at any time, and nothing is recorded.</p></section>
+<section id="hall" hidden>
+  <div id="stage"><div id="lobby"><div id="ready"></div><div id="invite"></div></div><div id="say" class="play" role="status"></div><div id="sheet" class="play" role="img" aria-label="The drawing"><canvas></canvas><canvas></canvas></div><div id="seen" hidden></div><div id="inks" role="toolbar" aria-label="Pens" hidden></div><form id="line" hidden><input id="text" autocomplete="off" enterkeyhint="done" aria-label="Your line"><button class="btn" id="idea" type="button">Use this idea</button></form><div id="book" hidden></div></div>
+  <aside id="side" aria-label="Players"><ul id="players"></ul><button class="btn" id="all" type="button" hidden>Mute everyone</button></aside>
+  <div id="bar" role="toolbar" aria-label="Voice and sounds"><button id="mic" type="button" title="Turn your microphone on or off (M)"></button><button id="snd" type="button" aria-pressed="true">Sounds on</button><div id="clips" class="strip" role="group" aria-label="Play a sound for everyone"></div></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<noscript><p style="padding:20px">This page needs JavaScript.</p></noscript>
+<script type="module" src="/chain/main.js"></script>
+</body>
+</html>

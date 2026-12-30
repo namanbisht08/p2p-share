@@ -21,3 +21,15 @@
   #bar>button{padding:0 14px} #hall:has(#players.many.vote) #sheet{width:min(100vw - 24px,38dvh)}
   #players.many{grid-template-columns:repeat(2,minmax(0,1fr))} #players.many .mic,#players.many.vote :is(.cut,.pts){display:none} #players.many li{gap:8px;padding-left:8px} #players.many.vote li{padding-left:0} #players.many .pick{margin:0}
 }
+/* cartoon Naman popping up with a sound */
+#buddy{position:fixed;z-index:25;right:300px;bottom:calc(56px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;gap:8px;pointer-events:none} #buddy img{width:150px;height:150px;object-fit:contain;transform-origin:50% 100%} .face{transform-origin:50% 100%}
+#buddy p{margin-top:12px;max-width:180px;padding:8px 14px;border:2.5px solid #10201a;border-radius:18px;background:#fffbe9;color:#10201a;font-size:15px;font-weight:600;line-height:1.3} #buddy p b{display:block;color:#0b6b40;font-size:13px}
+@media (max-width:760px){ #buddy{right:8px} #buddy img{width:116px;height:116px} }
+/* the moonwalker: body above, sixteen pictures of legs below */
+.walker{position:relative;display:block;width:var(--walk,90px);aspect-ratio:264/378;transform-origin:50% 100%} .walker i{position:absolute;inset:0;background:url(/courier/dance-body.webp) 0 0/200% 100% no-repeat} .walker i+i{inset:51.323% 0 0;background:url(/courier/dance-legs.webp) 0 0/1600% 100%;animation:step .7s steps(16) infinite} @keyframes step{to{background-position:calc(100%*16/15) 0}} @media (prefers-reduced-motion:reduce){ .walker i+i{animation:none} }
+/* pens */
+#inks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:0 12px 10px} .ink{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer} .ink i{width:26px;height:26px;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--mut)} .ink[aria-pressed=true] i{outline:3px solid var(--line)} #inks .btn{min-height:44px;margin-left:6px}
+/* on your own there is nobody to talk to */
+.alone :is(#mic,#all,#clips){display:none} .alone #side{display:none} .alone #hall{grid-template-columns:minmax(0,1fr) 0}
+@media (max-width:760px){ .alone #hall{grid-template-columns:minmax(0,1fr)} }
+.go1+#solo{justify-self:start}

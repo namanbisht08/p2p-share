@@ -37,7 +37,7 @@ export class Room extends DurableObject {
       await this.ctx.storage.setAlarm(meta.created + ROOM_TTL);
     } else {
       const here = this.ctx.getWebSockets("r").filter((w) => w.readyState === 1);
-      if (here.length >= (meta.kind === "faker" || meta.kind === "walkie" ? PEERS_PER_VOICE : meta.kind ? PEERS_PER_ROOM : PEERS_PER_LINK)) {
+      if (here.length >= (!meta.kind ? PEERS_PER_LINK : meta.kind === "board" || meta.kind === "code" ? PEERS_PER_ROOM : PEERS_PER_VOICE)) {
         // people who only opened the page make room for the next one; a download under way never does
         const idle = here.find((w) => !w.deserializeAttachment().go);
         if (!idle) return new Response("full", { status: 429 });
