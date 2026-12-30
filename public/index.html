@@ -27,7 +27,7 @@
 <meta name="google-adsense-account" content="ca-pub-7301948915179677">
 <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0e1311">
-<link rel="stylesheet" href="/site.css?v=20261230c">
+<link rel="stylesheet" href="/site.css?v=20261230e">
 <style>
   /* the tool page: hero, the live route, and the link panel */
   .stage{display:flex;flex-direction:column}
@@ -154,7 +154,7 @@
 </section>
 <section class="fsec mk" data-w="Send something" aria-labelledby="s4">
   <div class="tag m"><span>04 / <b>Send something</b></span><span>Free, no account</span></div>
-  <div class="fin"><h2 id="s4">Got something <em>to send?</em></h2><p class="lead">Pick it, share the link, and keep this tab open until they have it.</p><button class="btn go lg" type="button" data-send>Choose files</button><img class="stand" src="/courier/wave.webp?v=2" alt="" width="220" height="220" loading="lazy">
+  <div class="fin"><h2 id="s4">Got something <em>to send?</em></h2><p class="lead">Pick it, share the link, and keep this tab open until they have it.</p><button class="btn go lg" type="button" data-send>Choose files</button><img class="stand" src="/courier/wave.webp?v=3" alt="" width="220" height="220" loading="lazy">
   <p class="note">Some networks block direct connections between browsers. If it won't connect, try Wi-Fi or another network.</p></div>
 </section>
 <div id="edge" class="mk" aria-hidden="true"><div class="ticks"></div><div id="run"><span class="m">0%</span></div></div>
@@ -166,7 +166,7 @@
 <input type="file" id="pick" multiple hidden aria-label="Choose files to send">
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="/courier.js?v=20261230d"></script>
+<script src="/courier.js?v=20261230e"></script>
 <script>
 // if his script or the drawings did not load, files still move: every call on this stand-in does nothing
 const artOk=typeof Courier!=='undefined'&&!!window.ART2, Guy=artOk?Courier:class{constructor(){ return new Proxy(this,{get:()=>()=>{}}) }}, play=k=>{ if(artOk)Sound.play(k) };
@@ -419,7 +419,12 @@ function sender(){
     const s=cd.getData('text/plain'); if(s&&s.trim()&&$('#tbox')){ e.preventDefault(); openText(s) } });
   $('#pick').onchange=e=>{ const fs=[...e.target.files]; e.target.value=''; if(fs.length)start(fs) };
 
-  function setQr(open,first){ const q=$('#qr'), b=$('#qrbtn'); if(first)q.hidden=!open; else fold(q,open); b.setAttribute('aria-expanded',open); b.textContent=open?'Hide QR code':'QR code' }
+  // while nobody is here he holds the code up; once someone is, his hands are full and it waits with the link
+  let qrOpen=false; const coarse=matchMedia('(pointer:coarse)').matches;
+  function setQr(open,first){ const q=$('#qr'), b=$('#qrbtn'), held=artOk&&!peers.size&&!lost; qrOpen=open; b.setAttribute('aria-expanded',open); b.textContent=open?'Hide QR code':'Show QR code';
+    if(held){ q.hidden=!open; sc.hold(open?q:null) }
+    else{ sc.hold(null); if(q.parentNode!==$('#qrslot')){ $('#qrslot').append(q); q.hidden=!open } else if(first)q.hidden=!open; else if(q.hidden===open)fold(q,open) } }
+  const ready=()=>sc.wait('Ready',qrOpen?'Scan my sign with a phone, or send them the link.':'Send them the link. I leave when they open it.','Not open yet');
 
   const LOST='The connection dropped. They can press Try again.'; let sc=null, lost=null;   // the courier, and why the last attempt ended early
   async function start(fs){
@@ -427,7 +432,7 @@ function sender(){
     let r; try{ r=await post('room',{src,files:files.map(f=>f.note?{name:f.name,size:f.size,type:f.type,note:true}:{name:f.name,size:f.size,type:f.type})}) }catch{ r=null }
     if(!r||!r.ok){ toast(r&&r.status===429?"Too many links from your network this hour. Try again later.":"Couldn't create a link. Check your connection and try again."); files=[]; return }
     room=await r.json(); seq=0; qrTouched=false; src='';
-    const url=O+'/t/'+room.id, f=files[0], many=files.length>1, coarse=matchMedia('(pointer:coarse)').matches;
+    const url=O+'/t/'+room.id, f=files[0], many=files.length>1;
     const photo=files.find(x=>IMG.test(x.type));   // the origin station shows a photo when there is one
     $('#title').textContent=heading(false);
     $('#sub').textContent='Keep this tab open until they have it.';
@@ -438,7 +443,7 @@ function sender(){
         <div class="card link"><span class="lnk" id="url" title="${esc(url)}"><span class="h">${esc(location.host)}/t/</span><b>${esc(room.id)}</b></span><button class="btn go" id="copy" type="button">Copy link</button></div>
         ${room.code?`<div class="card coderow" id="coderow">${codeRow()}</div>`:''}
         <div class="acts">${navigator.share?'<button class="btn" id="share" type="button">Share…</button>':''}<button class="btn" id="qrbtn" type="button" aria-controls="qr"></button></div>
-        <div class="card qrrow" id="qr"><div class="qrp">${qrSvg(url)}</div><div class="qrt"><b>Scan to open on a phone</b><span>Anyone with this code or the link can open it while this tab stays open.</span></div></div>
+        <div id="qrslot"><div class="card qrrow" id="qr"><i class="fing" aria-hidden="true"></i><i class="fing r" aria-hidden="true"></i><div class="qrp">${qrSvg(url)}</div><div class="qrt"><b>Scan to open on a phone</b><span>Anyone with this code or the link can open it while this tab stays open.</span></div></div></div>
         </div></details>
         <p class="status" id="stRow" role="status"><i class="dot wait" id="dot"></i><span id="st">Waiting for someone to open the link</span></p>
         <div id="who" hidden><div class="sh"><h2 id="whoh">Receiving</h2><span class="n" id="whon"></span></div><ul class="rows card" id="wholist"></ul></div>
@@ -447,11 +452,10 @@ function sender(){
         <button class="quiet" id="stop" type="button">Stop sharing</button>
       </div>`;
     sc=new Guy($('#route'),{files,all:total(files),size:fmt(total(files)),fmt,name:cap(many?`${files.length} files`:f.name,fmt(total(files))),photo:photo&&URL.createObjectURL(photo)}); lost=null;
-    sc.wait('Ready','Send them the link. I leave when they open it.','Not open yet');
-    setQr(!coarse,true);
+    setQr(!coarse,true); ready();
     $('#copy').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copied. Send it to them, then keep this tab open.'),()=>{getSelection().selectAllChildren($('#url'));toast('Select the link and copy it.')});
     if($('#share')) $('#share').onclick=()=>navigator.share({url}).catch(()=>{});
-    $('#qrbtn').onclick=()=>{ qrTouched=true; setQr($('#qrbtn').getAttribute('aria-expanded')!=='true') };
+    $('#qrbtn').onclick=()=>{ qrTouched=true; setQr(!qrOpen); refresh() };
     $('#stop').onclick=e=>{ const b=e.currentTarget, busy=[...peers.values()].filter(p=>p.state==='sending');
       if(busy.length&&!b.classList.contains('arm')){   // a second press is needed while someone is mid-download
         b.classList.add('arm'); b.textContent=busy.length===1?`Stop? They're at ${busy[0].pct||0}%. Press again to stop`:`Stop? ${busy.length} people are receiving. Press again to stop`;
@@ -493,16 +497,16 @@ function sender(){
     status(busy||done?'ok':'wait', busy?'Sending. Keep this tab open.'
       :done?`${done===1?'They have':done+' people have'} everything. You can close this tab, or keep it open for anyone else with the link.`
       :n?'Connected. Waiting for them to start':lost?'The link still works. Waiting for them to try again.':'Waiting for someone to open the link');
-    fold($('#who'),!!n); $('#whon').textContent=n; $('#whoh').textContent=n&&done===n?'Received':'Receiving'; if($('#panel').classList.toggle('live',n>0)===$('#fwd').open) $('#fwd').open=!n;   // the link steps back while someone is here
+    fold($('#who'),!!n); $('#whon').textContent=n; $('#whoh').textContent=n&&done===n?'Received':'Receiving'; const was=$('#panel').classList.contains('live'); if($('#panel').classList.toggle('live',n>0)!==was) $('#fwd').open=!n;   // the link steps back while someone is here
+    setQr(qrTouched?qrOpen:!n&&!coarse);
     if(!busy){ if(done)sc.done(done===1?'Has everything':done+' people have everything');
       else if(lost)sc.fail('',lost,'Lost connection');
       else if(n)sc.wait('Connected','They have opened it. Getting the line ready.',n===1?'Connected':n+' people connected');
-      else sc.wait('Ready','Send them the link. I leave when they open it.','Not open yet') }
+      else ready() }
     const sent=done&&!busy;
     const cut=lost&&!busy&&!done; $('#title').textContent=cut?'It stopped part way':heading(sent);
     $('#sub').textContent=sent?'Nothing was kept anywhere along the way.':'Keep this tab open until they have it.';
     fold($('#chai'),!!sent);
-    if(n&&!qrTouched) setQr(false);
     paint();
   }
   // the route and the tab title follow the furthest download in progress
