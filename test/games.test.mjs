@@ -34,3 +34,10 @@ test('moonwalk: every road can be run', () => {
   for (let s = 1; s <= 300; s++) { const r = new Runner(s); while (r.t < 100 && !r.down) { const o = r.things(r.d + 2000)[r.i], v = speed(r.t); if (o && r.y === 0) { const to = o.x - r.d - SIZE[0]; if (to < v * .13 && to > 0) r.jump(); } if (r.y > 0 && r.vy < 380) r.let(); r.step(); } assert.ok(!r.down, `road ${s} at ${r.t.toFixed(1)} s, ${r.things(r.d)[r.i]?.k}`); }
   assert.equal(STEP, 1 / 120);
 });
+test('the host can take anyone out at any moment, and every game goes on or ends', () => {
+  for (const [Game, n] of [[Ttt, 3], [Tug, 4], [Sketch, 4], [Chain, 4], [Walk, 3]]) for (let at = 0; at < 8; at++) for (let who = 1; who < n; who++) {
+    const x = table(Game, n), { g } = x; g.start('mix'); for (let i = 0; i < at; i++) { x.wait(6000); if (g.ph === 'show') g.next(g.of('h').id); }
+    const { id } = g.of('g' + who); assert.equal(g.remove(id), 'g' + who); assert.ok(!g.view().players.some((p) => p.id === id && (p.here || p.cam)));
+    for (let i = 0; i < 200 && !g.idle; i++) { x.wait(20000); if (g.ph === 'show') g.next(g.of('h').id); } assert.equal(g.ph, 'result', Game.name + n + at + who); assert.ok(g.start('mix')); assert.ok(!g.r.order.includes(id));
+  }
+});

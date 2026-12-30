@@ -10,7 +10,7 @@ import { Game, LINES, MIN } from './game.js';
 
 let voted = '';
 export const T = party({
-  kind: 'faker', min: MIN, make: (out) => new Game(out, { video: true }), video: true, pose: (p) => (T.S.turn === p.id ? 'magnify' : T.S.ph === 'vote' ? (p.did ? 'thumbs_up' : 'think') : T.S.ph === 'result' ? 'celebrate' : 'wave'), begin: () => [pack()], extra: packs, say,
+  kind: 'faker', min: MIN, make: (out) => new Game(out), begin: () => [pack()], extra: packs, say,
   lobby: (n) => (n < MIN ? 'Waiting for someone to join. Best with 4 or more, up to 10.' : n === 2 ? '2 are in: one draws, the other guesses. With 3 or more, one of you is the faker.' : `${n} players are in.`),
   snapshot: () => T.game.list(), load: (list) => sheet.load(list), over: () => sheet.load([]),
   message(m) { if (m.t === 'ink') sheet.more(m); else if (m.t === 'lines') sheet.load(m.list); },

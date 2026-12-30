@@ -8,7 +8,7 @@ import { Game, SIDES } from './game.js';
 let pos = 0, seen = 0, wait = 0, count = 0, made = '';
 const side = (id) => (T.S.sides?.[0].includes(id) ? 0 : T.S.sides?.[1].includes(id) ? 1 : -1);
 export const T = party({
-  kind: 'tug', min: 2, make: (out) => new Game(out), message(m) { if (m.t === 'rope') pos = m.pos; }, before() { pos = T.S.pos || 0; if (T.S.ph !== 'pull') { wait = 0; if (T.S.ph === 'ready') count = 0; } },
+  kind: 'tug', min: 2, pose: () => (T.S.ph === 'pull' ? 'shocked' : ''), make: (out) => new Game(out), message(m) { if (m.t === 'rope') pos = m.pos; }, before() { pos = T.S.pos || 0; if (T.S.ph !== 'pull') { wait = 0; if (T.S.ph === 'ready') count = 0; } },
   lobby: (n) => (n < 2 ? 'Waiting for someone to join.' : n === 2 ? '2 are in: one against one.' : `${n} are in. Teams are mixed every round, and a smaller team pulls harder.`),
   state: (p) => SIDES[side(p.id)] || '', ticks: () => T.S.ph === 'pull',
   moment(was) { const { S } = T; if (S.ph === was.ph) return; if (S.ph === 'ready') sound.play('join'); if (S.ph === 'pull') { sound.play('sent'); navigator.vibrate?.(120); } if (S.ph === 'result') { const w = S.result.won; sound.play(S.result.off || w < 0 ? 'wait' : w === side(T.me) || side(T.me) < 0 ? 'tada' : 'trombone'); } },

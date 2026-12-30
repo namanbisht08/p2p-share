@@ -30,11 +30,11 @@
 /* pens */
 #inks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:0 12px 10px} .ink{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer} .ink i{width:26px;height:26px;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--mut)} .ink[aria-pressed=true] i{outline:3px solid var(--line)} #inks .btn{min-height:44px;margin-left:6px}
 /* on your own there is nobody to talk to */
-.alone :is(#mic,#all,#clips){display:none} .alone #side{display:none} .alone #hall{grid-template-columns:minmax(0,1fr) 0}
+.alone :is(#mic,#cam,#all,#clips){display:none} .alone #side{display:none} .alone #hall{grid-template-columns:minmax(0,1fr) 0}
 @media (max-width:760px){ .alone #hall{grid-template-columns:minmax(0,1fr)} }
 .go1+#solo{justify-self:start}
 /* cameras: four across the bottom of a phone screen, two by two beside the paper on a computer */
 #faces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} .tile{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--sunk);outline:1px solid var(--rule)} .tile.now{outline:3px solid var(--line)} .tile :is(video,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .tile img{object-fit:contain;object-position:50% 100%;padding-top:6px} .tile .me{transform:scaleX(-1)}
 .tile span{position:absolute;left:0;bottom:0;max-width:100%;padding:2px 7px;background:#0e1311;color:#f3f5ef;font-size:12px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .tile button{position:absolute;right:0;top:0;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:#f3f5ef;cursor:pointer} .tile button .i{width:30px;height:30px;padding:6px;background:#0e1311}
-@media (min-width:761px){ #hall:has(#faces:not([hidden])){grid-template-columns:minmax(0,1fr) 340px} }
+@media (min-width:761px){ #hall:has(#faces:not([hidden])){grid-template-columns:minmax(0,1fr) 340px} body:has(#faces:not([hidden])) #buddy{right:360px} }
 @media (max-width:760px){ #faces{grid-template-columns:repeat(4,minmax(0,1fr))} #cam{min-width:0} #cam span{display:none} .tile span{font-size:11px;padding:1px 5px} [data-at=play] #hall:has(#faces:not([hidden])) #sheet{width:min(100vw - 24px,38dvh)} [data-at=play] #hall:has(#faces:not([hidden])):has(#players.many.vote) #sheet{width:min(100vw - 24px,28dvh)} }

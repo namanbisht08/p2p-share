@@ -20,11 +20,11 @@ const button = (k, text, run, cls = '') => { const b = el('button', { type: 'but
 function fill(at, kids) { const k = at.contains(document.activeElement) && document.activeElement.dataset.k; at.replaceChildren(...kids.filter(Boolean)); if (k) at.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); }
 
 // o: kind, make(out) the rules, min, lobby(n) and say() the words, begin() what start() gets, extra() a choice for the host,
-// and if needed: message(m), snapshot(), load(d), before(was), moment(was), show(at), state(p), pick(p), over(), ticks(), points, solo, video (cameras) with pose(p)
+// and if needed: message(m), snapshot(), load(d), before(was), moment(was), show(at), state(p), pick(p), over(), ticks(), points, solo, pose(p): the cartoon for someone with no camera on
 export function party(o) {
   const voice = new Voice(), T = { S: blank, me: '', mine: {}, game: null, alone: false, voice, sound, button };
   let end = 0, ticked = '', joined = false, talk = new Set(), timers = [], seen = '', invited = '', removing = false;
-  const video = (T.video = o.video ? new Video({ send: (to, d) => tell({ t: 'vid', to, d }), changed: () => draw(), lost: () => { tell({ t: 'cam', on: false }); draw(); } }) : null), wall = video && faces($('#faces'), { video, cut: (id) => T.game?.blind(id, true), pose: o.pose });
+  const video = (T.video = new Video({ send: (to, d) => tell({ t: 'vid', to, d }), changed: () => draw(), lost: () => { tell({ t: 'cam', on: false }); draw(); } })), wall = faces($('#faces'), { video, cut: (id) => T.game?.blind(id, true), pose: (p) => o.pose?.(p) || (T.S.ph === 'lobby' ? 'wave' : T.S.ph === 'result' ? 'celebrate' : T.S.turn === p.id ? 'magnify' : p.did ? 'thumbs_up' : 'think') });
   const who = (T.who = (id) => T.S.players.find((p) => p.id === id)), my = (T.my = () => who(T.me)); T.name = (id) => who(id)?.name || 'Someone'; T.clock = () => Math.max(0, end - performance.now());
   const here = () => T.S.players.filter((p) => p.here), enough = () => T.alone || here().length >= o.min;
 
@@ -37,9 +37,9 @@ export function party(o) {
     changed() { if (T.game) { T.game.people(room.people); voice.keep(room.peers); } draw(); },
     ended(why, role) { over(); toast(role === 'host' ? 'Game ended.' : why === 'gone' ? 'That game has ended. Start one of your own.' : why === 'out' ? 'The host took you out of the game.' : why === 'closed' ? 'The host ended the game.' : 'You left the game.'); },
   }));
-  function over() { voice.close(); video?.close(); removing = false; for (const t of timers) clearInterval(t); timers = []; Object.assign(T, { game: null, S: blank, me: '', mine: {}, alone: false }); joined = false; talk.clear(); o.over?.(); if (location.hash) history.replaceState(null, '', location.pathname); draw(); }
+  function over() { voice.close(); video.close(); removing = false; for (const t of timers) clearInterval(t); timers = []; Object.assign(T, { game: null, S: blank, me: '', mine: {}, alone: false }); joined = false; talk.clear(); o.over?.(); if (location.hash) history.replaceState(null, '', location.pathname); draw(); }
   const tell = (T.tell = (m, soft) => { if (T.game) T.game.hear('h', m); else room.send(m, { soft }); });   // the host plays by the same messages as everyone
-  const sit = () => { tell({ t: 'sit', key, name: room.name }); if (voice.track) tell({ t: 'mic', on: true }); if (video?.track) tell({ t: 'cam', on: true }); };
+  const sit = () => { tell({ t: 'sit', key, name: room.name }); if (voice.track) tell({ t: 'mic', on: true }); if (video.track) tell({ t: 'cam', on: true }); };
   const table = () => (T.game = o.make({
     all(m, not, soft) { const g = T.game; for (const s of g.seats) if (s.id !== not && s.peer !== 'h' && s.here) room.send1(s.peer, m, soft); for (const id of room.peers.keys()) if (!g.of(id)) room.send1(id, m, soft); if (not !== g.of('h')?.id) take(m); },
     one(id, m) { const p = T.game.seat(id)?.peer; if (p === 'h') take(m); else if (p) room.send1(p, m); },
@@ -67,11 +67,11 @@ export function party(o) {
     if (m.t === 'game') {
       const was = T.S; T.S = m; end = performance.now() + m.left;
       if (T.game) for (const s of T.game.seats) if (s.peer !== 'h') voice.gate(s.peer, !s.hush); if (T.game) for (const id of voice.lines.keys()) voice.listen(id, !!T.game.of(id)); const hush = !!my()?.hush; if (!T.game && hush !== voice.hushed) { voice.hush(hush); toast(hush ? 'The host muted you.' : 'The host unmuted you.'); }
-      if (video) { if (my()?.cut && video.track) { video.camera(false); toast('The host turned your camera off.'); } if (joined) video.sync(m.players, T.me); }
+      if (my()?.cut && video.track) { video.camera(false); toast('The host turned your camera off.'); } if (joined) video.sync(m.players, T.me);
       o.before?.(was); if (joined && was.players.length) o.moment?.(was); draw();
     } else if (m.t === 'secret') { T.mine = m; draw(); } else if (m.t === 'you') { T.me = m.id; draw(); }
-    else if (m.t === 'vid') { if (joined) video?.hear(m.from, m.d); } else if (m.t === 'nocam') { video?.camera(false); toast('Your camera could not be turned on. Four are on already.'); draw(); } else if (m.t === 'out') { if (!T.game) room.stop('out'); }
-    else if (m.t === 'talk') { talk = new Set(m.ids); for (const li of $('#players').children) li.classList.toggle('talk', talk.has(li.dataset.id)); if (video) for (const x of $('#faces').children) x.classList.toggle('now', talk.has(x.dataset.id)); }
+    else if (m.t === 'vid') { if (joined) video.hear(m.from, m.d); } else if (m.t === 'nocam') { video.camera(false); toast('Your camera could not be turned on. Four are on already.'); draw(); } else if (m.t === 'out') { if (!T.game) room.stop('out'); }
+    else if (m.t === 'talk') { talk = new Set(m.ids); for (const li of $('#players').children) li.classList.toggle('talk', talk.has(li.dataset.id)); for (const x of $('#faces').children) x.classList.toggle('now', talk.has(x.dataset.id)); }
     else if (m.t === 'clip') { if (!joined) return; sound.play(m.k); react(m.k, T.name(m.by), BOARD.find(([k]) => k === m.k)[1]); const li = $(`#players [data-id="${m.by}"]`); li?.classList.add('ping'); setTimeout(() => li?.classList.remove('ping'), 1200); }
     else o.message?.(m);
   }
@@ -107,7 +107,7 @@ export function party(o) {
     if (at === 'play') { fill($('#say'), o.say()); const f = $('#say .face'), k = S.round + S.ph + (S.turn || '') + (S.lap || '') + f?.src; if (f && k !== seen) move(f, f.src.match(/courier\/(\w+)/)[1]); seen = k; }
     o.show?.(at); fill($('#players'), S.players.map(row)); $('#players').className = (S.players.length > 4 ? 'many ' : '') + S.ph; $('#all').hidden = !game || S.players.length < 2; const every = S.players.filter((p) => !p.host); $('#all').textContent = every.length && every.every((p) => p.hush) ? 'Unmute everyone' : 'Mute everyone';
     const m = $('#mic'), mic = !!voice.track, hush = !!my()?.hush; m.innerHTML = icon(mic && !hush ? MIC : OFF) + `<span>${hush ? 'Muted by host' : mic ? 'Mic on' : 'Mic off'}</span>`; m.setAttribute('aria-pressed', String(mic)); m.classList.toggle('on', mic && !hush); m.disabled = hush;
-    if (!video) return; const c = $('#cam'), lit = !!video.track, cut = !!my()?.cut, says = cut ? 'Camera off by host' : lit ? 'Camera on' : 'Camera off'; c.innerHTML = icon(lit ? CAM : NOCAM) + `<span>${says}</span>`; c.setAttribute('aria-label', says); c.setAttribute('aria-pressed', String(lit)); c.classList.toggle('on', lit); c.disabled = cut;
+    const c = $('#cam'), lit = !!video.track, cut = !!my()?.cut, says = cut ? 'Camera off by host' : lit ? 'Camera on' : 'Camera off'; c.innerHTML = icon(lit ? CAM : NOCAM) + `<span>${says}</span>`; c.setAttribute('aria-label', says); c.setAttribute('aria-pressed', String(lit)); c.classList.toggle('on', lit); c.disabled = cut;
     wall(S.players.map((p) => ({ ...p, now: talk.has(p.id) })), T.me, !!game); $('#kick').hidden = !game || S.players.length < 2; $('#kick').textContent = removing ? 'Cancel' : 'Remove a player'; $('#door').hidden = !game || !S.shut;
   }
   T.draw = draw; T.setCam = setCam;
@@ -115,7 +115,7 @@ export function party(o) {
   // called by the game once it is ready to draw
   T.open = () => {
     $('#start').onclick = start; $('#talk').onclick = () => join(true); $('#quiet').onclick = () => join(false); if (o.solo) $('#solo').onclick = solo;
-    if (video) { $('#cam').onclick = () => setCam(!video.track); $('#kick').onclick = () => { removing = !removing; draw(); }; $('#door').onclick = () => T.game.door(true); }
+    $('#cam').onclick = () => setCam(!video.track); $('#kick').onclick = () => { removing = !removing; draw(); }; $('#door').onclick = () => T.game.door(true);
     $('#mic').onclick = () => setMic(!voice.track); $('#snd').onclick = (e) => { sound.on = !sound.on; e.currentTarget.textContent = sound.on ? 'Sounds on' : 'Sounds off'; e.currentTarget.setAttribute('aria-pressed', String(sound.on)); };
     $('#all').onclick = () => { const every = T.S.players.filter((p) => !p.host), v = !every.every((p) => p.hush); for (const p of every) T.game.hush(p.id, v); };
     $('#clips').append(...BOARD.map(([k, n]) => el('button', { type: 'button', textContent: n, onclick: () => tell({ t: 'clip', k }) })));

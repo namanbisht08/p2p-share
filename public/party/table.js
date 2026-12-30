@@ -6,7 +6,7 @@ const AWAY = 15000, FORGET = 60000, GAP = 2500;
 
 export class Table {
   // out: all(m, except, soft) and one(id, m), by player id
-  constructor(out, { now = Date.now, rnd = Math.random, min = 2, video = false } = {}) { Object.assign(this, { out, now, rnd, min, video, shut: false, banned: new Set(), ph: 'lobby', until: 0, seats: [], round: 0, r: null, n: 0 }); }
+  constructor(out, { now = Date.now, rnd = Math.random, min = 2 } = {}) { Object.assign(this, { out, now, rnd, min, shut: false, banned: new Set(), ph: 'lobby', until: 0, seats: [], round: 0, r: null, n: 0 }); }
   pick(list) { return list[Math.floor(this.rnd() * list.length)]; }
   mix(list) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   seat(id) { return this.seats.find((s) => s.id === id); }
@@ -56,10 +56,10 @@ export class Table {
   // ---------- voice and sounds ----------
   mic(id, on) { const s = this.seat(id); if (s && s.mic !== on) { s.mic = on; this.tell(); } }
   hush(id, on) { const s = this.seat(id); if (s && s.peer !== 'h' && s.hush !== on) { s.hush = on; this.tell(); } }
-  // ---------- cameras, where a game has them ----------
-  cam(id, on) { const s = this.seat(id); if (!this.video || !s || s.cam === on) return; if (on && (s.cut || this.seats.filter((x) => x.cam).length >= CAMS)) return this.out.one(id, { t: 'nocam' }); s.cam = on; this.tell(); }
+  // ---------- cameras ----------
+  cam(id, on) { const s = this.seat(id); if (!s || s.cam === on) return; if (on && (s.cut || this.seats.filter((x) => x.cam).length >= CAMS)) return this.out.one(id, { t: 'nocam' }); s.cam = on; this.tell(); }
   blind(id, on) { const s = this.seat(id); if (s && s.peer !== 'h' && s.cut !== on) { s.cut = on; if (on) s.cam = false; this.tell(); } }   // the host turns a camera off, or allows it again, but never turns one on
-  note(id, to, d) { const a = this.seat(id), b = this.seat(to); if (!this.video || !a || !b?.here || a === b || !d || typeof d !== 'object' || !(d.own ? a.cam : b.cam) || JSON.stringify(d).length > 20000) return; this.out.one(to, { t: 'vid', from: id, d }); }   // two pages agreeing on a picture
+  note(id, to, d) { const a = this.seat(id), b = this.seat(to); if (!a || !b?.here || a === b || !d || typeof d !== 'object' || !(d.own ? a.cam : b.cam) || JSON.stringify(d).length > 20000) return; this.out.one(to, { t: 'vid', from: id, d }); }   // two pages agreeing on a picture
   // out of the game. Nobody new gets in after that until the host says so, or they would be back through the link
   remove(id) { const s = this.seat(id); if (!s || s.peer === 'h') return null; const { peer } = s; this.banned.add(s.key); this.shut = true; Object.assign(s, { here: false, gone: -1e9, mic: false, cam: false, peer: '' }); this.moved(); if (this.idle) this.seats = this.seats.filter((x) => x !== s); this.tell(); return peer; }
   door(open) { this.shut = !open; this.tell(); }

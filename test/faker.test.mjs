@@ -49,8 +49,8 @@ test('walkie-talkie: one at a time', () => {
   t = LIMIT - 1; c.tick(); assert.equal(c.floor, 'a'); t++; c.tick(); assert.equal(c.floor, ''); c.hear('b', { t: 'ask' }); c.people(['h', 'a']); assert.equal(c.floor, ''); assert.deepEqual(c.inn, ['h', 'a']);
 });
 test('cameras: four at most, the host can only turn them off, and removed means out', () => {
-  const x = table(6), { g } = x, [h, a, b, c, d, e] = g.seats.map((s) => s.id), on = () => g.seats.filter((s) => s.cam).map((s) => s.id); g.hear('h', { t: 'cam', on: true }); assert.deepEqual(on(), []);   // off unless the game has them
-  g.video = true; for (const id of ['h', 'g1', 'g2', 'g3', 'g4']) g.hear(id, { t: 'cam', on: true }); assert.deepEqual(on(), [h, a, b, c]); assert.ok(x.last(d, 'nocam')); g.blind(a, true); g.hear('g1', { t: 'cam', on: true }); assert.ok(!g.seat(a).cam); g.blind(a, false); assert.ok(!g.seat(a).cam); g.hear('g4', { t: 'cam', on: true }); assert.ok(g.seat(d).cam);
+  const x = table(6), { g } = x, [h, a, b, c, d, e] = g.seats.map((s) => s.id), on = () => g.seats.filter((s) => s.cam).map((s) => s.id);
+  for (const id of ['h', 'g1', 'g2', 'g3', 'g4']) g.hear(id, { t: 'cam', on: true }); assert.deepEqual(on(), [h, a, b, c]); assert.ok(x.last(d, 'nocam')); g.blind(a, true); g.hear('g1', { t: 'cam', on: true }); assert.ok(!g.seat(a).cam); g.blind(a, false); assert.ok(!g.seat(a).cam); g.hear('g4', { t: 'cam', on: true }); assert.ok(g.seat(d).cam);
   g.hear('g2', { t: 'vid', to: e, d: { k: 1, own: true, c: {} } }); assert.equal(x.last(e, 'vid').from, b); x.got[e] = []; g.hear('g1', { t: 'vid', to: e, d: { k: 1, own: true } }); g.hear('g2', { t: 'vid', to: e, d: { k: 1, own: true, c: 'x'.repeat(30000) } }); assert.ok(!x.last(e, 'vid'));
   assert.equal(g.remove(h), null); assert.equal(g.remove(b), 'g2'); assert.equal(g.seats.length, 5); assert.equal(g.sit('g9', 'secret-key-g2', 'Back'), null); assert.equal(g.sit('g9', 'another-key-g9', 'New'), null); assert.ok(g.sit('g3', 'secret-key-g3', 'Ng3')); g.door(true); assert.equal(g.sit('g9', 'secret-key-g2', 'Back'), null); assert.ok(g.sit('g9', 'another-key-g9', 'New'));
 });

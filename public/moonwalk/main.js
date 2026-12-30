@@ -10,7 +10,7 @@ const beat = Math.min(99999, Math.max(0, parseInt(new URLSearchParams(location.s
 let view = W, at0 = X, run = null, zero = 0, told = 0, at = new Map(), best = 0, key = '';
 const res = () => T.S.result, mineM = () => new Map(T.S.out || []).get(T.me);
 export const T = party({
-  kind: 'moonwalk', min: 2, solo: true, make: (out) => new Game(out, { solo: T.alone }), message(m) { if (m.t === 'at') at = new Map(m.at); }, over() { run = null; at = new Map(); },
+  kind: 'moonwalk', min: 2, solo: true, pose: (p) => (T.S.ph === 'run' && p.did ? 'sad' : ''), make: (out) => new Game(out, { solo: T.alone }), message(m) { if (m.t === 'at') at = new Map(m.at); }, over() { run = null; at = new Map(); },
   lobby: (n) => (n < 2 ? 'Waiting for someone to join.' : `${n} are in. Everyone runs the same road, and the last one standing wins.`), state(p) { const m = new Map(T.S.out || []).get(p.id); return m === undefined ? (T.S.ph === 'run' && p.in ? 'Running' : '') : 'Fell at ' + m + ' m'; },
   before() { const { S } = T, k = S.round + S.ph; if (S.ph === 'ready' && k !== key) { run = new Runner(S.seed); at = new Map(); } if (S.ph === 'run' && k !== key) { zero = performance.now() - S.gone; run ??= new Runner(S.seed); if (S.gone > 3000) run.down = true; } if (S.ph !== 'ready') { const m = mineM(); if (m !== undefined) best = Math.max(best, m); } key = k; },
   moment(was) { const { S } = T; if (S.ph === was.ph) return; if (S.ph === 'ready') sound.play('join'); if (S.ph === 'run') sound.play('sent'); if (S.ph === 'result' && !T.alone) sound.play(res().won.includes(T.me) ? 'tada' : 'trombone'); },
