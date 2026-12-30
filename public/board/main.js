@@ -17,9 +17,9 @@ function draw(why) {
   view.host.dataset.tool = opt.tool;
   if (!bar || queued) return; queued = true; requestAnimationFrame(() => { queued = false; bar.draw({ undo: board.undos.length && room.canEdit, redo: board.redos.length && room.canEdit, zoom: Math.round(view.s * 100), canEdit: room.canEdit, watching: room.watching }); });
 }
-let first = true;
+let first = true, here = 0;
 const room = setupRoom('board', { what: 'whiteboard', together: 'Draw together', outfit: 'sketch' }, {
-  snapshot: () => ({ ...board.snapshot(), paper: view.paper }), changed: () => { watch(); draw(); view.redraw1(); },
+  snapshot: () => ({ ...board.snapshot(), paper: view.paper }), changed: () => { if (room.people.length > here) tools.still(); here = room.people.length; watch(); draw(); view.redraw1(); },
   load(d) { board.load(d); if (first) { first = false; if (typeof d?.paper === 'string') setPaper(d.paper); view.showAll(); } },
   message(m, from) { if (m.t === 'cur') tools.hear(m, from); else board.hear(m, from); },
 });
@@ -37,6 +37,8 @@ const may = (run) => () => (room.canEdit ? run() : draw('locked'));
 const undo = may(() => board.undo()), redo = may(() => board.redo());
 bar = toolbar(opt, { tool: pick, selected: () => tools.chosen().length, color(c) { opt.color = c; if (opt.tool === 'select') tools.recolor(c); draw(); }, size(i) { opt.size = i; draw(); view.redraw1(); }, fill() { opt.fill = !opt.fill; draw(); }, whole(v) { opt.whole = v; draw(); }, twin: may(() => tools.twin()), remove: may(() => tools.remove()) });
 
+// where the strip is too narrow, what is done with the whole board goes in a menu
+const slim = matchMedia('(max-width:1040px)'), more = $('.strip .end'), fold = () => { more.popover = slim.matches ? 'auto' : null; }; slim.addEventListener('change', fold); fold();
 function setPaper(p) { const s = $('#paper'); if (![...s.options].some((o) => o.value === p)) return; s.value = view.paper = p; view.host.classList.toggle('black', p === 'black'); view.redraw(); }
 $('#paper').onchange = (e) => setPaper(e.target.value);
 $('#undo').onclick = undo; $('#redo').onclick = redo; $('#in').onclick = () => view.zoom(1.25); $('#out').onclick = () => view.zoom(.8); $('#pct').onclick = () => view.showAll();

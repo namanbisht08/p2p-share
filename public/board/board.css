@@ -14,6 +14,14 @@
 .wait #tools button:not([data-tool=hand]):not([data-tool=laser]){opacity:.35}
 #opts{display:flex} .grp{display:flex;align-items:center;padding:0 8px;border-right:1px solid var(--rule)} .grp:has(.txt){padding:0} .grp:has(.txt) button:first-child{border-left:0}
 .wait :is(#clear,#open,#opts){opacity:.45}
+/* the menu for the whole board, and the colours on a phone */
+#more{display:none!important}
+@media (max-width:1040px){
+  .strip{justify-content:space-between} .strip #more{display:inline-flex!important;padding:0 14px;color:var(--ink)} #more::after{content:"";width:7px;height:7px;margin:-4px 0 0 2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+  .strip .end{margin:0;padding:0;border:1px solid var(--rule);border-width:0 0 1px 1px;background:var(--raise);inset:calc(98px + env(safe-area-inset-top)) 0 auto auto;width:220px;flex-direction:column} .strip .end:not(:popover-open){display:none}
+  .strip .end :is(button,select){justify-content:flex-start!important;padding:0 20px!important;border-left:0!important;background:none!important;color:var(--ink)!important;font-size:16px!important} .strip .end :is(button,select)+*{border-top:1px solid var(--rule)!important} .strip .end .sure{color:var(--bad)!important}
+}
+#inks{margin:0;padding:4px 8px;border:1px solid var(--rule);border-width:0 0 1px;background:var(--raise);inset:calc(98px + env(safe-area-inset-top)) 0 auto;width:auto} #inks:popover-open{display:flex;justify-content:space-between} #inks>*{flex:0 1 44px;min-width:0} #inks input{width:100%}
 .hint{padding:0 10px;font-size:14px;color:var(--ink2);white-space:nowrap}
 .sw,.sz{flex:none;width:36px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
 .sw::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--rule2)} .sw.auto::before{background:linear-gradient(90deg,#17211c 50%,#fff 50%)}
@@ -29,8 +37,12 @@
 @media (max-width:640px){
   #stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   #in,#out{display:none!important}
-  #zoom{bottom:calc(60px + env(safe-area-inset-bottom))} #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
-  #tools{grid-row:2;flex-direction:row;border-right:0;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)} #tools .set{flex-direction:row;padding:0 4px} #tools .set+.set{border-top:0;border-left:1px solid var(--rule)} #tools button{width:48px;height:48px}
+  body{--bar:97px} body.watch{--bar:49px}
+  #zoom{bottom:calc(var(--bar) + 11px + env(safe-area-inset-bottom))} #toast{bottom:calc(var(--bar) + 69px + env(safe-area-inset-bottom))}
+  /* two rows of seven: every tool in sight, moving and drawing first */
+  #tools{grid-row:2;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-right:0;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)} #tools .set{display:contents} #tools button{width:auto;height:48px} .watch #tools{grid-template-columns:1fr 1fr}
+  .strip #opts{flex:1;min-width:0} .grp:has(.sz){flex:0 1 auto;min-width:0} .sz{flex:0 1 44px;min-width:34px} .grp{padding:0 4px} .hint{white-space:normal;line-height:1.3}
   .watch #pct{border-left:0}
 }
+@media (max-width:340px){ .strip #more{padding:0;width:44px;min-width:44px;font-size:0;gap:0} .strip #opts .txt{padding:0 10px} }
 @media (pointer:coarse){ #tools button{min-height:44px} .sw,.sz,.own,.own input{width:44px} .own input::-webkit-color-swatch-wrapper{padding:9px} }

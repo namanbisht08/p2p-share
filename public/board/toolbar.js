@@ -25,28 +25,31 @@ const COLORS = [['', 'Black or white'], ['#d63b2f', 'Red'], ['#e8871e', 'Orange'
 const PAINTS = new Set(['pen', 'brush', 'mark', 'dash', 'line', 'arrow', 'rect', 'oval', 'text', 'note']);
 
 export function toolbar(opt, act) {
-  const tools = $('#tools'), opts = $('#opts'); let shown = '';
+  const tools = $('#tools'), opts = $('#opts'), phone = matchMedia('(max-width:640px)'); let shown = '';
   const made = new Map(TOOLS.map(([id, name, key, d]) => { const b = el('button', { type: 'button', title: `${name} (${key})`, 'aria-label': name, 'aria-keyshortcuts': key, onclick: () => act.tool(id) }); b.dataset.tool = id; b.innerHTML = icon(d); return [id, b]; }));
   for (const [label, ids] of GROUPS) tools.append(el('div', { className: 'set' + (ids.some((id) => WATCH.has(id)) ? '' : ' edit'), role: 'group', 'aria-label': label }, ...ids.map((id) => made.get(id))));
   function options() {
     const t = opt.tool, out = [], put = (label, kids) => out.push(el('div', { className: 'grp', role: 'group', 'aria-label': label }, ...kids));
     if (PAINTS.has(t) || (t === 'select' && act.selected())) {
-      put('Colour', [...COLORS.map(([c, n]) => { const b = el('button', { type: 'button', className: 'sw' + (c ? '' : ' auto'), title: n, 'aria-label': n, 'aria-pressed': String(opt.color === c), onclick: () => act.color(c) }); if (c) b.style.setProperty('--c', c); return b; }),
-        (() => { const own = !COLORS.some(([c]) => c === opt.color), i = el('input', { type: 'color', value: opt.color || '#0f7490', title: 'Your own colour', 'aria-label': 'Your own colour' }); i.onchange = () => act.color(i.value); return el('span', { className: 'own' + (own ? ' on' : '') }, i); })()]);
+      const inks = [...COLORS.map(([c, n]) => { const b = el('button', { type: 'button', className: 'sw' + (c ? '' : ' auto'), title: n, 'aria-label': n, 'aria-pressed': String(opt.color === c), onclick: () => act.color(c) }); if (c) b.style.setProperty('--c', c); return b; }),
+        (() => { const own = !COLORS.some(([c]) => c === opt.color), i = el('input', { type: 'color', value: opt.color || '#0f7490', title: 'Your own colour', 'aria-label': 'Your own colour' }); i.onchange = () => act.color(i.value); return el('span', { className: 'own' + (own ? ' on' : '') }, i); })()];
+      // on a phone: the colour in use, and the others under it
+      if (phone.matches) { const n = COLORS.find(([c]) => c === opt.color)?.[1] || 'Your own', b = el('button', { type: 'button', id: 'ink', className: 'sw' + (opt.color ? '' : ' auto'), title: 'Colour', 'aria-label': 'Colour: ' + n }), box = el('div', { id: 'inks', role: 'group', 'aria-label': 'Colours' }, ...inks); b.style.setProperty('--c', opt.color); box.popover = 'auto'; b.popoverTargetElement = box; put('Colour', [b, box]); } else put('Colour', inks);
     }
     if (SIZES[t]) put(t === 'erase' ? 'Eraser size' : 'Size', SIZES[t].map((_, i) => { const n = ['Small', 'Medium', 'Large', 'Extra large'][i], b = el('button', { type: 'button', className: 'sz', title: n, 'aria-label': n, 'aria-pressed': String(opt.size === i), onclick: () => act.size(i) }, el('i')); b.style.setProperty('--n', [4, 8, 13, 19][i] + 'px'); return b; }));
     const flip = (name, on, run) => el('button', { type: 'button', className: 'txt', textContent: name, 'aria-pressed': String(on), onclick: run });
     if (t === 'rect' || t === 'oval') put('Fill', [flip('Filled', opt.fill, act.fill)]);
-    if (t === 'erase') put('Eraser', [flip('Rub out', !opt.whole, () => act.whole(false)), flip('Whole item', opt.whole, () => act.whole(true))]);
+    if (t === 'erase') put('Eraser', phone.matches ? [flip('Whole item', opt.whole, () => act.whole(!opt.whole))] : [flip('Rub out', !opt.whole, () => act.whole(false)), flip('Whole item', opt.whole, () => act.whole(true))]);
     if (t === 'select') put('Selection', act.selected() ? [flip('Duplicate', false, act.twin), flip('Delete', false, act.remove)].map((b) => (b.removeAttribute('aria-pressed'), b)) : [el('span', { className: 'hint', textContent: 'Click an item, or drag a box around several' })]);
     if (t === 'laser') put('Laser', [el('span', { className: 'hint', textContent: 'Hold and move. Everyone sees it, and it fades away.' })]);
     if (t === 'hand') put('Move', [el('span', { className: 'hint' }, 'Drag to move around.', el('span', { className: 'more', textContent: ' Two fingers or the scroll wheel work with any tool.' }))]);
     return out;
   }
+  phone.addEventListener('change', () => act.color(opt.color));
   return {
     draw(state) {
       for (const [id, b] of made) b.setAttribute('aria-pressed', String(id === opt.tool));
-      const key = JSON.stringify([opt, act.selected()]); if (key !== shown) { shown = key; const at = [...opts.querySelectorAll('button,input')].indexOf(document.activeElement); opts.replaceChildren(...options()); if (at >= 0) opts.querySelectorAll('button,input')[at]?.focus(); }
+      const key = JSON.stringify([opt, act.selected(), phone.matches]); if (key !== shown) { shown = key; const at = document.activeElement?.closest('#inks') ? 0 : [...opts.querySelectorAll('button,input')].indexOf(document.activeElement); opts.replaceChildren(...options()); if (at >= 0) opts.querySelectorAll('button,input')[at]?.focus(); }
       $('#undo').disabled = !state.undo; $('#redo').disabled = !state.redo; $('#pct').textContent = state.zoom + '%'; document.body.classList.toggle('watch', state.watching); document.body.classList.toggle('wait', !state.canEdit && !state.watching);
     },
   };

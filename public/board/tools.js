@@ -2,6 +2,7 @@
 import { boxOf, inkOn, measure } from './paint.js';
 import { cut, hit, lineH, scale, shift, touches } from './geometry.js';
 import { MAX_P, MAX_V, isPen, r1 } from './items.js';
+import { okTool, pointers, toolNo } from './pointers.js';
 import { bounds } from './view.js';
 
 export const SIZES = { pen: [2, 4, 8, 16], brush: [5, 10, 18, 32], mark: [12, 20, 32, 48], dash: [2, 4, 8, 12], line: [2, 4, 8, 16], arrow: [2, 4, 8, 16], rect: [2, 4, 8, 16], oval: [2, 4, 8, 16], text: [18, 28, 44, 72], note: [16, 22, 30, 42], erase: [6, 14, 28, 56] };
@@ -21,13 +22,13 @@ export class Tools {
     h.addEventListener('contextmenu', (e) => { if (this.act) e.preventDefault(); });
   }
   get width() { return (SIZES[this.opt.tool] || SIZES.pen)[this.opt.size]; }
-  set(tool) { this.finishText(); if (this.act) this.stop(false); this.opt.tool = tool; if (tool !== 'select') this.sel.clear(); this.changed(); this.view.redraw1(); }
+  set(tool) { this.finishText(); if (this.act) this.stop(false); this.opt.tool = tool; if (tool !== 'select') this.sel.clear(); this.still(); this.changed(); this.view.redraw1(); }
   pick(x, y) { const L = this.board.items.sorted(); for (let i = L.length - 1; i >= 0; i--) if (hit(L[i], x, y, 6 / this.view.s, measure)) return L[i]; return null; }
   chosen() { const out = []; for (const id of this.sel) { const it = this.board.get(id); if (it) out.push(it); else this.sel.delete(id); } return out; }
 
   // ---------- pointer ----------
   down(e) {
-    if (e.target.tagName === 'TEXTAREA') return; const { view, opt } = this, [x, y] = view.at(e);
+    if (e.target.tagName === 'TEXTAREA' || document.querySelector(':popover-open')) return; const { view, opt } = this, [x, y] = view.at(e);
     if (this.editor) { this.finishText(); if (opt.tool === 'text' || opt.tool === 'note') return; }
     if (e.pointerType === 'pen') this.seenPen = true;
     if (e.pointerType === 'touch') { this.fingers.set(e.pointerId, [e.clientX, e.clientY]); if (this.fingers.size === 2) { if (this.act) this.stop(true); this.act = { kind: 'pinch' }; return; } if (this.fingers.size > 2) return; }
@@ -144,13 +145,16 @@ export class Tools {
   point(x, y, laser, last) {
     const now = performance.now(), a = this.act; if (a?.kind === 'laser') { a.lx = x; a.ly = y; }
     if (laser) { this.glow(this.room.me || 'me', x, y, now); }
-    if (this.room.role && (last || now - this.sentAt > 45)) { this.sentAt = now; this.room.send({ t: 'cur', x: r1(x), y: r1(y), l: laser ? 1 : 0 }, { soft: true }); }
+    this.last = [x, y]; if (!this.room.role) return; clearTimeout(this.rest); if (!last) this.rest = setTimeout(() => this.still(), 400);   // where it came to rest, which the limits below may have skipped
+    if (last || now - this.sentAt > 45) { this.sentAt = now; this.room.send({ t: 'cur', x: r1(x), y: r1(y), l: laser ? 1 : 0, k: toolNo(this.opt.tool) }, { soft: true }); }
   }
+  // the same place again: another tool, or somebody new who has not seen you yet
+  still() { if (this.last) this.point(...this.last, this.act?.kind === 'laser', true); }
   glow(id, x, y, now) { const t = this.trails.get(id) || []; t.push([x, y, now]); if (t.length > 200) t.shift(); this.trails.set(id, t); this.view.redraw1(); }
   hear(m, from) {
-    const host = this.room.role === 'host', id = host ? from : m.by; if (typeof id !== 'string' && host) return; if (![m.x, m.y].every((n) => typeof n === 'number' && Math.abs(n) < 1e6)) return;
-    if (host && this.room.calm(from)) this.room.send({ t: 'cur', x: m.x, y: m.y, l: m.l ? 1 : 0, by: id }, { except: from, soft: true });
-    const who = id || 'h', now = performance.now(); this.cursors.set(who, [m.x, m.y, now]); if (m.l) this.glow(who, m.x, m.y, now); this.view.redraw1();
+    const host = this.room.role === 'host', id = host ? from : m.by; if (typeof id !== 'string' && host) return; if (![m.x, m.y].every((n) => typeof n === 'number' && Math.abs(n) < 1e6)) return; if (!okTool(m.k)) m.k = -1;
+    if (host && this.room.calm(from)) this.room.send({ t: 'cur', x: m.x, y: m.y, l: m.l ? 1 : 0, k: m.k, by: id }, { except: from, soft: true });
+    const who = id || 'h', now = performance.now(); this.cursors.set(who, [m.x, m.y, now, m.k]); clearTimeout(this.dim); this.dim = setTimeout(() => this.view.redraw1(), 15100); if (m.l) this.glow(who, m.x, m.y, now); this.view.redraw1();
   }
   overlay(t, now) {
     const { view } = this, u = 1 / view.s; let busy = false;
@@ -159,11 +163,7 @@ export class Tools {
     if (this.opt.tool === 'select') { const h = this.handle(); if (h) { const b = h[2]; t.strokeStyle = '#23774a'; t.lineWidth = 1.5 * u; t.strokeRect(b[0] - 6 * u, b[1] - 6 * u, b[2] - b[0] + 12 * u, b[3] - b[1] + 12 * u); if (this.room.canEdit) { t.fillStyle = '#fff'; t.fillRect(h[0] - 6 * u, h[1] - 6 * u, 12 * u, 12 * u); t.strokeRect(h[0] - 6 * u, h[1] - 6 * u, 12 * u, 12 * u); } }
       const a = this.act; if (a?.box) { t.fillStyle = 'rgba(35,119,74,.12)'; t.strokeStyle = '#23774a'; t.lineWidth = u; const r = [a.x, a.y, a.box[0] - a.x, a.box[1] - a.y]; t.fillRect(...r); t.strokeRect(...r); } }
     if (this.opt.tool === 'erase' && this.hover) { t.strokeStyle = '#7f8b84'; t.lineWidth = 1.5 * u; t.beginPath(); t.arc(this.hover[0], this.hover[1], SIZES.erase[this.opt.size] * u, 0, 7); t.stroke(); }
-    for (const p of this.room.people) {
-      const c = p.id !== this.room.me && this.cursors.get(p.id); if (!c || now - c[2] > 15000) continue; const [x, y] = c;
-      t.fillStyle = p.c; t.strokeStyle = '#fff'; t.lineWidth = 1.5 * u; t.beginPath(); t.moveTo(x, y); t.lineTo(x + 4 * u, y + 16 * u); t.lineTo(x + 8 * u, y + 10 * u); t.lineTo(x + 15 * u, y + 9 * u); t.closePath(); t.fill(); t.stroke();
-      t.font = `600 ${12 * u}px "Mona Sans","Mona Backup",sans-serif`; t.textBaseline = 'middle'; const w = t.measureText(p.name).width; t.fillRect(x + 12 * u, y + 14 * u, w + 12 * u, 20 * u); t.fillStyle = '#fff'; t.fillText(p.name, x + 18 * u, y + 24.5 * u);
-    }
+    pointers(t, view, this.room.people, this.room.me, this.cursors, now);
     return busy;
   }
 }
