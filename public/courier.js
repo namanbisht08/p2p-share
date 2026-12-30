@@ -34,16 +34,20 @@ class Courier{
     this.q=s=>el.querySelector(s); this.me=this.q('.me'); this.body=this.q('.body');
     this.walk=this.body.animate([{transform:'none'},{transform:'translate(0,5px) rotate(-2.5deg)'},{transform:'none'},{transform:'translate(0,5px) rotate(2.5deg)'},{transform:'none'}],{duration:760,iterations:Infinity}); this.walk.cancel();
     const fit=()=>{ const w=this.q('.st').clientWidth; if(w)el.style.setProperty('--w0',this.q('.win').offsetWidth/2/w) }; fit(); this.ro=new ResizeObserver(fit); this.ro.observe(el);
-    for(const p of ['wave',...(o.recv?[]:['hold','doze']),'run','think','thumbs_up','wink','sad','sleep']) new Image().src=`/courier/${p}.webp${V}`;
-    for(const k of [...(o.recv?['got']:['join','sent','wait']),'slow','fail',this.load()].filter(Boolean)) Sound.load(k) }
+    // pictures and sounds come one at a time while nothing is being sent, so the file never shares a slow line with them
+    this.lite=!!navigator.connection?.saveData; const pic=n=>()=>new Promise(r=>{ const i=new Image(); i.fetchPriority='low'; i.onload=i.onerror=r; i.src='/courier/'+n }), pose=p=>pic(p+'.webp'+V), clip=k=>()=>Sound.load(k), big=this.load();
+    this.queue=[...(o.recv||!o.all?[]:[clip('join')]),...(big?[clip(big)]:[]),pose('run'),pose('think'),pose('sad'),...(this.lite?[]:[pose('thumbs_up'),pose('wink'),clip(o.recv?'got':'sent'),pic('dance-body.webp'),pic('dance-legs.webp'),clip('fail'),clip('slow'),...(o.recv?[]:[pose('doze'),clip('wait')]),pose('sleep')])];
+    document.readyState==='complete'?this.feed():addEventListener('load',()=>this.feed(),{once:true}) }
+  async feed(){ if(this.fed)return; this.fed=true; while(this.queue.length&&this.el.isConnected&&(!this.busy||this.pct>=90)) await this.queue.shift()(); this.fed=false }
   load(){ return this.o.all>=Courier.BIG?'big':(this.o.files||[]).length>=Courier.MANY?'many':'' }
   once(k){ if(!this.said.has(k)){ this.said.add(k); Sound.play(k) } }
   pose(n){ if(this.p===n)return; this.p=n; this.me.src=`/courier/${n}.webp${V}`;
     if(!this.calm)this.me.animate([{transform:'translateY(22%) scale(.94,.9)'},{transform:'translateY(-3%) scale(1.02,1.03)',offset:.6},{transform:'none'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'}) }
-  put(s,head,say,pose,dest){ const el=this.el, was=el.dataset.s; el.dataset.s=s; const b=this.q('.big');
+  put(s,head,say,pose,dest){ const el=this.el, was=el.dataset.s, b=this.q('.big'); el.dataset.s=s; this.busy=s==='go'||pose==='think';   // connecting or carrying
     b.textContent=head||this.pct+'%'; b.classList.toggle('w',!!head); this.q('.say').textContent=say; if(dest!=null)this.q('.dest').textContent=dest; this.pose(pose);
     if(s!=='go'&&was==='go'||s!==was)clearTimeout(this.t); if(s!=='go'){ clearInterval(this.tick); this.tick=0; this.walk.cancel(); el.classList.remove('fast','slow') }
-    if(s!=='done'){ el.classList.remove('dance'); this.q('.mj')?.remove() }
+    if(s!=='done'){ el.classList.remove('dancing'); this.q('.mj')?.remove() }
+    if(!this.busy||this.pct>=90)this.feed();
     return was!==s }
   // nobody there yet; after a minute he nods off
   wait(head,say,dest,asleep){ const key=head+say; if(this.el.dataset.s==='wait'&&this.key===key)return; this.key=key; this.at(0); this.put('wait',head,say,asleep?'sleep':this.sign?'hold':'wave',dest); clearTimeout(this.t);
@@ -70,9 +74,10 @@ class Courier{
     if(this.el.dataset.s==='done'){ this.q('.dest').textContent=dest; return }
     this.at(1); this.put('done',this.o.recv?'Got it':'Delivered',say,'thumbs_up',dest); clearTimeout(this.t);
     if(!this.q('.k img'))this.q('.k').innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
-    this.el.classList.add('dance'); new Image().src='/courier/moonwalk.webp?v=1'; this.calm?this.dance():this.cheer() }
+    if(this.lite)return; this.el.classList.add('dancing'); this.calm?this.dance():this.cheer() }
   // then he moonwalks between the tabs with the home page's bubble, until something else happens
-  dance(){ const a=document.querySelector('.hero>.mj'); if(!a||this.el.dataset.s!=='done'||this.q('.mj'))return; const c=a.cloneNode(true); c.classList.remove('mk'); this.q('.st').append(c) }
+  async dance(){ const a=document.querySelector('.hero>.mj'); try{ await Promise.all(['body','legs'].map(n=>{ const i=new Image(); i.src=`/courier/dance-${n}.webp`; return i.decode() })) }catch{ return }
+    if(!a||this.el.dataset.s!=='done'||this.q('.mj'))return; const c=a.cloneNode(true); c.classList.remove('mk'); this.q('.st').append(c) }
   fail(head,say,dest){ const moved=this.el.dataset.s==='go'; if(!this.put('fail',head||(this.pct?`Stopped at ${this.pct}%`:"Couldn't connect"),say,'sad',dest))return; Sound.play('fail');
     if(moved&&!this.calm)this.fell=this.q('.load').animate([{transform:'none'},{transform:'translateY(-14px) rotate(-8deg)',offset:.25},{transform:'translateY(130px) rotate(38deg)'}],{duration:700,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}) }
   photo(u){ const im=new Image(); im.alt=''; im.src=u; this.q('.k').replaceChildren(im) }

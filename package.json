@@ -3,6 +3,7 @@
   "private": true,
   "description": "Send files browser to browser. A Cloudflare Worker introduces the two browsers; it never sees the files.",
   "scripts": {
+    "css": "node scripts/inline-css.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "tail": "wrangler tail"

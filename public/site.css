@@ -1,7 +1,13 @@
 /* Peer 2 Peer: files in orbit, then one straight line to their tab. Dark by default; html[data-theme=light] is the light theme. */
 @font-face{font-family:"Mona Sans";font-weight:300 800;font-stretch:75% 125%;font-display:swap;src:url("/fonts/mona-sans-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Mona Sans";font-weight:300 800;font-stretch:75% 125%;font-display:swap;src:url("/fonts/mona-sans-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Mona Sans";font-weight:300 800;font-stretch:75% 125%;font-display:swap;src:url("/fonts/mona-sans-latin-2.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Overpass Mono";font-weight:300 700;font-display:swap;src:url("/fonts/overpass-mono-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* The two Mona Sans files must declare the same weights and widths, or the browser skips the second one. The latin file holds only what the site uses: weight 400-720, width 100-125%.
+   Below: shown until the real fonts arrive, stretched to the same width and height so nothing moves when it does */
+@font-face{font-family:"Mona Backup";font-weight:400;font-stretch:100%;src:local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust:103.5%;ascent-override:105.3%;descent-override:30.9%;line-gap-override:0%}
+@font-face{font-family:"Mona Backup";font-weight:700;font-stretch:100%;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:100.3%;ascent-override:108.7%;descent-override:31.9%;line-gap-override:0%}
+@font-face{font-family:"Mona Backup";font-weight:700;font-stretch:125%;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:106.7%;ascent-override:102.2%;descent-override:30.0%;line-gap-override:0%}
+@font-face{font-family:"Mono Backup";src:local("Menlo"),local("Roboto Mono"),local("Droid Sans Mono"),local("Courier New"),local("Liberation Mono");size-adjust:102.4%;ascent-override:86.2%;descent-override:37.4%;line-gap-override:0%}
 
 :root{
   --bg:#0e1311; --raise:#151c19; --sunk:#080b0a; --ink:#f3f5ef; --ink2:#a9b3ac; --mut:#87938c;
@@ -10,8 +16,8 @@
   --inv:#f3f5ef; --on-inv:#0e1311; --shine:34%;
   --wire:#7f8b84; --bad:#ff7a6e; --bad-tint:#3a1714;
   --panel:#12291f; --on-panel:var(--ink); --panel-rule:color-mix(in srgb,var(--line) 35%,transparent);
-  --sans:"Mona Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"Overpass Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --sans:"Mona Sans","Mona Backup",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Overpass Mono","Mono Backup",ui-monospace,"SF Mono",Menlo,monospace;
   --ease:cubic-bezier(.16,1,.3,1);
   --max:1120px; --pad:20px;
   --d:64px;            /* station height */
@@ -452,12 +458,16 @@ html.recv #theme,body:has(#route) #theme{margin-left:0}
 .mj .go i{position:absolute;z-index:1;top:-13px;left:50%;width:20px;height:16px;margin-left:-10px;background:#fffbe9;clip-path:polygon(0 0,100% 0,50% 100%)}
 .mj .go i::before{content:"";position:absolute;inset:0;background:#10201a;clip-path:polygon(0 0,3px 0,50% 80%,calc(100% - 3px) 0,100% 0,50% 100%)}
 .mj b{position:absolute;inset:0;animation:mj-turn var(--mt) var(--ease) infinite}
-.mj :is(u,s){position:absolute;inset:0;background:url(/courier/moonwalk.webp?v=1) 0 0/1700% 100% no-repeat}
-.mj u{animation:mj-step var(--st,1.2s) steps(16) infinite,mj-hide var(--mt) step-end infinite}
+/* dance-body.webp: his upper body, then the toe-stand pose. dance-legs.webp: sixteen steps of the part below row 194 of 378 */
+.mj :is(u,s){position:absolute;inset:0;background-size:200% 100%;background-repeat:no-repeat}
+.mj small{position:absolute;inset:51.323% 0 0;background-size:1600% 100%;animation:mj-step var(--st,1.2s) steps(16) infinite}
+:is(.dance,.sc) .mj :is(u,s){background-image:url(/courier/dance-body.webp)} :is(.dance,.sc) .mj small{background-image:url(/courier/dance-legs.webp)}
+.hero>.mj{visibility:hidden} .dance .hero>.mj{visibility:visible}
+.mj u{animation:mj-hide var(--mt) step-end infinite}
 .mj s{top:calc(var(--w)*-.023);bottom:calc(var(--w)*.023);background-position:100% 0;opacity:0;animation:mj-show var(--mt) step-end infinite}
 @keyframes mj-go{0%,90%,100%{transform:translateX(var(--run))}40%,50%{transform:none}}
 @keyframes mj-turn{0%,46%{transform:none}49%,96%{transform:scaleX(-1)}99%,100%{transform:none}}
-@keyframes mj-step{to{background-position:100% 0}}
+@keyframes mj-step{to{background-position:calc(100%*16/15) 0}}
 @keyframes mj-hide{0%,50%{opacity:1}40%,90%{opacity:0}}
 @keyframes mj-show{0%,50%{opacity:0}40%,90%{opacity:1}}
 @keyframes mj-pop{from{opacity:0;transform:translateY(8px) scale(.9)}}
@@ -475,6 +485,8 @@ html.recv #theme,body:has(#route) #theme{margin-left:0}
 /* on phones the home page is only the tool; he dances there once a file has arrived */
 @media (max-width:600px),(max-height:500px){ .hero>.mj{display:none} }
 @media (prefers-reduced-motion:reduce){ .mj *{animation:none!important} }
+@media (pointer:coarse){ .start .drag{display:none} }
+html.recv .start{display:none}
 /* and again between the two tabs once the file has arrived; the room for the bubble is made while he is still giving the thumbs up */
 .sc .mj{--w:112px;--n:2;--mt:6s;position:absolute;left:50%;bottom:calc(4px - var(--foot));display:flex;flex-direction:row-reverse;align-items:center;width:max-content;margin:0;transform:translateX(-50%);animation:mj-in .3s var(--ease)}
 .sc .mj .go{flex:none;margin-right:var(--run)}
@@ -485,7 +497,7 @@ html.recv #theme,body:has(#route) #theme{margin-left:0}
 .sc:has(.mj) .me{opacity:0}
 @keyframes mj-in{from{opacity:0}}
 @media (max-width:820px){
-  .sc.dance .st{height:260px}
+  .sc.dancing .st{height:260px}
   .sc .mj{--w:92px;--n:1;--mt:4.5s;--st:1.8s;display:block;width:calc(var(--w) + var(--run))}
   .sc .mj p{width:268px;margin:0 0 10px calc((var(--w) + var(--run) - 268px)/2)}
   .sc .mj p::before{display:none} .sc .mj .go{margin:0} .sc .mj .go i{display:block}

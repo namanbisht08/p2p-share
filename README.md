@@ -71,6 +71,7 @@ Every push to `main` deploys to the live site through Cloudflare Workers Builds.
 
 ```
 npm install
+npm run css      # after every change to site.css: the home page carries a copy of it inside index.html
 npm run dev      # http://localhost:8787 (Durable Objects run locally)
 npm run deploy   # personal Cloudflare account; custom domains simplep2p.com, www.simplep2p.com and p2p.namanbisht.com
 npm run tail     # live logs

@@ -1,11 +1,8 @@
 /* Peer 2 Peer home page motion: file tiles in orbit, words that light up on scroll, and the letters that ride the right edge.
-   All decoration. It never reads anything about the visitor and makes no network requests.
+   All decoration. It never reads anything about the visitor, and only loads the two dance pictures, after everything else.
    The app script in index.html works without it. */
 (function(){
 const root=document.documentElement, RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-// the same page serves /t/<id> receive links: mark them at once so the marketing blocks never flash
-if(/^\/t\//.test(location.pathname)) root.classList.add('recv');
-if(!RM) root.classList.add('js');
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,t)=>a+(b-a)*t, ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 
@@ -92,6 +89,10 @@ function boot(){
     else{ scrollTo({top:0,behavior:'instant'}); gather=0; hero.classList.remove('away') }
     start(); update() }).observe(main,{childList:true});
   start();
+  // the moonwalk comes last: only when the page has loaded, he is shown at this size, and data saving is off
+  const dance=()=>{ if(sending||getComputedStyle($('.hero>.mj')).display==='none'||navigator.connection?.saveData)return;
+    Promise.all(['body','legs'].map(n=>{ const i=new Image(); i.fetchPriority='low'; i.src=`/courier/dance-${n}.webp`; return i.decode() })).then(()=>root.classList.add('dance'),()=>{}) };
+  if(document.readyState==='complete')dance(); else addEventListener('load',dance);
 
   /* ---------- scroll ---------- */
   const track=$('#track'), lane=$('#lane'), car=$('#car'), arr=$('#arr'), tag=$('.tag');
