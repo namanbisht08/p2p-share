@@ -1,8 +1,9 @@
 /* The courier: he carries the file from one tab to the other on the send and receive screens.
    Where he stands is the real share of bytes moved, never a guess. Sounds play once per moment and can be muted;
    the choice is not saved, because the site keeps nothing in the browser. Loaded after home-art.js, which has the file drawings. */
+const V='?v=2';   // raise when a pose or clip changes
 const Sound=(()=>{
-  const files={}, V='?v=1'; let ctx=null, cur=null, on=true;
+  const files={}; let ctx=null, cur=null, on=true;
   // browsers only allow sound after a tap or a key press, so the first one gets it ready
   const wake=()=>{ if(!on)return; try{ ctx??=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state!=='running')ctx.resume().catch(()=>{}) }catch{} };
   addEventListener('pointerup',wake,true); addEventListener('keydown',wake,true);
@@ -33,11 +34,11 @@ class Courier{
     this.q=s=>el.querySelector(s); this.me=this.q('.me'); this.body=this.q('.body');
     this.walk=this.body.animate([{transform:'none'},{transform:'translate(0,5px) rotate(-2.5deg)'},{transform:'none'},{transform:'translate(0,5px) rotate(2.5deg)'},{transform:'none'}],{duration:760,iterations:Infinity}); this.walk.cancel();
     const fit=()=>{ const w=this.q('.st').clientWidth; if(w)el.style.setProperty('--w0',this.q('.win').offsetWidth/2/w) }; fit(); this.ro=new ResizeObserver(fit); this.ro.observe(el);
-    for(const p of ['wave','run','think','celebrate','thumbs_up','sad','sleep']) new Image().src=`/courier/${p}.webp`;
+    for(const p of ['wave','run','think','celebrate','thumbs_up','sad','sleep']) new Image().src=`/courier/${p}.webp${V}`;
     for(const k of [...(o.recv?['got']:['join','sent','wait']),'slow','fail',this.load()].filter(Boolean)) Sound.load(k) }
   load(){ return this.o.all>=Courier.BIG?'big':(this.o.files||[]).length>=Courier.MANY?'many':'' }
   once(k){ if(!this.said.has(k)){ this.said.add(k); Sound.play(k) } }
-  pose(n){ if(this.p===n)return; this.p=n; this.me.src=`/courier/${n}.webp`;
+  pose(n){ if(this.p===n)return; this.p=n; this.me.src=`/courier/${n}.webp${V}`;
     if(!this.calm)this.me.animate([{transform:'translateY(22%) scale(.94,.9)'},{transform:'translateY(-3%) scale(1.02,1.03)',offset:.6},{transform:'none'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'}) }
   put(s,head,say,pose,dest){ const el=this.el, was=el.dataset.s; el.dataset.s=s; const b=this.q('.big');
     b.textContent=head||this.pct+'%'; b.classList.toggle('w',!!head); this.q('.say').textContent=say; if(dest!=null)this.q('.dest').textContent=dest; this.pose(pose);

@@ -154,7 +154,7 @@
 </section>
 <section class="fsec mk" data-w="Send something" aria-labelledby="s4">
   <div class="tag m"><span>04 / <b>Send something</b></span><span>Free, no account</span></div>
-  <div class="fin"><h2 id="s4">Got something <em>to send?</em></h2><p class="lead">Pick it, share the link, and keep this tab open until they have it.</p><button class="btn go lg" type="button" data-send>Choose files</button><img class="stand" src="/courier/wave.webp" alt="" width="220" height="220" loading="lazy">
+  <div class="fin"><h2 id="s4">Got something <em>to send?</em></h2><p class="lead">Pick it, share the link, and keep this tab open until they have it.</p><button class="btn go lg" type="button" data-send>Choose files</button><img class="stand" src="/courier/wave.webp?v=2" alt="" width="220" height="220" loading="lazy">
   <p class="note">Some networks block direct connections between browsers. If it won't connect, try Wi-Fi or another network.</p></div>
 </section>
 <div id="edge" class="mk" aria-hidden="true"><div class="ticks"></div><div id="run"><span class="m">0%</span></div></div>
@@ -166,8 +166,10 @@
 <input type="file" id="pick" multiple hidden aria-label="Choose files to send">
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="/courier.js?v=20261230c"></script>
+<script src="/courier.js?v=20261230d"></script>
 <script>
+// if his script or the drawings did not load, files still move: every call on this stand-in does nothing
+const artOk=typeof Courier!=='undefined'&&!!window.ART2, Guy=artOk?Courier:class{constructor(){ return new Proxy(this,{get:()=>()=>{}}) }}, play=k=>{ if(artOk)Sound.play(k) };
 const HOME=document.title;   // the page title search engines see; restored when a link ends
 const $=s=>document.querySelector(s);
 const O=location.origin, API=O+'/api/', WS=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/ws/';
@@ -444,7 +446,7 @@ function sender(){
         ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map(f=>`<li class="row"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
         <button class="quiet" id="stop" type="button">Stop sharing</button>
       </div>`;
-    sc=new Courier($('#route'),{files,all:total(files),size:fmt(total(files)),fmt,name:cap(many?`${files.length} files`:f.name,fmt(total(files))),photo:photo&&URL.createObjectURL(photo)}); lost=null;
+    sc=new Guy($('#route'),{files,all:total(files),size:fmt(total(files)),fmt,name:cap(many?`${files.length} files`:f.name,fmt(total(files))),photo:photo&&URL.createObjectURL(photo)}); lost=null;
     sc.wait('Ready','Send them the link. I leave when they open it.','Not open yet');
     setQr(!coarse,true);
     $('#copy').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copied. Send it to them, then keep this tab open.'),()=>{getSelection().selectAllChildren($('#url'));toast('Select the link and copy it.')});
@@ -506,12 +508,12 @@ function sender(){
   // the route and the tab title follow the furthest download in progress
   function paint(){
     if(!sc||!room)return; const run=[...peers.values()].filter(p=>p.state==='sending');
-    if(run.length){ const p=run.reduce((a,b)=>(b.b||0)>(a.b||0)?b:a); sc.move(p.b||0,p.i); document.title=`${sc.pct}% · Sending` }
+    if(run.length){ const p=run.reduce((a,b)=>(b.b||0)>(a.b||0)?b:a); sc.move(p.b||0,p.i); document.title=`${p.pct}% · Sending` }
     else document.title=$('#title').textContent;
   }
   function row(p){ const li=document.createElement('li'); li.className='row'; li.innerHTML=`<span class="ic">${UP}</span><span><span class="nm">Person ${++seq}</span><span class="sub">Connecting…</span><span class="prog"><i></i></span></span><span class="meta"></span>`; $('#wholist').appendChild(li); p.li=li }
   function show(p,sub,pct,meta){ if(!p.li)return; p.li.querySelector('.sub').textContent=sub; if(pct!=null)p.li.querySelector('.prog i').style.width=pct+'%'; if(meta!=null)p.li.querySelector('.meta').textContent=meta }
-  function finished(p,sub){ p.state='done'; p.pct=100; halt(p); lost=null; Sound.play('sent'); show(p,sub,100,fmt(total(files))); const ic=p.li.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK; refresh() }
+  function finished(p,sub){ p.state='done'; p.pct=100; halt(p); lost=null; play('sent'); show(p,sub,100,fmt(total(files))); const ic=p.li.querySelector('.ic'); ic.className='ic ok'; ic.innerHTML=CHECK; refresh() }
 
   async function join(pid){
     drop(pid);
@@ -580,7 +582,7 @@ async function receiver(id){
   const main=$('#main'); let BASE='Files for you', files=null, sc=null;
   document.title=BASE; $('#title').textContent=BASE; $('#sub').textContent='Sent straight from their browser. Nothing is stored here.';
   function closed(msg){ document.title='Link closed'; $('#title').textContent='This link has closed'; $('#sub').textContent='The sender stopped sharing or closed their tab.';
-    main.innerHTML=`<div id="route"></div><p class="lede"><b>${msg}</b><br>Ask them to keep their tab open and send you a new link.</p><p class="lede"><a class="btn" href="/?from=r">Send your own files</a></p>`; sc=null; new Courier($('#route'),{recv:true,all:0}).put('fail','Closed','I have nothing to bring you.','sad','Nothing to download') }
+    main.innerHTML=`<div id="route"></div><p class="lede"><b>${msg}</b><br>Ask them to keep their tab open and send you a new link.</p><p class="lede"><a class="btn" href="/?from=r">Send your own files</a></p>`; sc=null; new Guy($('#route'),{recv:true,all:0}).put('fail','Closed','I have nothing to bring you.','sad','Nothing to download') }
   function unreachable(){ document.title="Couldn't load"; $('#title').textContent="Couldn't reach the site"; $('#sub').textContent='Check your connection, then try again.';
     main.innerHTML=`<p class="lede"><button class="btn" type="button" id="reload">Try again</button></p>`; $('#reload').onclick=()=>location.reload() }
   async function check(){ try{ const r=await fetch(API+'room/'+id,{cache:'no-store'}); return r.status===404?'gone':r.ok?await r.json():'error' }catch{ return 'error' } }
@@ -602,7 +604,7 @@ async function receiver(id){
       ${many?`<div><div class="sh"><h2>Files</h2><span class="n">${files.length}</span></div><ul class="rows card">${files.map((f,i)=>`<li class="row" id="r${i}"><span class="ic">${esc(code(f.name))}</span><span><span class="nm">${esc(f.name)}</span><span class="prog"><i></i></span></span><span class="meta">${fmt(f.size)}</span></li>`).join('')}</ul></div>`:''}
       <p class="sr" id="live" aria-live="polite"></p>
     </div>`;
-  sc=new Courier($('#route'),{recv:true,files,all,size:fmt(all),fmt,name:cap(many?`${files.length} files`:f.name,fmt(all))});
+  sc=new Guy($('#route'),{recv:true,files,all,size:fmt(all),fmt,name:cap(many?`${files.length} files`:f.name,fmt(all))});
   const ready=()=>online?sc.wait('Ready',note?'Press Show text and I bring it over.':'Press Download and I bring it over.',note?'Shown here':'Your downloads'):sc.wait('Not yet',"The sender's tab looks closed.",note?'Shown here':'Your downloads',true); ready();
   const say=t=>{ $('#live').textContent=t };
   const status=(k,t,announce)=>{ $('#dot').className='dot '+k; $('#st').textContent=t; if(announce)say(t) };
@@ -695,7 +697,7 @@ async function receiver(id){
   }
   function done(){
     clearInterval(viaTimer); $('#via').hidden=true; if($('#multi'))$('#multi').hidden=true;
-    sc.done(note?'Shown here':'In your downloads'); Sound.play('got');
+    sc.done(note?'Shown here':'In your downloads'); play('got');
     document.title='Done · '+BASE;
     if(note) return showText();
     $('#title').textContent=many?`You have ${both(files.length)}`:'You have it';
