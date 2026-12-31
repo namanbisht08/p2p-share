@@ -1,0 +1,5 @@
+#home,#work{display:grid;grid-template-columns:minmax(0,1fr);gap:16px} #home .cell{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px} #home [hidden],#work [hidden]{display:none} #home[hidden],#work[hidden]{display:none} #start{margin-left:auto} #cannot p{flex:1 1 260px;color:var(--ink2);font-size:16px}
+#stage{display:grid;place-items:center;border:1px solid var(--rule);background:#000} #pic{display:block;width:100%;height:min(62dvh,620px);object-fit:contain}
+#time{min-width:4.5ch;font-size:20px;font-variant-numeric:tabular-nums} #dot{width:12px;height:12px;border-radius:50%;background:var(--bad)} .off #dot{background:var(--mut)} #size{font-variant-numeric:tabular-nums}
+@media (max-width:520px){ #start{margin:0;flex:1 1 100%} #work .row .btn{flex:1 1 40%;margin:0} }
+#main #say:empty{display:none}

@@ -12,7 +12,9 @@ export const icon = (d) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true
 let timer;
 export function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('on'), 4000); }
 export async function copy(text, said = 'Copied', b) { try { await navigator.clipboard.writeText(text); toast(said); done(b, 'Copied'); return true; } catch { toast('Could not copy. Select it and copy it yourself.'); return false; } }
-export function save(blob, name) { const a = el('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+// iPhone and iPad Safari opens a PDF or picture in place of the page, which loses the work; a file of no known kind is downloaded
+const APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || (/^Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+export function save(blob, name) { if (APPLE) blob = new Blob([blob], { type: 'application/octet-stream' }); const a = el('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 export const typing = (e) => /^(input|textarea|select)$/i.test(e.target.tagName);
 export const mac = /mac|iphone|ipad/i.test(navigator.platform);
 // dark or light, for this visit only: the site keeps nothing in the browser

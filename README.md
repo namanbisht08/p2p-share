@@ -13,7 +13,8 @@
 - `/phone`: phone and computer, files and text both ways: a room with a second data line for files (`public/phone/parcel.js`, kept in memory until saved, 1 GB each).
 - `/screen`: the host's screen to up to 9 people, on the room's own connections, with the whiteboard's call.
 - `/scan`, `/sign`, `/split`: photos to a straight PDF (`scan/paper.js`), a drawn signature on a PDF, and who pays whom (`split/bill.js`; the whole bill is in the link, after the #).
-- `/games`: every game on one page, Avni and Kabir's for two and Naman's for friends. A new game goes here too.
+- `/record`, `/passport`, `/invoice`: a screen recorder (MediaRecorder, kept in memory until saved, 2 GB at most), a photo cut to a passport size with a sheet to print (`passport/sizes.js`), and an invoice (`invoice/sums.js` adds up, `page.js` lays out, `draw.js` draws the same list as SVG for the preview and into the PDF).
+- `/games`: every game on one page, Naman's for friends and Avni and Kabir's for two. A new game goes here too.
 - `/walkie`: a walkie-talkie for 2 to 10, one person at a time (`public/walkie/channel.js`), on the same voice mix.
 - `src/worker.js` routes requests; each feature has its own folder (`links/`, `codes/`, `guard/`, `relay/`, `stats/`). The Durable Objects:
   - `Room` Durable Object, one per link. Holds the file list (name, size, type), the sender's key, and the WebSockets that pass WebRTC offers, answers and candidates. It ends 90 s after the sender's tab goes away, after 24 h, or on Stop sharing.
