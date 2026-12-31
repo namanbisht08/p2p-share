@@ -33,7 +33,7 @@ export function duo(T, { kind, title, file, card, alt, tag }) {
     // which parts show; board: what stands above the answers; last: what the button says after the last question. True once the picture is up
     show(at, board, last) {
       const { S } = T(), play = at === 'play', over = S.ph === 'result' && !S.result.off, on = $('#on'); if (at === 'lobby') choose(); const go = $('[data-k=go]'); if (go && !S.set) go.disabled = true;
-      board.hidden = !play || over; $('#ask').hidden = !play || S.ph === 'result'; $('#end').hidden = !play || !over; on.hidden = !play || S.ph !== 'show'; on.textContent = last || 'Next question';
+      board.hidden = !play || over; const ask = $('#ask'); if (ask) ask.hidden = !play || S.ph === 'result'; $('#end').hidden = !play || !over; on.hidden = !play || S.ph !== 'show'; on.textContent = last || 'Next question';
       if (play && over) finale(); else if (play) { kept = null; answers(); } return !play || over;
     },
   };
