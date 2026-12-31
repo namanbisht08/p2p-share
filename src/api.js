@@ -5,7 +5,7 @@ import { cleanFiles } from "./links/files.js";
 import { CODE_TTL, roomId } from "./links/room.js";
 import { stats } from "./stats/stats.js";
 
-const KINDS = new Set(["board", "code", "walkie", "faker", "tug", "sketch", "chain", "moonwalk", "tictactoe", "meet", "know", "finish"]);   // shared rooms: a whiteboard, a code page, a walkie-talkie or a game. What is in them never comes here.
+const KINDS = new Set(["board", "code", "walkie", "faker", "tug", "sketch", "chain", "moonwalk", "tictactoe", "meet", "know", "finish", "phone", "screen"]);   // shared rooms: a whiteboard, a code page, a walkie-talkie, a game, a phone and computer or a shared screen. What is in them never comes here.
 const SRC = new Set(["recv", "share"]);   // where a link came from: a receiver's "Send your own", or another app's share menu
 
 export async function api(req, env, url, ctx) {
