@@ -35,19 +35,19 @@ function files(list) {
   if (!room.ready || !others().length) return toast(room.role ? 'Not connected yet. Wait a moment, then send again.' : 'Connect your phone first.'); const big = list.filter((f) => f.size > MOST); if (big.length) toast(`${big[0].name} is over 1 GB. Use Send files for that one.`);
   for (const f of list) if (f.size <= MOST) give(add({ name: f.name, size: f.size, type: f.type, file: f, mine: true, k: 0 })); all();
 }
-function text() { const f = $('#words'), v = f.value; if (!v.trim()) return; if (!room.ready || !others().length) return toast('Not connected yet. Wait a moment, then send again.'); room.send({ t: 'text', v }); add({ text: v, mine: true, k: 1 }); all(); f.value = ''; $('#send').disabled = true; f.focus(); done($('#send'), 'Sent'); }
+function text() { const f = $('#words'), v = f.value; if (!v.trim()) return; if (!room.ready || !others().length) return toast('Not connected yet. Wait a moment, then send again.'); room.send({ t: 'text', v }); add({ text: v, mine: true, k: 1 }); all(); f.value = ''; $('#send').disabled = true; $('#send').classList.remove('go'); if (!phone) f.focus();  done($('#send'), 'Sent'); }
 
 // ---------- the page ----------
 function draw() {
   const host = room.role === 'host', n = others().length, tray = met || (host && n > 0); if (host && n) { if (!met) more = false; met = true; }
-  $('#home').hidden = !!room.role; $('#pair').hidden = !host || (tray && !more); $('#tray').hidden = !room.role || !tray; $('#tray').classList.toggle('off', !n || !room.ready);
+  $('#home').hidden = !!room.role; $('#pair').hidden = !host || (tray && !more); $('#tray').hidden = !room.role || !tray; $('#tray').classList.toggle('off', !n || !room.ready); $('#main').classList.toggle('busy', !!room.role);
   const note = room.note || (room.role === 'guest' && !room.ready ? 'Connecting' : ''); $('#live').textContent = note; $('#live').hidden = !note;
   $('#who').textContent = !room.ready ? 'Reconnecting' : !n ? 'The other device has gone. It can scan the code again.' : n === 1 ? `Connected to your ${others()[0].name === 'Phone' ? 'phone' : others()[0].name === 'Computer' ? 'computer' : 'other device'}` : `Connected to ${n} devices`; $('#more').hidden = !host; $('#more').textContent = more ? 'Hide the code' : 'Add a device';
   const k = room.id + room.code; if (host && k !== shown) { shown = k; $('#invite').replaceChildren(...invite(room, 'Scan this with your phone', 'Anyone with this code can send files here, so show it only to your own devices.')); $('#invite .qr svg')?.setAttribute('aria-label', 'QR code to connect a phone'); } all();
 }
 $('#start').onclick = (e) => busy(e.currentTarget, 'Making a code', async () => { $('#err').textContent = ''; try { await room.start(); history.replaceState(null, '', '#' + room.id); } catch (x) { $('#err').textContent = x.message; } });
 $('#more').onclick = () => { more = !more; draw(); }; $('#end').onclick = (e) => (waiting().length ? sure(e.currentTarget, `${waiting().length} not saved. Disconnect?`, () => room.close()) : room.close());
-$('#words').oninput = (e) => { $('#send').disabled = !e.target.value.trim(); }; $('#words').onkeydown = (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) text(); }; $('#send').onclick = text;
+$('#words').oninput = (e) => { const v = !!e.target.value.trim(); $('#send').disabled = !v; $('#send').classList.toggle('go', v); }; $('#words').onkeydown = (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) text(); }; $('#send').onclick = text;
 $('#all').onclick = (e) => { const b = e.currentTarget, list = waiting().reverse(); busy(b, 'Packing', async () => { try { save(await zip(list), 'from-the-other-device.zip'); } catch (x) { return toast(x.message); } list.forEach(kept); }); };
 addEventListener('pagehide', (e) => { if (room.role && !e.persisted) room.close(); }); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') room.awake(); });
 const fromHash = () => { const id = (location.hash.match(/^#([a-z0-9]{6,16})$/) || [])[1]; if (id && id !== room.id) room.role ? location.reload() : room.enter(id); };

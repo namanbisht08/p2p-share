@@ -1,5 +1,5 @@
 // Screen share: the host's screen goes from their tab to each person watching, on the connection the room already has. The call is the one from the whiteboard.
-import { $, el, guardLeave, themeButton, toast } from '../shared/ui.js'; import { busy, held, sure } from '../shared/press.js'; import { Room } from '../rooms/connection.js'; import { invite } from '../rooms/invite.js';
+import { $, copy, el, guardLeave, themeButton, toast } from '../shared/ui.js'; import { busy, held, sure } from '../shared/press.js'; import { Room } from '../rooms/connection.js'; import { invite } from '../rooms/invite.js';
 const RATE = 5e6, pic = $('#pic'), sent = new Map(); let track = null, on = false, shown = '', call = null, asked = false; const waits = [];
 const room = new Room('screen', {
   wire(pc, id) {
@@ -36,7 +36,8 @@ function draw() {
 }
 $('#full').onclick = () => { const s = $('#stage'); if (s.requestFullscreen) s.requestFullscreen().catch(() => {}); else pic.webkitEnterFullscreen?.(); };   // an iPhone only lets the video itself fill the screen
 $('#room').onclick = () => { const n = room.people.length - 1; if (room.role === 'host' && n > 0) sure($('#room'), `Stop for ${n === 1 ? 'the one' : 'all ' + n} watching?`, () => room.close()); else room.close(); };
-if (!navigator.mediaDevices?.getDisplayMedia) { $('#start').disabled = true; $('#err').textContent = 'This browser cannot share its screen. Start from a computer: anyone can watch on a phone.'; }
+// an iPhone has getDisplayMedia, but it never answers: a phone or tablet watches, a computer shares
+if (!navigator.mediaDevices?.getDisplayMedia || matchMedia('(pointer:coarse)').matches) { $('#can').hidden = true; $('#cannot').hidden = false; $('#pass').onclick = (e) => { const url = location.origin + '/screen'; if (navigator.share) navigator.share({ url }).catch(() => {}); else copy(url, 'Link copied', e.currentTarget); }; }
 $('#hname').onkeydown = (e) => { if (e.key === 'Enter') $('#start').click(); };
 addEventListener('pagehide', (e) => { if (room.role && !e.persisted) room.close(); }); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') room.awake(); }); guardLeave(() => room.role === 'host' && room.people.length > 1);
 const fromHash = () => { const id = (location.hash.match(/^#([a-z0-9]{6,16})$/) || [])[1]; if (id && id !== room.id) room.role ? location.reload() : room.enter(id); };
