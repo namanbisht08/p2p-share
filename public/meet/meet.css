@@ -12,3 +12,4 @@
   #road{height:196px;margin:8px 16px 0;--walk:calc(var(--done)*(50cqw - 84px))} #far{font-size:22px} .walker{width:84px} .walker img{height:112px}
   [data-at=play] #hall:has(#faces:not([hidden])) #road{height:150px} [data-at=play] #hall:has(#faces:not([hidden])) .walker img{height:68px}
 }
+@media (max-height:500px) and (min-width:560px){ [data-at=play] #stage>#road{height:120px!important;margin:0 12px;--walk:calc(var(--done)*(50cqw - 44px))} #far{font-size:17px} [data-at=play] .walker{width:44px;bottom:42px} [data-at=play] .walker img{height:54px!important} #track{bottom:42px} .from{font-size:13px} }

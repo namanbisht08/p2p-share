@@ -34,6 +34,10 @@ test('moonwalk: the furthest wins, and nobody can claim too much', () => {
   const x = table(Walk, 3), { g } = x; g.start(); const [a, b, c] = g.r.order; g.fell(a, 5); assert.equal(g.r.out.size, 0); x.wait(MW.ready); x.pass(10000); g.fell(a, 20); g.fell(b, 1e9); assert.ok(g.r.out.get(b) < 110); g.fell(a, 90); assert.equal(g.r.out.get(a), 20); g.fell(c, 10); assert.equal(g.ph, 'result'); assert.deepEqual(g.r.result.won, [b]); assert.equal(g.seat(b).score, 1);
   assert.ok(table(Walk, 1, { solo: true }).g.start()); assert.equal(table(Walk, 1).g.start(), false);
 });
+test('moonwalk: a tap just before landing counts, an early one does not', () => {
+  const go = (left) => { const r = new Runner(1); r.jump(); r.let(); r.step(); while (!(r.vy < 0 && r.y / -r.vy < left)) r.step(); assert.equal(r.jump(), false); r.let(); for (let i = 0; i < 30; i++) r.step(); return r.y; };
+  assert.ok(go(.08) > 20); assert.equal(go(.3), 0);
+});
 test('moonwalk: every road can be run', () => {
   for (let s = 1; s <= 300; s++) { const r = new Runner(s); while (r.t < 100 && !r.down) { const o = r.things(r.d + 2000)[r.i], v = speed(r.t); if (o && r.y === 0) { const to = o.x - r.d - SIZE[0]; if (to < v * .13 && to > 0) r.jump(); } if (r.y > 0 && r.vy < 380) r.let(); r.step(); } assert.ok(!r.down, `road ${s} at ${r.t.toFixed(1)} s, ${r.things(r.d)[r.i]?.k}`); }
   assert.equal(STEP, 1 / 120);

@@ -1,4 +1,4 @@
 #ask{display:flex;padding:10px 20px 0} #ask .btn{flex:none;min-height:48px} #feed{flex:none;height:96px;margin:0;padding:8px 20px;overflow:auto;list-style:none;border-top:1px solid var(--rule);font-size:15px;line-height:1.5;color:var(--ink2)} #feed b{color:var(--ink)} #feed .good{color:var(--line)} .words .hint-w{font:600 18px var(--mono);white-space:pre-wrap}
-#sheet{width:min(100% - 32px,100dvh - 400px);margin:12px auto} @media (max-width:760px){ #sheet{width:min(100vw - 24px,40dvh);margin:8px auto} #ask{padding:8px 16px 0} #feed{height:60px;padding:6px 16px} }
+#sheet{width:min(100% - 32px,100dvh - 400px);margin:12px auto} @media (max-width:760px){ #sheet{width:auto;height:min(100vw - 24px,40dvh);margin:8px auto} #ask{padding:8px 16px 0} #feed{height:60px;padding:6px 16px} }
 /* room for the faces */
-@media (max-width:760px){ [data-at=play] #hall:has(#faces:not([hidden])) #sheet{width:min(100vw - 24px,33dvh)} [data-at=play] #hall:has(#faces:not([hidden])) #feed{height:44px} }
+@media (max-width:760px){ [data-at=play] #hall:has(#faces:not([hidden])) #sheet{width:auto;height:min(100vw - 24px,33dvh)} [data-at=play] #hall:has(#faces:not([hidden])) #feed{height:44px} }

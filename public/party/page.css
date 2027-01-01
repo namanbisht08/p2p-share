@@ -11,14 +11,16 @@
 .mic,.cut{flex:none;display:grid;place-items:center;width:44px;height:44px;color:var(--ink2)} .mic .i,.cut .i,#mic .i,#cam .i{width:20px;height:20px} .mic.off{color:var(--mut)} .cut{border:1px solid var(--rule);background:none;cursor:pointer;color:var(--ink)} .cut[aria-pressed=true]{color:var(--bad);border-color:var(--bad)} .cut.sure{width:auto;padding:0 12px;font:600 14px var(--sans);--secs:4s;overflow:hidden}
 .pick{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:48px;margin-left:-10px;padding:0 10px;border:1px solid var(--mut);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer} .pick[aria-pressed=true]{background:var(--line);color:var(--on-line);border-color:var(--line)} .pick[aria-pressed=true] small{color:inherit}
 @media (hover:hover){ .cut:hover,.pick:not([aria-pressed=true]):hover{background:var(--raise);border-color:var(--ink2)} }
-#bar{grid-area:bar;display:flex;min-width:0;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)} #bar>button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 18px;border:0;border-right:1px solid var(--rule);background:none;color:var(--ink);font:600 14px var(--sans);cursor:pointer} #mic,#cam{min-width:124px} #mic.on,#cam.on{background:var(--line);color:var(--on-line)} #mic:disabled,#cam:disabled{color:var(--bad);cursor:default}
+#bar{grid-area:bar;display:flex;min-width:0;z-index:1;background:var(--bg);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)} #bar>button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 18px;border:0;border-right:1px solid var(--rule);background:none;color:var(--ink);font:600 14px var(--sans);cursor:pointer} #mic,#cam{min-width:124px} #mic.on,#cam.on{background:var(--line);color:var(--on-line)} #mic:disabled,#cam:disabled{color:var(--bad);cursor:default}
 #bar :focus-visible,#players :focus-visible{outline-offset:-3px} #clips{flex:1;min-width:0;border:0} #clips button:first-child{border-left:0!important}
 #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media (max-width:760px){
   #hall{grid-template:"stage" auto "side" minmax(0,1fr) "bar" auto / minmax(0,1fr)} [data-at=lobby] #hall{grid-template-rows:minmax(0,1fr) auto auto} [data-at=lobby] #side{max-height:34dvh}
   #side{border-left:0;border-top:1px solid var(--rule);padding:8px 12px} #say{padding:8px 16px;min-height:68px} .face{width:52px;height:52px} .words h2{font-size:19px} .words p{font-size:15px;line-height:1.35}
-  #sheet{margin:10px auto;flex:none;width:min(100vw - 24px,46dvh)} #lobby{padding:20px 16px;gap:20px}
-  #bar>button{padding:0 14px} #hall:has(#players.many.vote) #sheet{width:min(100vw - 24px,38dvh)}
+  #sheet{margin:10px auto;flex:none;width:auto;height:min(100vw - 24px,46dvh)} #lobby{padding:20px 16px;gap:20px}
+  /* long words push nothing off: the paper gives way, and stays square */
+  [data-at=play] #stage{max-height:calc(100dvh - 106px - env(safe-area-inset-bottom))} [data-at=play] #stage>*{flex-shrink:0} [data-at=play] #stage>#sheet{flex:0 1 auto;min-height:120px}
+  #bar>button{padding:0 14px} #hall:has(#players.many.vote) #sheet{width:auto;height:min(100vw - 24px,38dvh)}
   #players.many{grid-template-columns:repeat(2,minmax(0,1fr))} #players.many .mic,#players.many.vote :is(.cut,.pts){display:none} #players.many li{gap:8px;padding-left:8px} #players.many.vote li{padding-left:0} #players.many .pick{margin:0}
 }
 /* cartoon Naman popping up with a sound */
@@ -40,10 +42,27 @@
 .go1+#solo{justify-self:start}
 /* room for the cameras (faces.css) */
 @media (min-width:761px){ #hall:has(#faces:not([hidden])){grid-template-columns:minmax(0,1fr) 340px} body:has(#faces:not([hidden])) #buddy{right:360px} }
-@media (max-width:760px){ #cam{min-width:0} #cam span{display:none} [data-at=play] #hall:has(#faces:not([hidden])) #sheet{width:min(100vw - 24px,38dvh)} [data-at=play] #hall:has(#faces:not([hidden])):has(#players.many.vote) #sheet{width:min(100vw - 24px,28dvh)} }
+@media (max-width:760px){ #cam{min-width:0} #cam span{display:none} [data-at=play] #hall:has(#faces:not([hidden])) #sheet{width:auto;height:min(100vw - 24px,38dvh)} [data-at=play] #hall:has(#faces:not([hidden])):has(#players.many.vote) #sheet{width:auto;height:min(100vw - 24px,28dvh)} }
 @media (pointer:coarse){ #pack{font-size:16px!important} }   /* an iPhone zooms in on anything smaller */
 /* on a phone the invite fills the view, so once there is someone to play with, starting comes first */
 @media (max-width:760px),(max-height:500px){
   #lobby:has(#ready button:not(:disabled)) #invite,.duo:has(#players li:nth-child(2)) #lobby #invite{order:1}
   #lobby:has(#ready button:not(:disabled)) .face{display:none}
 }
+/* a phone on its side: words and small things on the left, what you draw on, press or answer on the right */
+@media (max-height:500px) and (min-width:560px){
+  [data-at=play] #stage{max-height:none!important}
+  [data-at=play] #hall{grid-template:"stage side" minmax(0,1fr) "bar bar" auto/minmax(0,1fr) auto!important} [data-at=play] #side{width:200px;max-height:none!important;border:0;border-left:1px solid var(--rule)} #bar>button,#clips button{min-height:44px!important}
+  [data-at=play] #stage{display:grid;grid-template:repeat(5,max-content) minmax(0,1fr) auto/minmax(180px,36%) minmax(0,1fr);overflow:auto;padding:0} [data-at=play] #stage>*{grid-column:1;min-width:0}
+  [data-at=play] #say{min-height:min-content!important;padding:8px 12px;gap:6px 10px;border:0} [data-at=play] #say .face{width:40px;height:40px} .words{flex-basis:100px} [data-at=play] .words h2{font-size:17px} [data-at=play] .words p{font-size:14px;line-height:1.3} [data-at=play] #time{font-size:24px}
+  [data-at=play] #stage>:is(#sheet,#seen,#book,#grid,#end){grid-area:1/2/7/3;margin:auto;padding:0;min-height:0} [data-at=play] #stage:has(#inks:not([hidden])){grid-template-columns:minmax(150px,1fr) auto auto} [data-at=play] #stage>#inks{grid-area:1/3/7/4;position:sticky;top:8px;align-self:start;display:grid;grid-template-columns:repeat(4,44px);gap:4px;padding:8px 12px 0 8px} [data-at=play] #stage>#inks[hidden]{display:none} [data-at=play] #inks>*{min-width:0;min-height:44px;margin:0} [data-at=play] #inks>:is(#undo,#clear){grid-column:1/3;padding:0 6px} [data-at=play] #inks>#clear{grid-column:3/5} [data-at=play] #stage:has(#inks:not([hidden]))>#say .face{display:none} [data-at=play] #stage:has(#inks:not([hidden]))>#sheet{height:calc(100dvh - 112px)!important;margin:8px 4px} #stage>#sheet{position:sticky;top:8px} #faces{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  /* many words to choose from: more room for them */
+  [data-at=play] #stage:has(#say .acts>:nth-child(6)){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)} [data-at=play] #say .acts:has(>:nth-child(6)){gap:6px;padding:0} [data-at=play] #say .acts:has(>:nth-child(6)) .btn{padding:0 9px;font-size:12px;letter-spacing:0} [data-at=play] #say:has(.acts>:nth-child(6)) .face{display:none}
+  [data-at=play] #stage>:is(#sheet,#grid){width:auto!important;height:calc(100% - 16px)!important;max-height:calc(100dvh - 112px);margin:8px auto auto;aspect-ratio:1} [data-at=play] #stage>:is(#seen,#end,#book){width:100%;height:100%} [data-at=play] #stage>#book{padding:12px} [data-at=play] #card{max-height:100%!important} [data-at=play] #seen canvas{width:auto!important;max-height:calc(100% - 8px)}
+  [data-at=play] #stage>#feed{grid-row:6/8;height:auto!important;min-height:0;padding:6px 12px} [data-at=play] #stage>:is(#line,form){padding:6px 12px;flex-wrap:wrap}
+  .duo[data-at=play] #stage>#ask{grid-area:1/2/7/3;grid-template-columns:minmax(0,1fr);padding:8px 12px;gap:6px} .duo[data-at=play] #ask button{min-height:44px;padding:4px 12px;font-size:15px} .duo[data-at=play] #stage>#on{margin:0 12px 8px}
+}
+@media (max-height:500px) and (min-width:560px) and (max-width:760px){ [data-at=play] #side{display:none} [data-at=play] #hall:is(:has(#players.vote),:has(#faces:not([hidden]))) #side{display:flex;width:184px} }
+@media (max-height:300px) and (min-width:560px){ [data-at=play] .band,[data-at=play] .band .in{height:40px;min-height:0} [data-at=play] .band .in *{min-height:0} [data-at=play] .nav>*{height:40px} [data-at=play] #bar>button,[data-at=play] #clips button{min-height:40px!important}
+  .duo[data-at=play] #ask button{min-height:40px;font-size:14px} [data-at=play] #stage:not(:has(>#pull))>#say .face{display:none} }
+@media (max-width:340px){ [data-at=play] #say .face{display:none} [data-at=play] .words h2{font-size:17px} [data-at=play] .words p{font-size:14px} [data-at=play] #stage>#sheet{min-height:96px} }
