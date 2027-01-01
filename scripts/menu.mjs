@@ -1,4 +1,4 @@
-// The Tools & games menu, the same on every page. Change it here, then run "npm run menu"; "npm run menu -- --check" only says whether every page has it.
+// The Tools & games menu on every page, and the footer with related links on the tool and game pages. Change them here, then run "npm run menu"; "npm run menu -- --check" only says whether every page has them.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 const MENU = [
   ['Share and work together', ['/', 'Send files', 'Straight to their browser'], ['/board', 'Whiteboard', 'Draw together, live'], ['/code', 'Code share', 'Edit the same code'], ['/walkie', 'Walkie-talkie', 'Hold to talk with friends'], ['/phone', 'Phone to computer', 'Photos, files and text, both ways'], ['/screen', 'Screen share', 'Show your screen with a link'], ['/split', 'Split the bill', 'Who pays whom, with UPI codes']],
@@ -7,11 +7,22 @@ const MENU = [
   ['Games, with live voice', ['/games', 'Game zone', 'All the games on one page'], ['/faker', 'Find the Faker', 'Draw and bluff, 2 to 10'], ['/sketch', 'Draw and guess', 'One draws, the rest guess'], ['/chain', 'Drawing chain', 'A silly line goes wrong, 3 to 10'], ['/tug', 'Tug of war', 'Tap fast, two teams'], ['/moonwalk', 'Moonwalk run', 'Alone or a race of up to 10'], ['/tictactoe', 'Tic tac toe', 'A friend, or cartoon Naman'], ['/meet', 'Meet me halfway', 'For two, in two cities'], ['/know', 'How well do you know me?', 'A quiz for two, with a score card'], ['/finish', 'Finish my drawing', 'For two: one starts, one finishes']],
   ['About', ['/how-it-works', 'How it works'], ['/privacy', 'Privacy']],
 ];
+// three links at the foot of each page. Board, code and compare fill the screen, so they have no footer; the home page and the guides write their own.
+const NEXT = {
+  '/walkie': '/screen /board /faker', '/phone': '/ /scan /image', '/screen': '/record /board /walkie', '/split': '/invoice /qr /phone',
+  '/pdf': '/scan /sign /image', '/scan': '/pdf /sign /phone', '/sign': '/pdf /scan /lock', '/image': '/passport /pdf /redact', '/redact': '/image /lock /compare', '/lock': '/ /redact /sign', '/record': '/screen / /walkie', '/passport': '/image /scan /phone', '/invoice': '/split /qr /sign',
+  '/jwt': '/regex /csv /cron', '/csv': '/code /compare /regex', '/regex': '/compare /csv /jwt', '/cron': '/jwt /csv /code', '/qr': '/split /invoice /phone',
+  '/games': '/walkie /board /screen', '/faker': '/sketch /chain /tictactoe', '/sketch': '/faker /chain /finish', '/chain': '/sketch /faker /tug', '/tug': '/moonwalk /tictactoe /faker', '/moonwalk': '/tug /tictactoe /sketch', '/tictactoe': '/moonwalk /tug /meet', '/meet': '/know /finish /tictactoe', '/know': '/meet /finish /sketch', '/finish': '/meet /know /sketch',
+};
+const ALL = Object.fromEntries(MENU.flatMap(([, ...links]) => links.map((l) => [l[0], l]))), GAMES = MENU[3].slice(1).map(([to]) => to);
+const footer = (url) => `<footer class="foot" data-made><div class="in"><nav class="next" aria-labelledby="next"><h2 id="next">${url === '/games' ? 'Also with friends' : GAMES.includes(url) ? 'More games' : 'Related tools'}</h2>${NEXT[url].split(' ').map((to) => `<a href="${to}">${ALL[to][1]}<small>${ALL[to][2]}</small></a>`).join('')}</nav><nav aria-label="About this site"><a href="/how-it-works">How it works</a><a href="/send-large-files-without-uploading">Send large files</a><a href="/button">Button for your site</a><a href="/privacy">Privacy</a></nav><span class="by">Made by <a href="https://www.linkedin.com/in/naman-singh-bisht/" target="_blank" rel="author noopener noreferrer">Naman Singh Bisht</a><span aria-hidden="true">·</span><a href="https://buymeachai.in/namanbisht08" target="_blank" rel="noopener noreferrer">Buy me a chai</a></span></div></footer>`;
+// a page that cannot scroll (a room) has it at the end of its start screen, so it is never there during a game
+const withFooter = (s, url) => { s = s.replace(/<footer class="foot" data-made>[\s\S]*?<\/footer>\n?/, ''); if (!NEXT[url]) return s; const at = s.includes('/shared/workspace.css') ? s.indexOf('</section>', s.indexOf('<section id="home">')) : s.indexOf('</main>') + 8; return s.slice(0, at) + footer(url) + (s.startsWith('</section>', at) ? '' : '\n') + s.slice(at); };
 const dir = new URL('../public/', import.meta.url), check = process.argv.includes('--check'), behind = [];
 for (const f of readdirSync(dir).filter((x) => x.endsWith('.html'))) {
   const url = f === 'index.html' ? '/' : '/' + f.slice(0, -5), was = readFileSync(new URL(f, dir), 'utf8');
   const menu = '<nav id="menu" popover aria-label="Tools &amp; games">' + MENU.map(([name, ...links]) => `<div><b>${name}</b>${links.map(([to, text, more]) => `<a href="${to}"${to === url ? ' aria-current="page"' : ''}>${text}${more ? `<small>${more}</small>` : ''}</a>`).join('')}</div>`).join('') + '</nav>';
-  const now = was.replace(/<nav id="menu"[\s\S]*?<\/nav>/, () => menu).replace(/(popovertarget="menu" aria-label=")[^"]*("[\s\S]*?<span>)[^<]*(<\/span>)/, '$1Tools &amp; games$2Tools &amp; games$3');
+  const now = withFooter(was, url).replace(/<nav id="menu"[\s\S]*?<\/nav>/, () => menu).replace(/(popovertarget="menu" aria-label=")[^"]*("[\s\S]*?<span>)[^<]*(<\/span>)/, '$1Tools &amp; games$2Tools &amp; games$3');
   if (!now.includes(menu)) throw new Error(f + ' has no menu'); if (now !== was) { behind.push(f); if (!check) writeFileSync(new URL(f, dir), now); }
 }
-if (check && behind.length) { console.error('Run npm run menu: these pages have an old menu: ' + behind.join(', ')); process.exit(1); }
+if (check && behind.length) { console.error('Run npm run menu: these pages have an old menu or footer: ' + behind.join(', ')); process.exit(1); }

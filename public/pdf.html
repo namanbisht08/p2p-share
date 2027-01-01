@@ -22,7 +22,7 @@
 <meta name="author" content="Naman Singh Bisht">
 <meta name="theme-color" content="#0e1311">
 <link rel="preload" href="/fonts/mona-sans-latin-2.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=20270101a">
+<link rel="stylesheet" href="/site.css?v=20270102a">
 <link rel="stylesheet" href="/shared/tools.css">
 <link rel="stylesheet" href="/pdf/pdf.css">
 <link rel="modulepreload" href="/shared/ui.js"><link rel="modulepreload" href="/shared/press.js"><link rel="modulepreload" href="/shared/files.js">
@@ -38,6 +38,7 @@
 <div><h1>PDF tools</h1><p class="lead">Join PDFs, split them, move, turn or remove pages, and turn photos into a PDF. Your files stay on your device.</p></div>
 <div class="drop"><button class="btn go" id="pick" type="button">Choose PDFs or photos</button><p id="hint">or drop PDFs and photos here</p></div><input id="file" type="file" multiple accept="application/pdf,.pdf,image/*" hidden><p id="say" class="say" role="status"></p><div class="row has" hidden><button class="btn" id="all" type="button">Select all</button><button class="btn" id="turns" type="button">Turn</button><button class="btn" id="take" type="button">Remove</button><label class="row" id="paper"><span class="say">Photo pages</span><select style="width:auto"><option value="a4">A4</option><option value="own">Size of the photo</option></select></label></div><ol id="pages" aria-label="Pages"></ol><div class="row save has" hidden><span id="count" class="say" role="status"></span><button class="btn" id="each" type="button">Each page as a PDF</button><button class="btn go" id="one" type="button">Save as one PDF</button></div><section class="know"><h2>Good to know</h2><p>Press a page to select it. On a computer you can also drag pages into order; on a phone use the arrows under each page.</p><p>To split a PDF, select the pages you want and save them, or save every page as its own file in one zip.</p><p>A PDF with a password has to be saved without it first. Forms you can fill in may stop working in the new file.</p></section>
 </main>
+<footer class="foot" data-made><div class="in"><nav class="next" aria-labelledby="next"><h2 id="next">Related tools</h2><a href="/scan">Scan to PDF<small>Photos of pages, straight and clean</small></a><a href="/sign">Sign a PDF<small>Draw your signature on the page</small></a><a href="/image">Image tools<small>Shrink, resize, convert</small></a></nav><nav aria-label="About this site"><a href="/how-it-works">How it works</a><a href="/send-large-files-without-uploading">Send large files</a><a href="/button">Button for your site</a><a href="/privacy">Privacy</a></nav><span class="by">Made by <a href="https://www.linkedin.com/in/naman-singh-bisht/" target="_blank" rel="author noopener noreferrer">Naman Singh Bisht</a><span aria-hidden="true">·</span><a href="https://buymeachai.in/namanbisht08" target="_blank" rel="noopener noreferrer">Buy me a chai</a></span></div></footer>
 <div id="toast" role="status"></div>
 <noscript><p style="padding:20px">This page needs JavaScript.</p></noscript>
 <script type="module" src="/pdf/main.js"></script>

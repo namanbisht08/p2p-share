@@ -223,6 +223,13 @@ label.lab{cursor:pointer}
 .foot .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
 .foot nav{display:flex;flex-wrap:wrap;gap:24px 16px}
 .foot a{color:var(--ink2)}
+/* the three related links above it, on tool and game pages */
+.foot .next{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-bottom:12px}
+.next h2{grid-column:1/-1;margin-bottom:12px;color:var(--ink);font-size:18px;letter-spacing:-.01em}
+.foot .next a{display:block;margin:0;padding:14px 16px;border:1px solid var(--rule);color:var(--ink);font-weight:600;font-size:16px;line-height:1.35;text-decoration:none;transition:background-color .2s ease} .foot .next a+a{border-left:0}
+.next small{display:block;margin-top:2px;color:var(--ink2);font-weight:400;font-size:14px}
+@media (hover:hover){ .foot .next a:hover{background:var(--raise)} }
+@media (max-width:760px){ .foot .next{grid-template-columns:minmax(0,1fr)} .foot .next a+a{border-left:1px solid var(--rule);border-top:0} }
 /* a taller target without moving anything */
 .foot a,.crumb a{display:inline-block;padding-block:11px;margin-block:-11px}
 :where(main) :where(p){max-width:64ch}
@@ -347,7 +354,7 @@ html.recv .stage,body:has(#route) .stage{margin-top:24px}
 .fin{display:grid;justify-items:center;gap:22px;padding:128px 36px;text-align:center}
 .flag .fin .lead{margin:0}
 .fin .note{margin-top:20px;font-size:15px}
-html:not(.recv) body:not(:has(#route)) .foot .in{max-width:1080px;padding-inline:36px}
+.flag:not(.recv) body:not(:has(#route)) .foot .in{max-width:1080px;padding-inline:36px}
 .flag .foot{position:relative;z-index:1;background:var(--bg)}
 
 /* the right edge (home-art.js fills it) */
@@ -361,7 +368,7 @@ html:not(.recv) body:not(:has(#route)) .foot .in{max-width:1080px;padding-inline
 #run span{position:absolute;right:4px;top:6px;color:var(--line);letter-spacing:0}
 @media (min-width:1160px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
   #edge{display:block}
-  html:not(.recv) body:not(:has(#route)) .foot .in{width:min(1080px,100vw - 360px);margin-right:max(330px,(100vw - 1080px)/2)}
+  .flag:not(.recv) body:not(:has(#route)) .foot .in{width:min(1080px,100vw - 360px);margin-right:max(330px,(100vw - 1080px)/2)}
   .fsec{width:min(1080px,100vw - 360px);margin-right:max(330px,(100vw - 1080px)/2)}
 }
 @media (max-width:800px){
@@ -373,7 +380,7 @@ html:not(.recv) body:not(:has(#route)) .foot .in{max-width:1080px;padding-inline
   .stick{padding-inline:20px}.lane{margin:0}.told{width:100%}
   .pc{width:112px;height:128px;padding:30px 10px 8px}.vcar{width:58px;height:58px;margin:-29px;border-radius:14px}
   .fin{padding:96px 20px}
-  html:not(.recv) body:not(:has(#route)) .foot .in{padding-inline:20px}
+  .flag:not(.recv) body:not(:has(#route)) .foot .in{padding-inline:20px}
 }
 @media (prefers-reduced-motion:reduce){ .track{height:auto}.stick{position:static;height:auto;padding-block:56px} }
 
