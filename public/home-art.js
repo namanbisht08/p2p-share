@@ -145,7 +145,7 @@ function boot(){
   }
   function update(){
     if(sending)return; const Y=scrollY, V=innerHeight, r=track.getBoundingClientRect(), stick=bar+tag.offsetHeight;
-    const p=RM?1:ease(clamp((stick-r.top)/(r.height-V+stick)*1.2-.05)), half=innerWidth<=800?56:95, wl=lane.clientWidth;
+    const p=RM?1:ease(clamp((stick-r.top)/(r.height-Math.min(V,1400)+stick)*1.2-.05)), half=innerWidth<=800?56:95, wl=lane.clientWidth;
     rail(Y,V); words(Y,V);
     lane.style.setProperty('--p',p); car.style.transform=`translateX(${mix(half,wl-half,p)}px)`; lane.classList.toggle('done',p>=1);
     arr.textContent=p>=1?'Got it':p>0?Math.round(p*100)+'%':'Waiting';

@@ -10,14 +10,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Peer 2 Peer">
 <meta property="og:title" content="Send a file straight to their browser">
-<meta property="og:description" content="No upload, no account. The file goes directly from your tab to theirs.">
+<meta property="og:description" content="No upload, no account. The file goes from your tab to theirs.">
 <meta property="og:url" content="https://simplep2p.com/">
 <meta property="og:image" content="https://simplep2p.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Peer 2 Peer: a green line joins your tab to theirs, with the server off to the side">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://simplep2p.com/#website","url":"https://simplep2p.com/","name":"Peer 2 Peer","description":"Send files straight from your browser to someone else's. No upload, no account.","inLanguage":"en","publisher":{"@id":"https://namanbisht.com/#person"}},{"@type":"WebApplication","@id":"https://simplep2p.com/#app","name":"Peer 2 Peer","url":"https://simplep2p.com/","description":"Free, no-account, browser-based peer-to-peer file sending over WebRTC. File contents travel directly between browsers and are never uploaded to or stored on a server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (modern web browser)","browserRequirements":"Requires a modern web browser with WebRTC support","image":"https://simplep2p.com/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Free, no account required","Runs in the browser, no install","Sends files directly from browser to browser over an encrypted WebRTC data channel","Up to 100 files per link","Up to 8 people per link","Link ends when the sender stops sharing, about 90 seconds after the sender's tab closes, or after 24 hours","File contents are never uploaded or stored on a server","Send text and links as well as files","Share by link, QR code or a six-character code","Download several files as one zip","Install as an app and send from the share menu of other apps"],"isPartOf":{"@id":"https://simplep2p.com/#website"},"author":{"@id":"https://namanbisht.com/#person"}},{"@type":"Person","@id":"https://namanbisht.com/#person","name":"Naman Singh Bisht","url":"https://namanbisht.com","sameAs":["https://github.com/namanbisht08","https://www.linkedin.com/in/naman-singh-bisht/"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://simplep2p.com/#website","url":"https://simplep2p.com/","name":"Peer 2 Peer","alternateName":["SimpleP2P","simplep2p.com"],"description":"Send files straight from your browser to someone else's. No upload, no account.","inLanguage":"en","publisher":{"@id":"https://namanbisht.com/#person"}},{"@type":"WebApplication","@id":"https://simplep2p.com/#app","name":"Peer 2 Peer","url":"https://simplep2p.com/","description":"Free, no-account, browser-based peer-to-peer file sending over WebRTC. File contents travel directly between browsers, or through an encrypted relay when a network blocks that, and are never stored on a server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (modern web browser)","browserRequirements":"Requires a modern web browser with WebRTC support","image":"https://simplep2p.com/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Free, no account required","Runs in the browser, no install","Sends files directly from browser to browser over an encrypted WebRTC data channel","Up to 100 files per link","Up to 8 people per link","Link ends when the sender stops sharing, about 90 seconds after the sender's tab closes, or after 24 hours","File contents are never uploaded or stored on a server","Send text and links as well as files","Share by link, QR code or a six-character code","Download several files as one zip","Install as an app and send from the share menu of other apps"],"isPartOf":{"@id":"https://simplep2p.com/#website"},"author":{"@id":"https://namanbisht.com/#person"}},{"@type":"Person","@id":"https://namanbisht.com/#person","name":"Naman Singh Bisht","url":"https://namanbisht.com","sameAs":["https://github.com/namanbisht08","https://www.linkedin.com/in/naman-singh-bisht/"]}]}</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -241,7 +241,7 @@ details[open]::details-content{height:auto;opacity:1}
 .m{font:500 12px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
 .flag h1 em,.flag h2 em,.flag h3 em{font-style:normal;color:var(--line)}
 html.recv .mk,body:has(#route) .mk{display:none!important}
-.hero{position:relative;overflow:hidden;display:grid;align-items:center;min-height:calc(100svh - 49px);padding:48px 0}
+.hero{position:relative;overflow:hidden;display:grid;align-items:center;min-height:min(calc(100svh - 49px),1400px);padding:48px 0}
 #sky,#tiles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 html.recv #sky,html.recv #tiles,.hero.away #sky,.hero.away #tiles{display:none}
 .t{position:absolute;left:0;top:0;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:21px;will-change:transform;background:var(--c);box-shadow:0 10px 34px color-mix(in srgb,var(--c) var(--shine),transparent)}
@@ -277,8 +277,8 @@ html.recv .stage,body:has(#route) .stage{margin-top:24px}
 .wd{display:inline-block}
 .js .rv{opacity:0;filter:blur(14px);transform:translateY(26px);transition:opacity .8s var(--ease) var(--e,0s),filter .8s var(--ease) var(--e,0s),transform .9s var(--ease) var(--e,0s)}
 .js .rv.on{opacity:1;filter:none;transform:none}
-.track{height:240vh}
-.stick{position:sticky;top:90px;height:calc(100svh - 90px);min-height:540px;padding:24px 36px;display:flex;flex-direction:column;justify-content:center;gap:clamp(32px,8vh,88px)}
+.track{height:min(240vh,3360px)}
+.stick{position:sticky;top:90px;height:min(calc(100svh - 90px),1310px);min-height:540px;padding:24px 36px;display:flex;flex-direction:column;justify-content:center;gap:clamp(32px,8vh,88px)}
 .lane{--p:0;position:relative;height:290px;margin:0 6px}
 .rail{position:absolute;left:0;right:0;top:92px;height:4px;background:var(--rule)}
 .rail i{display:block;height:100%;background:var(--line);transform-origin:left;transform:scaleX(var(--p))}
@@ -618,7 +618,7 @@ html.recv .start{display:none}
 <section class="fsec mk" data-w="Straight across" aria-labelledby="s1">
   <div class="tag m"><span>01 / <b>Straight across</b></span><span>Tab to tab, encrypted</span></div>
   <div class="track" id="track"><div class="stick">
-    <div><h2 id="s1">It never stops at <em>a server.</em></h2><p class="lead">Most tools upload your file, keep it, then hand out a download. Here it only makes one trip.</p><a class="more" href="/how-it-works">How it works, step by step</a> <a class="more" href="/send-large-files-without-uploading">Sending a large file</a></div>
+    <div><h2 id="s1">It is never stored on <em>a server.</em></h2><p class="lead">Most tools keep a copy. Here it goes straight across, or through an encrypted relay that keeps nothing.</p><a class="more" href="/how-it-works">How it works, step by step</a> <a class="more" href="/send-large-files-without-uploading">Sending a large file</a></div>
     <div class="lane" id="lane">
       <div class="rail" aria-hidden="true"><i></i></div>
       <div class="pc a" aria-hidden="true"><span class="m">Your tab</span></div><div class="pc b" aria-hidden="true"><span class="m">Their tab</span><strong id="arr">Waiting</strong></div>
@@ -659,7 +659,7 @@ html.recv .start{display:none}
 <input type="file" id="pick" multiple hidden aria-label="Choose files to send">
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="/home-art.js?v=20261230h" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="/home-art.js?v=20270101a" onerror="document.documentElement.classList.remove('js')"></script>
 <script src="/courier.js?v=20261230h"></script>
 <script>
 // if his script or the drawings did not load, files still move: every call on this stand-in does nothing

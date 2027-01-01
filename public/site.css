@@ -251,7 +251,7 @@ details[open]::details-content{height:auto;opacity:1}
 html.recv .mk,body:has(#route) .mk{display:none!important}
 
 /* hero */
-.hero{position:relative;overflow:hidden;display:grid;align-items:center;min-height:calc(100svh - 49px);padding:48px 0}
+.hero{position:relative;overflow:hidden;display:grid;align-items:center;min-height:min(calc(100svh - 49px),1400px);padding:48px 0}
 #sky,#tiles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 html.recv #sky,html.recv #tiles,.hero.away #sky,.hero.away #tiles{display:none}
 .t{position:absolute;left:0;top:0;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:21px;will-change:transform;background:var(--c);box-shadow:0 10px 34px color-mix(in srgb,var(--c) var(--shine),transparent)}
@@ -292,8 +292,8 @@ html.recv .stage,body:has(#route) .stage{margin-top:24px}
 .js .rv.on{opacity:1;filter:none;transform:none}
 
 /* 01: the file crosses as the page scrolls */
-.track{height:240vh}
-.stick{position:sticky;top:90px;height:calc(100svh - 90px);min-height:540px;padding:24px 36px;display:flex;flex-direction:column;justify-content:center;gap:clamp(32px,8vh,88px)}
+.track{height:min(240vh,3360px)}
+.stick{position:sticky;top:90px;height:min(calc(100svh - 90px),1310px);min-height:540px;padding:24px 36px;display:flex;flex-direction:column;justify-content:center;gap:clamp(32px,8vh,88px)}
 .lane{--p:0;position:relative;height:290px;margin:0 6px}
 .rail{position:absolute;left:0;right:0;top:92px;height:4px;background:var(--rule)}
 .rail i{display:block;height:100%;background:var(--line);transform-origin:left;transform:scaleX(var(--p))}
