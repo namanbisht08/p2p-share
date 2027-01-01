@@ -41,3 +41,9 @@
 /* room for the cameras (faces.css) */
 @media (min-width:761px){ #hall:has(#faces:not([hidden])){grid-template-columns:minmax(0,1fr) 340px} body:has(#faces:not([hidden])) #buddy{right:360px} }
 @media (max-width:760px){ #cam{min-width:0} #cam span{display:none} [data-at=play] #hall:has(#faces:not([hidden])) #sheet{width:min(100vw - 24px,38dvh)} [data-at=play] #hall:has(#faces:not([hidden])):has(#players.many.vote) #sheet{width:min(100vw - 24px,28dvh)} }
+@media (pointer:coarse){ #pack{font-size:16px!important} }   /* an iPhone zooms in on anything smaller */
+/* on a phone the invite fills the view, so once there is someone to play with, starting comes first */
+@media (max-width:760px),(max-height:500px){
+  #lobby:has(#ready button:not(:disabled)) #invite,.duo:has(#players li:nth-child(2)) #lobby #invite{order:1}
+  #lobby:has(#ready button:not(:disabled)) .face{display:none}
+}

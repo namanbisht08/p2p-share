@@ -2,7 +2,7 @@ import { $, copy, el, save, themeButton, toast } from '../shared/ui.js'; import 
 const TIMES = { exp: ['Expires', 'Expired'], nbf: ['Valid from', 'Valid from'], iat: ['Issued', 'Issued'], auth_time: ['Signed in', 'Signed in'] }, when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' }), t = $('#token'), plain = $('#plain'), b64 = $('#b64');
 const say = (id, text, bad) => { $(id).textContent = text; $(id).classList.toggle('bad', !!bad); }; let raw = null;
 function read() {
-  $('#parts').hidden = true; if (!t.value.trim()) return say('#tsay', 'The token is read in this tab and goes nowhere.'); let r; try { r = token(t.value); } catch (e) { return say('#tsay', e.message, true); }
+  $('#parts').hidden = $('#times').hidden = true; if (!t.value.trim()) return say('#tsay', 'The token is read in this tab and goes nowhere.'); let r; try { r = token(t.value); } catch (e) { return say('#tsay', e.message, true); }
   $('#head').textContent = JSON.stringify(r.header, null, 2); $('#body').textContent = JSON.stringify(r.payload, null, 2); $('#parts').hidden = false;
   const rows = Object.entries(TIMES).filter(([k]) => Number.isFinite(r.payload[k]) && Math.abs(r.payload[k]) < 8e12).map(([k, [soon, past]]) => { const at = r.payload[k] * 1000, d = at - Date.now(); return el('li', { className: k === 'exp' && d < 0 ? 'bad' : '' }, el('b', { textContent: d < 0 ? past : soon }), ` ${when.format(at)}, ${ago(d)}`); });
   $('#times').replaceChildren(...rows); $('#times').hidden = !rows.length; say('#tsay', r.header.alg === 'none' || !r.signed ? 'This token has no signature, so anyone could have written it.' : `Signed with ${r.header.alg}. The signature is not checked here, so do not take this as proof that the token is real.`);

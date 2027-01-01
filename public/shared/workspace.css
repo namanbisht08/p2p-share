@@ -28,6 +28,8 @@ html,body{height:100%} body{display:grid;grid-template-rows:auto auto minmax(0,1
 #toast{position:fixed;z-index:30;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,8px);width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;background:var(--inv);color:var(--on-inv);font-size:15px;line-height:1.4;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}
 #toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){ #toast{transition:none} }
+/* asking twice takes more words: they go where the light switch was */
+@media (max-width:440px){ .nav:has(#room.sure) #theme{display:none} } @media (max-width:340px){ .nav #room.on{padding-inline:6px} }
 @media (max-width:360px){ .nav a.cta,#room.on .i{display:none} }   /* Send files is in the menu too */
 /* the call: one row under the options, in a room. With cameras on, the pictures stand at its end */
 body:has(>#call:not([hidden])){grid-template-rows:auto auto auto minmax(0,1fr);--call:49px} body:has(>#call #faces:not([hidden])){--call:103px}

@@ -10,6 +10,7 @@ export const KINDS = [
   ['upi', 'UPI IDs', /\b[\w.-]{2,}@[a-z]{3,}\b(?!\.\w)/gi],
   ['card', 'Cards', /\b\d(?:[ -]?\d){12,18}\b/g, (s) => luhn(digits(s)) && !/^0+$/.test(digits(s))],
   ['aadhaar', 'Aadhaar', /\b[2-9]\d{3}([ -]?)\d{4}\1\d{4}\b/g, null, true],
+  ['gstin', 'GST numbers', /\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/g],   // holds the owner's PAN
   ['pan', 'PAN', /\b[A-Z]{3}[ABCFGHLJPT][A-Z]\d{4}[A-Z]\b/g],
   ['ip', 'IP addresses', /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b|(?:\b[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}\b|(?:\b[0-9a-f]{1,4}:){1,6}(?::[0-9a-f]{1,4}){1,6}\b/gi],
   ['phone', 'Phones', /(?:\+|\b)\(?\d(?:[ ().-]{0,2}\d){9,14}\b/g, (s) => { const n = digits(s).length; return !/^\d{4}-\d\d-\d\d/.test(s) && (s[0] === '+' ? n <= 15 : n <= 12); }],

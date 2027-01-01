@@ -14,6 +14,7 @@ test('finds a position hidden in a photo', () => {
 test('hides private details and nothing else', () => {
   const r = hide('mail asha@example.com or asha@example.com, call +91 98765 43210, card 4111 1111 1111 1111, from 10.0.0.12 PAN ABCPE1234F uid 2345 6789 0123 upi ravi@okaxis');
   assert.equal(r.text, 'mail [email 1] or [email 1], call [phone 1], card [card 1], from [ip 1] PAN [pan 1] uid [aadhaar 1] upi [upi 1]'); assert.equal(r.total, 8);
+  assert.equal(hide('GSTIN 27AAPFU0939F1ZV').text, 'GSTIN [gstin 1]');
   assert.equal(hide('DB_PASSWORD=hunter2 "token": "abc def" postgres://me:pw123@db/x').text, 'DB_PASSWORD=[password 1] "token": [password 2] postgres://me:[password 3]@db/x');
   assert.equal(hide('Authorization: Bearer abcdefghijklmnop1234').text, 'Authorization: Bearer [key 1]'); assert.equal(hide('key AKIAIOSFODNN7EXAMPLE').text, 'key [key 1]');
   for (const t of ['2026-12-31 10:22:33 took 1234 ms', 'version 1.2.3', 'order 12345678', '4111 1111 1111 1112 x']) assert.equal(hide(t).count.card, undefined, t); assert.equal(hide('2026-12-31 10:22:33 took 1234 ms, v1.2.3').total, 0);
